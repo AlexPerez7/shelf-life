@@ -2,7 +2,7 @@ export function Skeleton({ className = '' }: { className?: string }) {
   return <div className={`animate-pulse rounded bg-slate-800 ${className}`} />
 }
 
-export function GameCardSkeleton() {
+export function ItemCardSkeleton() {
   return (
     <div className="flex w-full items-center gap-3 rounded-lg bg-slate-900 p-3 ring-1 ring-slate-800">
       <Skeleton className="h-20 w-14 flex-shrink-0" />
@@ -15,11 +15,11 @@ export function GameCardSkeleton() {
   )
 }
 
-export function GameCardGridSkeleton({ count = 6 }: { count?: number }) {
+export function ItemCardGridSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: count }).map((_, i) => (
-        <GameCardSkeleton key={i} />
+        <ItemCardSkeleton key={i} />
       ))}
     </div>
   )

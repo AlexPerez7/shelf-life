@@ -1,23 +1,25 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useGames } from '../hooks/useGames'
+import { useItems } from '../contexts/ItemsContext'
 import { StatsCard } from '../components/StatsCard'
 import { StatsCardSkeleton } from '../components/Skeleton'
 import { PageContainer } from '../components/PageContainer'
-import { parseTags } from '../lib/tags'
+import { minutesToHours } from '../lib/media'
 
 export function Dashboard() {
   const navigate = useNavigate()
-  const { games, loading } = useGames()
+  const { items: games, loading } = useItems('game')
 
   const stats = useMemo(() => {
-    const completados = games.filter((g) => g.status === 'completado').length
-    const jugando = games.filter((g) => g.status === 'jugando').length
-    const totalHoras = games.reduce((sum, g) => sum + (g.hours_played ?? 0), 0)
+    const completados = games.filter((g) => g.status === 'completed').length
+    const jugando = games.filter((g) => g.status === 'in_progress').length
+    const totalHoras = minutesToHours(
+      games.reduce((sum, g) => sum + g.time_spent_minutes, 0)
+    )
 
     const genreCounts = new Map<string, number>()
     for (const g of games) {
-      for (const genre of parseTags(g.genre)) {
+      for (const genre of g.genres) {
         genreCounts.set(genre, (genreCounts.get(genre) ?? 0) + 1)
       }
     }
@@ -28,8 +30,8 @@ export function Dashboard() {
       .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))[0]
 
     const mostPlayed = games
-      .filter((g) => g.hours_played > 0)
-      .sort((a, b) => b.hours_played - a.hours_played)[0]
+      .filter((g) => g.time_spent_minutes > 0)
+      .sort((a, b) => b.time_spent_minutes - a.time_spent_minutes)[0]
 
     return {
       completados,

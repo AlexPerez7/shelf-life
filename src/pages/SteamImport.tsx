@@ -5,14 +5,14 @@ import {
   getSteamLibrary,
   getSteamProfile,
   startSteamLogin,
-  steamGameToNewGame,
+  steamGameToNewItem,
   type SteamGame,
   type SteamProfile,
 } from '../lib/steam'
-import { useGames } from '../hooks/useGames'
+import { useItems } from '../contexts/ItemsContext'
 import { PageContainer } from '../components/PageContainer'
 import { PopularCardSkeleton } from '../components/Skeleton'
-import { GameThumb } from '../components/GameThumb'
+import { CoverImage } from '../components/CoverImage'
 
 function PrivacyNote() {
   return (
@@ -39,7 +39,7 @@ function PrivacyNote() {
 
 export function SteamImport() {
   const navigate = useNavigate()
-  const { games, addGame } = useGames()
+  const { items: games, addItem } = useItems('game')
 
   const [profile, setProfile] = useState<SteamProfile | null>(null)
   const [profileLoading, setProfileLoading] = useState(true)
@@ -86,13 +86,13 @@ export function SteamImport() {
   }
 
   const importedAppIds = new Set(
-    games.map((g) => g.steam_appid).filter((id): id is number => id != null)
+    games.map((g) => g.metadata.steam_appid).filter((id): id is number => id != null)
   )
 
   async function handleImport(game: SteamGame) {
     setAddingAppId(game.appid)
     try {
-      await addGame(steamGameToNewGame(game))
+      await addItem(steamGameToNewItem(game))
     } finally {
       setAddingAppId(null)
     }
@@ -100,7 +100,7 @@ export function SteamImport() {
 
   return (
     <PageContainer>
-      <button onClick={() => navigate('/add')} className="mb-4 text-sm text-emerald-400">
+      <button onClick={() => navigate('/games/add')} className="mb-4 text-sm text-emerald-400">
         ← Volver
       </button>
 
@@ -170,7 +170,7 @@ export function SteamImport() {
                     key={game.appid}
                     className="flex items-center gap-3 rounded-lg bg-slate-900 p-2 ring-1 ring-slate-800"
                   >
-                    <GameThumb
+                    <CoverImage
                       src={game.cover_url}
                       alt={game.name}
                       fallbacks={[

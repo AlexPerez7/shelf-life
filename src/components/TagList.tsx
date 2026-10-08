@@ -1,8 +1,5 @@
-import { parseTags } from '../lib/tags'
-
-export function TagList({ value }: { value: string | null | undefined }) {
-  const tags = parseTags(value)
-  if (tags.length === 0) return null
+export function TagList({ tags }: { tags: string[] | null | undefined }) {
+  if (!tags || tags.length === 0) return null
 
   return (
     <div className="flex flex-wrap gap-1.5">

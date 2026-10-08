@@ -1,23 +1,23 @@
 import { useState } from 'react'
-import { igdbResultToNewGame, searchGames } from '../lib/igdb'
+import { igdbIdOf, igdbResultToNewItem, searchGames } from '../lib/igdb'
+import { releaseYear } from '../lib/media'
+import { parseTags } from '../lib/tags'
 import { PlatformPicker } from './PlatformPicker'
 import { StatusPicker } from './StatusPicker'
 import { TagList } from './TagList'
-import type { GameStatus, IgdbSearchResult, NewGame } from '../types/game'
+import type { IgdbSearchResult } from '../types/game'
+import type { NewItem } from '../types/item'
 
-const emptyForm: NewGame = {
+const emptyForm: NewItem = {
+  media_type: 'game',
   title: '',
-  platform: '',
-  status: 'pendiente',
-  genre: '',
-  cover_url: '',
-  igdb_id: undefined,
-  summary: '',
-  first_release_date: undefined,
+  status: 'planned',
+  genres: [],
+  metadata: { platforms: [] },
 }
 
 interface GameFormProps {
-  onSubmit: (game: NewGame) => Promise<void>
+  onSubmit: (item: NewItem) => Promise<void>
   existingIgdbIds?: Set<number>
 }
 
@@ -28,7 +28,10 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const [form, setForm] = useState<NewGame>(emptyForm)
+  const [form, setForm] = useState<NewItem>(emptyForm)
+  // Texto crudo del input de géneros ("RPG, Acción"); se parsea al guardar
+  // para no comerse la coma mientras se escribe.
+  const [genreText, setGenreText] = useState('')
 
   async function handleSearch() {
     if (!query.trim()) return
@@ -45,7 +48,9 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
   }
 
   function applyResult(result: IgdbSearchResult) {
-    setForm((prev) => ({ ...prev, ...igdbResultToNewGame(result) }))
+    const item = igdbResultToNewItem(result)
+    setForm((prev) => ({ ...item, status: prev.status }))
+    setGenreText(result.genres.join(', '))
     setResults([])
     setQuery('')
   }
@@ -56,8 +61,9 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
     setSaving(true)
     setError(null)
     try {
-      await onSubmit(form)
+      await onSubmit({ ...form, genres: parseTags(genreText) })
       setForm(emptyForm)
+      setGenreText('')
       setQuery('')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al guardar')
@@ -66,7 +72,11 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
     }
   }
 
-  const owned = form.igdb_id != null && existingIgdbIds?.has(form.igdb_id)
+  const formIgdbId = igdbIdOf({
+    source: form.source ?? null,
+    external_id: form.external_id ?? null,
+  })
+  const owned = formIgdbId != null && existingIgdbIds?.has(formIgdbId)
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
@@ -150,13 +160,13 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium text-slate-100">{form.title}</p>
-            {form.first_release_date && (
+            {form.release_date && (
               <p className="text-sm text-slate-500">
-                {new Date(form.first_release_date * 1000).getFullYear()}
+                {releaseYear({ release_date: form.release_date })}
               </p>
             )}
             <div className="mt-1.5">
-              <TagList value={form.genre} />
+              <TagList tags={form.genres} />
             </div>
             {owned && (
               <p className="mt-1.5 text-xs text-amber-400">
@@ -182,24 +192,27 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
           Plataforma(s)
         </label>
         <PlatformPicker
-          value={form.platform}
-          onChange={(platform) => setForm({ ...form, platform })}
+          value={form.metadata?.platforms}
+          onChange={(platforms) =>
+            setForm({ ...form, metadata: { ...form.metadata, platforms } })
+          }
         />
       </div>
 
       <div>
         <label className="mb-1 block text-sm font-medium text-slate-300">Estado</label>
         <StatusPicker
-          value={form.status ?? 'pendiente'}
-          onChange={(status: GameStatus) => setForm({ ...form, status })}
+          mediaType="game"
+          value={form.status ?? 'planned'}
+          onChange={(status) => setForm({ ...form, status })}
         />
       </div>
 
       <div>
         <label className="mb-1 block text-sm font-medium text-slate-300">Género</label>
         <input
-          value={form.genre ?? ''}
-          onChange={(e) => setForm({ ...form, genre: e.target.value })}
+          value={genreText}
+          onChange={(e) => setGenreText(e.target.value)}
           placeholder="Separa varios con coma"
           className="w-full rounded-md bg-slate-900 px-3 py-2.5 text-slate-100 ring-1 ring-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"
         />

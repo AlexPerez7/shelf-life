@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { getPopularGames, igdbResultToNewGame } from '../lib/igdb'
-import { useGames } from '../hooks/useGames'
+import { getPopularGames, igdbResultToNewItem, ownedIgdbIds } from '../lib/igdb'
+import { useItems } from '../contexts/ItemsContext'
 import { PageContainer } from '../components/PageContainer'
 import { TagList } from '../components/TagList'
 import { PopularCardSkeleton } from '../components/Skeleton'
@@ -9,7 +9,7 @@ import type { IgdbSearchResult } from '../types/game'
 const PULL_THRESHOLD = 60
 
 export function Home() {
-  const { games, addGame } = useGames()
+  const { items: games, addItem } = useItems('game')
   const [popular, setPopular] = useState<IgdbSearchResult[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -76,14 +76,12 @@ export function Home() {
     }
   }, [refreshing])
 
-  const ownedIgdbIds = new Set(
-    games.map((g) => g.igdb_id).filter((id): id is number => id != null)
-  )
+  const owned = ownedIgdbIds(games)
 
   async function handleQuickAdd(result: IgdbSearchResult) {
     setAddingId(result.id)
     try {
-      await addGame(igdbResultToNewGame(result))
+      await addItem(igdbResultToNewItem(result))
     } finally {
       setAddingId(null)
     }
@@ -115,7 +113,7 @@ export function Home() {
         {loading &&
           Array.from({ length: 8 }).map((_, i) => <PopularCardSkeleton key={i} />)}
         {!loading && popular.map((result) => {
-          const alreadyOwned = ownedIgdbIds.has(result.id)
+          const alreadyOwned = owned.has(result.id)
           return (
             <div
               key={result.id}
@@ -139,7 +137,7 @@ export function Home() {
                 <p className="line-clamp-2 text-sm font-medium text-slate-100">
                   {result.name}
                 </p>
-                <TagList value={result.genres.slice(0, 2).join(', ')} />
+                <TagList tags={result.genres.slice(0, 2)} />
                 <button
                   onClick={() => handleQuickAdd(result)}
                   disabled={alreadyOwned || addingId === result.id}

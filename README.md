@@ -13,6 +13,16 @@ En producción: https://playdex.netlify.app/
 - Supabase (Postgres + Auth + Edge Functions + RLS)
 - Deploy: Netlify
 
+## Modelo de datos
+
+La app está migrando de "solo juegos" a un tracker multimedia (juegos, películas, series, anime y libros). Desde la migración `0007_items.sql`:
+
+- `items`: biblioteca de todos los tipos (`media_type`). Estados genéricos (`planned`, `in_progress`, `completed`, `dropped`, `paused`) que el frontend muestra según el tipo (`src/lib/media.ts`). `time_spent_minutes` = tiempo invertido; `progress`/`progress_total` = episodios o páginas; lo propio de cada tipo va en `metadata` (jsonb).
+- `activity_log`: sesiones/actividad por ítem (reemplaza a `play_sessions`).
+- `list_items`: ítems de cada lista (reemplaza a `list_games`).
+
+Las tablas `games`, `play_sessions` y `list_games` quedan solo como respaldo hasta una migración posterior que las elimine.
+
 ## Integraciones externas (todas vía Edge Functions de Supabase, nunca desde el frontend)
 
 - **IGDB** (metadata de juegos, populares y duración estimada) — vía Twitch OAuth. Función `igdb-search`, con modos `query` (default), `popular` y `timeToBeat` (endpoint oficial `game_time_to_beats`).
@@ -48,7 +58,7 @@ En producción: https://playdex.netlify.app/
    VITE_SUPABASE_URL=
    VITE_SUPABASE_ANON_KEY=
    ```
-3. Ejecutar las migraciones SQL en Supabase, en orden (carpeta `supabase/migrations/`, actualmente 0001 a 0006), o `supabase db push`.
+3. Ejecutar las migraciones SQL en Supabase, en orden (carpeta `supabase/migrations/`, actualmente 0001 a 0007), o `supabase db push`.
 4. Configurar los secrets de las Edge Functions (nunca en el frontend) y desplegarlas:
    ```
    supabase secrets set TWITCH_CLIENT_ID=xxx TWITCH_CLIENT_SECRET=xxx

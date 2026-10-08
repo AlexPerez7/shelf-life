@@ -1,18 +1,20 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useGames } from '../hooks/useGames'
-import { usePlaySessions } from '../hooks/usePlaySessions'
-import { useLists, useGameListIds } from '../hooks/useLists'
+import { useItems } from '../contexts/ItemsContext'
+import { useActivity } from '../hooks/useActivity'
+import { useLists, useItemListIds } from '../hooks/useLists'
 import { StarRating } from '../components/StarRating'
 import { TagList } from '../components/TagList'
 import { PlatformPicker } from '../components/PlatformPicker'
 import { StatusPicker } from '../components/StatusPicker'
 import { GameDeals } from '../components/GameDeals'
-import { GameThumb } from '../components/GameThumb'
+import { CoverImage } from '../components/CoverImage'
 import { TimeToBeat } from '../components/TimeToBeat'
 import { Skeleton } from '../components/Skeleton'
 import { PageContainer } from '../components/PageContainer'
-import type { Game } from '../types/game'
+import { igdbIdOf } from '../lib/igdb'
+import { minutesToHours, releaseYear } from '../lib/media'
+import type { Item } from '../types/item'
 
 function todayISO() {
   return new Date().toISOString().slice(0, 10)
@@ -21,15 +23,15 @@ function todayISO() {
 export function GameDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { games, loading, updateGame, deleteGame } = useGames()
-  const game = games.find((g) => g.id === id)
+  const { items, loading, updateItem, deleteItem } = useItems('game')
+  const game = items.find((g) => g.id === id)
   // Se pasa el id de la URL (no game?.id) para que estas consultas no
   // esperen a que termine de cargar toda la biblioteca antes de arrancar.
-  const { sessions, addSession, deleteSession } = usePlaySessions(id)
+  const { entries: sessions, addEntry, deleteEntry } = useActivity(id)
   const { lists } = useLists()
-  const { listIds, toggle: toggleList } = useGameListIds(id)
+  const { listIds, toggle: toggleList } = useItemListIds(id)
 
-  const [form, setForm] = useState<Partial<Game> | null>(null)
+  const [form, setForm] = useState<Partial<Item> | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -49,8 +51,8 @@ export function GameDetail() {
     setSaving(true)
     setError(null)
     try {
-      await updateGame(game.id, form)
-      navigate('/')
+      await updateItem(game.id, form)
+      navigate('/games')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al guardar')
     } finally {
@@ -61,8 +63,8 @@ export function GameDetail() {
   async function handleDelete() {
     if (!game) return
     if (!confirm(`¿Eliminar "${game.title}" de tu biblioteca?`)) return
-    await deleteGame(game.id)
-    navigate('/')
+    await deleteItem(game.id)
+    navigate('/games')
   }
 
   async function handleAddSession() {
@@ -74,10 +76,10 @@ export function GameDetail() {
     }
     setSessionError(null)
     try {
-      await addSession(minutes, new Date(sessionDate).toISOString())
-      const hours_played = Math.round(((current.hours_played ?? 0) + minutes / 60) * 10) / 10
-      await updateGame(game.id, { hours_played })
-      setForm({ ...current, hours_played })
+      await addEntry({ durationMinutes: minutes, occurredAt: new Date(sessionDate).toISOString() })
+      const time_spent_minutes = (current.time_spent_minutes ?? 0) + minutes
+      await updateItem(game.id, { time_spent_minutes })
+      setForm({ ...current, time_spent_minutes })
       setSessionMinutes('')
     } catch (err) {
       setSessionError(err instanceof Error ? err.message : 'Error al guardar la sesión')
@@ -86,10 +88,10 @@ export function GameDetail() {
 
   async function handleDeleteSession(sessionId: string, minutes: number) {
     if (!game || !current) return
-    await deleteSession(sessionId)
-    const hours_played = Math.max(0, Math.round(((current.hours_played ?? 0) - minutes / 60) * 10) / 10)
-    await updateGame(game.id, { hours_played })
-    setForm({ ...current, hours_played })
+    await deleteEntry(sessionId)
+    const time_spent_minutes = Math.max(0, (current.time_spent_minutes ?? 0) - minutes)
+    await updateItem(game.id, { time_spent_minutes })
+    setForm({ ...current, time_spent_minutes })
   }
 
   if (loading) {
@@ -116,7 +118,7 @@ export function GameDetail() {
     return (
       <PageContainer>
         <p className="text-sm text-slate-400">No se encontró el juego.</p>
-        <button onClick={() => navigate('/')} className="mt-4 text-emerald-400">
+        <button onClick={() => navigate('/games')} className="mt-4 text-emerald-400">
           Volver a la biblioteca
         </button>
       </PageContainer>
@@ -125,14 +127,14 @@ export function GameDetail() {
 
   return (
     <PageContainer>
-      <button onClick={() => navigate('/')} className="mb-4 text-sm text-emerald-400">
+      <button onClick={() => navigate('/games')} className="mb-4 text-sm text-emerald-400">
         ← Volver
       </button>
 
       <div className="mx-auto md:max-w-xl">
         <div className="mb-4 flex gap-3">
           <div className="h-32 w-24 flex-shrink-0 overflow-hidden rounded bg-slate-800 md:h-48 md:w-36">
-            <GameThumb
+            <CoverImage
               src={game.cover_url}
               alt={game.title}
               className="h-full w-full object-cover"
@@ -142,15 +144,13 @@ export function GameDetail() {
           <div className="min-w-0">
             <h1 className="text-xl font-semibold">{game.title}</h1>
             <div className="mt-1">
-              <TagList value={game.genre} />
+              <TagList tags={game.genres} />
             </div>
             <div className="mt-1">
-              <TagList value={game.platform} />
+              <TagList tags={game.metadata.platforms} />
             </div>
-            {game.first_release_date && (
-              <p className="mt-1 text-sm text-slate-500">
-                {new Date(game.first_release_date * 1000).getFullYear()}
-              </p>
+            {game.release_date && (
+              <p className="mt-1 text-sm text-slate-500">{releaseYear(game)}</p>
             )}
           </div>
         </div>
@@ -160,7 +160,7 @@ export function GameDetail() {
         )}
 
         <div className="mb-5">
-          <TimeToBeat igdbId={game.igdb_id} title={game.title} />
+          <TimeToBeat igdbId={igdbIdOf(game)} title={game.title} />
         </div>
 
         <div className="flex flex-col gap-5">
@@ -169,25 +169,29 @@ export function GameDetail() {
               Plataforma(s)
             </label>
             <PlatformPicker
-              value={current?.platform}
-              onChange={(platform) => setForm({ ...(form ?? game), platform })}
+              value={current?.metadata?.platforms}
+              onChange={(platforms) => {
+                const base = form ?? game
+                setForm({ ...base, metadata: { ...base.metadata, platforms } })
+              }}
             />
           </div>
 
           <div>
             <label className="mb-1.5 block text-sm font-medium text-slate-300">Estado</label>
             <StatusPicker
-              value={current?.status ?? 'pendiente'}
+              mediaType="game"
+              value={current?.status ?? 'planned'}
               onChange={(status) => setForm({ ...(form ?? game), status })}
             />
           </div>
 
-          {current?.status === 'pendiente' && (
+          {current?.status === 'planned' && (
             <div>
               <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 Dónde comprarlo
               </label>
-              <GameDeals title={game.title} steamAppId={game.steam_appid} />
+              <GameDeals title={game.title} steamAppId={game.metadata.steam_appid} />
             </div>
           )}
 
@@ -226,13 +230,16 @@ export function GameDetail() {
                   inputMode="decimal"
                   min={0}
                   step="0.5"
-                  value={hoursText ?? String(current?.hours_played ?? 0)}
+                  value={hoursText ?? String(minutesToHours(current?.time_spent_minutes ?? 0))}
                   onChange={(e) => {
                     const raw = e.target.value
                     setHoursText(raw)
                     const parsed = raw === '' ? 0 : Number(raw)
                     if (!Number.isNaN(parsed)) {
-                      setForm({ ...(form ?? game), hours_played: parsed })
+                      setForm({
+                        ...(form ?? game),
+                        time_spent_minutes: Math.max(0, Math.round(parsed * 60)),
+                      })
                     }
                   }}
                   onBlur={() => setHoursText(null)}
@@ -369,10 +376,10 @@ export function GameDetail() {
                     className="flex items-center justify-between rounded-md bg-slate-900 px-3 py-2 text-sm ring-1 ring-slate-800"
                   >
                     <span className="text-slate-300">
-                      {new Date(s.played_at).toLocaleDateString()} — {s.duration_minutes} min
+                      {new Date(s.occurred_at).toLocaleDateString()} — {s.duration_minutes ?? 0} min
                     </span>
                     <button
-                      onClick={() => handleDeleteSession(s.id, s.duration_minutes)}
+                      onClick={() => handleDeleteSession(s.id, s.duration_minutes ?? 0)}
                       className="text-xs text-red-400"
                     >
                       Eliminar

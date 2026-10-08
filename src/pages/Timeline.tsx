@@ -1,79 +1,87 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase, ensureSession } from '../lib/supabaseClient'
-import { useGames } from '../hooks/useGames'
+import { useItems } from '../contexts/ItemsContext'
 import { PageContainer } from '../components/PageContainer'
+import { itemPath, mediaConfig } from '../lib/media'
+import type { Item } from '../types/item'
 
 interface TimelineEvent {
   date: string
   icon: string
   text: string
-  gameId: string
+  path: string
 }
 
-interface SessionRow {
+interface ActivityRow {
   id: string
-  duration_minutes: number
-  played_at: string
-  game_id: string
-  games: { title: string } | null
+  duration_minutes: number | null
+  occurred_at: string
+  item_id: string
+  items: Pick<Item, 'title' | 'media_type'> | null
 }
 
 export function Timeline() {
   const navigate = useNavigate()
-  const { games, loading: loadingGames } = useGames()
-  const [sessions, setSessions] = useState<SessionRow[]>([])
-  const [loadingSessions, setLoadingSessions] = useState(true)
+  const { items, loading: loadingItems } = useItems()
+  const [activity, setActivity] = useState<ActivityRow[]>([])
+  const [loadingActivity, setLoadingActivity] = useState(true)
 
   useEffect(() => {
     ensureSession().then(() => {
       supabase
-        .from('play_sessions')
-        .select('id, duration_minutes, played_at, game_id, games(title)')
-        .order('played_at', { ascending: false })
+        .from('activity_log')
+        .select('id, duration_minutes, occurred_at, item_id, items(title, media_type)')
+        .order('occurred_at', { ascending: false })
         .limit(50)
         .then(({ data }) => {
-          setSessions((data as unknown as SessionRow[]) ?? [])
-          setLoadingSessions(false)
+          setActivity((data as unknown as ActivityRow[]) ?? [])
+          setLoadingActivity(false)
         })
     })
   }, [])
 
-  const loading = loadingGames || loadingSessions
+  const loading = loadingItems || loadingActivity
 
   const events: TimelineEvent[] = []
 
-  for (const g of games) {
+  for (const item of items) {
+    const config = mediaConfig[item.media_type]
+    const path = itemPath(item)
     events.push({
-      date: g.created_at,
+      date: item.created_at,
       icon: '➕',
-      text: `Agregaste ${g.title} a tu biblioteca`,
-      gameId: g.id,
+      text: `Agregaste ${item.title} a tu biblioteca`,
+      path,
     })
-    if (g.date_started) {
+    if (item.date_started) {
       events.push({
-        date: g.date_started,
+        date: item.date_started,
         icon: '▶️',
-        text: `Empezaste a jugar ${g.title}`,
-        gameId: g.id,
+        text: `${config.startedText} ${item.title}`,
+        path,
       })
     }
-    if (g.date_finished) {
+    if (item.date_finished) {
       events.push({
-        date: g.date_finished,
+        date: item.date_finished,
         icon: '🏁',
-        text: `Completaste ${g.title}`,
-        gameId: g.id,
+        text: `${config.finishedText} ${item.title}`,
+        path,
       })
     }
   }
 
-  for (const s of sessions) {
+  for (const a of activity) {
+    if (!a.items) continue
+    const config = mediaConfig[a.items.media_type]
     events.push({
-      date: s.played_at,
+      date: a.occurred_at,
       icon: '⏱️',
-      text: `Jugaste ${s.duration_minutes} min de ${s.games?.title ?? 'un juego'}`,
-      gameId: s.game_id,
+      text: a.duration_minutes
+        ? `${config.activityText} ${a.duration_minutes} min de ${a.items.title}`
+        : `${config.activityText} ${a.items.title}`,
+      path: itemPath({ id: a.item_id, media_type: a.items.media_type }),
     })
   }
 
@@ -99,7 +107,7 @@ export function Timeline() {
         {events.map((e, i) => (
           <li key={i}>
             <button
-              onClick={() => navigate(`/game/${e.gameId}`)}
+              onClick={() => navigate(e.path)}
               className="flex w-full items-start gap-3 rounded-lg bg-slate-900 p-3 text-left ring-1 ring-slate-800"
             >
               <span className="text-lg">{e.icon}</span>

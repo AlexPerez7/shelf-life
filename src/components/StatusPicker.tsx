@@ -1,12 +1,13 @@
-import { statuses, statusLabels, statusColors } from '../lib/status'
-import type { GameStatus } from '../types/game'
+import { statuses, statusColors, statusLabel } from '../lib/media'
+import type { ItemStatus, MediaType } from '../types/item'
 
 interface StatusPickerProps {
-  value: GameStatus
-  onChange: (value: GameStatus) => void
+  mediaType: MediaType
+  value: ItemStatus
+  onChange: (value: ItemStatus) => void
 }
 
-export function StatusPicker({ value, onChange }: StatusPickerProps) {
+export function StatusPicker({ mediaType, value, onChange }: StatusPickerProps) {
   return (
     <div className="flex flex-wrap gap-2">
       {statuses.map((s) => {
@@ -22,7 +23,7 @@ export function StatusPicker({ value, onChange }: StatusPickerProps) {
                 : 'bg-slate-900 text-slate-500 ring-1 ring-slate-800'
             }`}
           >
-            {statusLabels[s]}
+            {statusLabel(mediaType, s)}
           </button>
         )
       })}

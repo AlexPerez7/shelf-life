@@ -1,5 +1,5 @@
 import { supabase } from './supabaseClient'
-import type { NewGame } from '../types/game'
+import type { NewItem } from '../types/item'
 
 export interface SteamGame {
   appid: number
@@ -52,7 +52,7 @@ export async function getSteamProfile(): Promise<SteamProfile | null> {
 
 /** Devuelve la URL de Steam a la que hay que redirigir el navegador. */
 export async function startSteamLogin(): Promise<string> {
-  const returnTo = `${window.location.origin}/steam-import/callback`
+  const returnTo = `${window.location.origin}/games/steam-import/callback`
   const { url } = await callFn<{ url: string }>('steam-auth', {
     action: 'start',
     returnTo,
@@ -93,13 +93,13 @@ export async function getSteamLibrary(): Promise<SteamGame[]> {
   return (await callFn<SteamGame[]>('steam-library')) ?? []
 }
 
-export function steamGameToNewGame(game: SteamGame): NewGame {
+export function steamGameToNewItem(game: SteamGame): NewItem {
   return {
+    media_type: 'game',
     title: game.name,
-    platform: 'PC',
-    status: game.hours_played > 0 ? 'jugando' : 'pendiente',
-    hours_played: game.hours_played,
+    status: game.hours_played > 0 ? 'in_progress' : 'planned',
+    time_spent_minutes: Math.round(game.hours_played * 60),
     cover_url: game.cover_url,
-    steam_appid: game.appid,
+    metadata: { platforms: ['PC'], steam_appid: game.appid },
   }
 }

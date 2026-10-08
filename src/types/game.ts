@@ -1,50 +1,5 @@
-export type GameStatus =
-  | 'pendiente'
-  | 'jugando'
-  | 'completado'
-  | 'abandonado'
-  | 'en_pausa'
-
-export interface Game {
-  id: string
-  user_id: string
-  igdb_id: number | null
-  title: string
-  platform: string | null
-  status: GameStatus
-  hours_played: number
-  rating: number | null
-  cover_url: string | null
-  genre: string | null
-  notes: string | null
-  review: string | null
-  date_started: string | null
-  date_finished: string | null
-  summary: string | null
-  first_release_date: number | null
-  steam_appid: number | null
-  created_at: string
-}
-
-export type NewGame = Pick<Game, 'title'> &
-  Partial<
-    Omit<Game, 'id' | 'user_id' | 'created_at' | 'title'>
-  >
-
-export interface PlaySession {
-  id: string
-  game_id: string
-  duration_minutes: number
-  played_at: string
-  notes: string | null
-}
-
-export interface GameList {
-  id: string
-  user_id: string
-  name: string
-  created_at: string
-}
+// Tipos de las integraciones de juegos (IGDB). El modelo de la biblioteca
+// está en types/item.ts.
 
 export interface IgdbSearchResult {
   id: number

@@ -1,9 +1,9 @@
 import { NavLink } from 'react-router-dom'
 
 const links = [
-  { to: '/home', label: 'Inicio', icon: '🏠' },
-  { to: '/', label: 'Biblioteca', icon: '🎮' },
-  { to: '/add', label: 'Agregar', icon: '➕' },
+  { to: '/games/home', label: 'Inicio', icon: '🏠' },
+  { to: '/games', label: 'Biblioteca', icon: '🎮' },
+  { to: '/games/add', label: 'Agregar', icon: '➕' },
   { to: '/lists', label: 'Listas', icon: '📋' },
   { to: '/dashboard', label: 'Dashboard', icon: '📊' },
 ]
@@ -16,7 +16,7 @@ export function BottomNav() {
           <li key={to} className="flex-1 list-none">
             <NavLink
               to={to}
-              end={to === '/'}
+              end={to === '/games'}
               className={({ isActive }) =>
                 `flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] transition-colors ${
                   isActive

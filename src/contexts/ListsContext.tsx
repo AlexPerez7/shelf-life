@@ -1,12 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { supabase, ensureSession } from '../lib/supabaseClient'
-import type { GameList } from '../types/game'
+import type { ItemList } from '../types/item'
 
 interface ListsContextValue {
-  lists: GameList[]
+  lists: ItemList[]
   loading: boolean
-  createList: (name: string) => Promise<GameList>
+  createList: (name: string) => Promise<ItemList>
   deleteList: (id: string) => Promise<void>
   refetch: () => Promise<void>
 }
@@ -14,7 +14,7 @@ interface ListsContextValue {
 const ListsContext = createContext<ListsContextValue | null>(null)
 
 export function ListsProvider({ children }: { children: ReactNode }) {
-  const [lists, setLists] = useState<GameList[]>([])
+  const [lists, setLists] = useState<ItemList[]>([])
   const [loading, setLoading] = useState(true)
 
   const fetchLists = useCallback(async () => {
@@ -25,7 +25,7 @@ export function ListsProvider({ children }: { children: ReactNode }) {
       .select('*')
       .order('created_at', { ascending: false })
 
-    if (!error) setLists(data as GameList[])
+    if (!error) setLists(data as ItemList[])
     setLoading(false)
   }, [])
 
@@ -46,8 +46,8 @@ export function ListsProvider({ children }: { children: ReactNode }) {
       .single()
 
     if (error) throw error
-    setLists((prev) => [data as GameList, ...prev])
-    return data as GameList
+    setLists((prev) => [data as ItemList, ...prev])
+    return data as ItemList
   }, [])
 
   const deleteList = useCallback(async (id: string) => {

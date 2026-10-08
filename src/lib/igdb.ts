@@ -1,5 +1,6 @@
 import { supabase } from './supabaseClient'
-import type { IgdbSearchResult, NewGame, TimeToBeat } from '../types/game'
+import type { IgdbSearchResult, TimeToBeat } from '../types/game'
+import type { Item, NewItem } from '../types/item'
 
 export async function searchGames(query: string): Promise<IgdbSearchResult[]> {
   const { data, error } = await supabase.functions.invoke<IgdbSearchResult[]>(
@@ -45,15 +46,32 @@ export async function getTimeToBeat(params: {
   return data ?? null
 }
 
-export function igdbResultToNewGame(result: IgdbSearchResult): NewGame {
+/** Fecha unix (segundos) de IGDB -> 'YYYY-MM-DD' en UTC. */
+function unixToDate(seconds: number | null): string | null {
+  return seconds != null ? new Date(seconds * 1000).toISOString().slice(0, 10) : null
+}
+
+export function igdbResultToNewItem(result: IgdbSearchResult): NewItem {
   return {
+    media_type: 'game',
     title: result.name,
     cover_url: result.cover_url,
-    genre: result.genres.join(', '),
-    platform: result.platforms.join(', '),
-    summary: result.summary ?? '',
-    first_release_date: result.first_release_date ?? undefined,
-    igdb_id: result.id,
-    status: 'pendiente',
+    genres: result.genres,
+    summary: result.summary,
+    release_date: unixToDate(result.first_release_date),
+    source: 'igdb',
+    external_id: String(result.id),
+    metadata: { platforms: result.platforms },
+    status: 'planned',
   }
+}
+
+/** Id de IGDB de un juego de la biblioteca, si vino de IGDB. */
+export function igdbIdOf(item: Pick<Item, 'source' | 'external_id'>): number | null {
+  return item.source === 'igdb' && item.external_id ? Number(item.external_id) : null
+}
+
+/** Ids de IGDB ya presentes en la biblioteca (para marcar "ya lo tenés"). */
+export function ownedIgdbIds(items: Item[]): Set<number> {
+  return new Set(items.map(igdbIdOf).filter((id): id is number => id != null))
 }

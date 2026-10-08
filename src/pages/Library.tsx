@@ -1,24 +1,16 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useGames } from '../hooks/useGames'
-import { GameCard } from '../components/GameCard'
-import { GameCardGridSkeleton } from '../components/Skeleton'
+import { useItems } from '../contexts/ItemsContext'
+import { ItemCard } from '../components/ItemCard'
+import { ItemCardGridSkeleton } from '../components/Skeleton'
 import { PageContainer } from '../components/PageContainer'
-import { parseTags } from '../lib/tags'
-import { statusLabels } from '../lib/status'
-import type { GameStatus } from '../types/game'
+import { itemPath, statuses, statusLabel } from '../lib/media'
+import type { ItemStatus } from '../types/item'
 
-const statusFilters: Array<GameStatus | 'todos'> = [
-  'todos',
-  'pendiente',
-  'jugando',
-  'completado',
-  'abandonado',
-  'en_pausa',
-]
+const statusFilters: Array<ItemStatus | 'todos'> = ['todos', ...statuses]
 
-function statusFilterLabel(s: GameStatus | 'todos') {
-  return s === 'todos' ? 'Todos' : statusLabels[s]
+function statusFilterLabel(s: ItemStatus | 'todos') {
+  return s === 'todos' ? 'Todos' : statusLabel('game', s)
 }
 
 type SortOption = 'recientes' | 'titulo' | 'horas' | 'puntaje'
@@ -63,8 +55,8 @@ function ChipRow<T extends string>({
 
 export function Library() {
   const navigate = useNavigate()
-  const { games, loading, error } = useGames()
-  const [statusFilter, setStatusFilter] = useState<GameStatus | 'todos'>(
+  const { items: games, loading, error } = useItems('game')
+  const [statusFilter, setStatusFilter] = useState<ItemStatus | 'todos'>(
     'todos'
   )
   const [platformFilter, setPlatformFilter] = useState<string>('todas')
@@ -72,14 +64,14 @@ export function Library() {
   const [sortBy, setSortBy] = useState<SortOption>('recientes')
 
   const platforms = useMemo(() => {
-    const set = new Set(games.flatMap((g) => parseTags(g.platform)))
+    const set = new Set(games.flatMap((g) => g.metadata.platforms ?? []))
     return ['todas', ...Array.from(set)]
   }, [games])
 
   const filtered = games.filter((g) => {
     const matchesStatus = statusFilter === 'todos' || g.status === statusFilter
     const matchesPlatform =
-      platformFilter === 'todas' || parseTags(g.platform).includes(platformFilter)
+      platformFilter === 'todas' || (g.metadata.platforms ?? []).includes(platformFilter)
     const matchesSearch =
       search.trim() === '' ||
       g.title.toLowerCase().includes(search.trim().toLowerCase())
@@ -91,7 +83,7 @@ export function Library() {
       case 'titulo':
         return a.title.localeCompare(b.title)
       case 'horas':
-        return b.hours_played - a.hours_played
+        return b.time_spent_minutes - a.time_spent_minutes
       case 'puntaje':
         return (b.rating ?? 0) - (a.rating ?? 0)
       default:
@@ -151,7 +143,7 @@ export function Library() {
       {error && <p className="text-sm text-red-400">{error}</p>}
 
       {loading ? (
-        <GameCardGridSkeleton />
+        <ItemCardGridSkeleton />
       ) : (
         <>
           {sorted.length === 0 && (
@@ -162,10 +154,10 @@ export function Library() {
 
           <div className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-3">
             {sorted.map((game) => (
-              <GameCard
+              <ItemCard
                 key={game.id}
-                game={game}
-                onClick={(g) => navigate(`/game/${g.id}`)}
+                item={game}
+                onClick={(g) => navigate(itemPath(g))}
               />
             ))}
           </div>

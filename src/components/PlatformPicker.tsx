@@ -1,13 +1,12 @@
 import { COMMON_PLATFORMS } from '../lib/platforms'
-import { parseTags } from '../lib/tags'
 
 interface PlatformPickerProps {
-  value: string | null | undefined
-  onChange: (value: string) => void
+  value: string[] | null | undefined
+  onChange: (value: string[]) => void
 }
 
 export function PlatformPicker({ value, onChange }: PlatformPickerProps) {
-  const selected = parseTags(value)
+  const selected = value ?? []
   const extras = selected.filter((p) => !COMMON_PLATFORMS.includes(p))
   const options = [...COMMON_PLATFORMS, ...extras]
 
@@ -15,7 +14,7 @@ export function PlatformPicker({ value, onChange }: PlatformPickerProps) {
     const next = selected.includes(platform)
       ? selected.filter((p) => p !== platform)
       : [...selected, platform]
-    onChange(next.join(', '))
+    onChange(next)
   }
 
   return (

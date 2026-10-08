@@ -1,27 +1,26 @@
 import { useNavigate } from 'react-router-dom'
 import { GameForm } from '../components/GameForm'
 import { PageContainer } from '../components/PageContainer'
-import { useGames } from '../hooks/useGames'
-import type { NewGame } from '../types/game'
+import { useItems } from '../contexts/ItemsContext'
+import { ownedIgdbIds } from '../lib/igdb'
+import type { NewItem } from '../types/item'
 
 export function AddGame() {
-  const { games, addGame } = useGames()
+  const { items: games, addItem } = useItems('game')
   const navigate = useNavigate()
 
-  const existingIgdbIds = new Set(
-    games.map((g) => g.igdb_id).filter((id): id is number => id != null)
-  )
+  const existingIgdbIds = ownedIgdbIds(games)
 
-  async function handleSubmit(game: NewGame) {
-    await addGame(game)
-    navigate('/')
+  async function handleSubmit(item: NewItem) {
+    await addItem(item)
+    navigate('/games')
   }
 
   return (
     <PageContainer>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-xl font-semibold">Agregar juego</h1>
-        <button onClick={() => navigate('/steam-import')} className="text-sm text-emerald-400">
+        <button onClick={() => navigate('/games/steam-import')} className="text-sm text-emerald-400">
           Importar de Steam →
         </button>
       </div>
