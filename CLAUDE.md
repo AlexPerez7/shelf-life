@@ -44,6 +44,7 @@ React 19 + Vite + TypeScript + Tailwind CSS v4 (config en `src/index.css` con `@
   - Datos que no viven en un contexto (`useActivity`, `useGoals`, `useUpcoming`, `useTrending`) se cachean a nivel de módulo y se revalidan al montar.
   - Lo que cambia cada segundo (cronómetro) va en un componente chico propio, no en la pantalla entera.
 - Feedback con `useToast` (`showToast` / `showError`) y confirmaciones con `useConfirm`, nunca `alert`/`confirm`.
+- Las búsquedas de texto en las bibliotecas comparan con `normalizeSearch` (`lib/text.ts`): sin tildes, mayúsculas ni espacios repetidos. No usar `toLowerCase().includes` a mano.
 - Filtros y vistas en la URL (`useSearchParams`), así se conservan al volver de un detalle. `localStorage` solo para preferencias de vista (siempre en try/catch); los datos van a Supabase.
 
 ## Supabase
@@ -62,5 +63,6 @@ React 19 + Vite + TypeScript + Tailwind CSS v4 (config en `src/index.css` con `@
 ## Git y deploy
 
 - Push a `main` = deploy a producción (GitHub Actions → GitHub Pages, https://alexperez7.github.io/shelf-life/, base `/shelf-life/`).
+- Workflows en `.github/workflows/`: `deploy.yml` (app), `functions.yml` (Edge Functions) y `keep-alive.yml`, que cada 3 días consulta la API para que Supabase (plan gratuito) no pause el proyecto. Si la app muestra "NetworkError when attempting to fetch resource", lo primero es revisar que el proyecto no esté pausado (detalle en `docs/deploy.md`).
 - Commits en español: título corto en infinitivo o sustantivo ("Logo y colores propios de Shelf Life", "Separar la app en tres trackers...") y cuerpo con viñetas de qué cambia para el usuario.
 - Al cambiar funcionalidades, actualizar el doc del tema en `docs/`, y el resumen del `README.md` solo si cambia algo que se ve desde afuera (una función nueva importante).

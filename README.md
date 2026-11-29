@@ -42,7 +42,7 @@ El inicio junta lo que tienes en curso en los tres, con una acción rápida para
 - PWA con `vite-plugin-pwa`
 - Supabase: Postgres, Auth, RLS y Edge Functions (Deno)
 - APIs externas, siempre desde Edge Functions: IGDB, Steam, CheapShark, TMDB, AniList, Open Library ([integraciones](docs/integraciones.md))
-- Deploy: GitHub Pages y Supabase con GitHub Actions ([deploy](docs/deploy.md))
+- Deploy: GitHub Pages y Supabase con GitHub Actions, más un ping programado que evita que Supabase pause el proyecto ([deploy](docs/deploy.md))
 
 ## Empezar
 
@@ -67,5 +67,5 @@ Las migraciones, los secrets de las Edge Functions y el resto de la configuraci�
 - [Juegos](docs/juegos.md), [Pantalla](docs/pantalla.md), [Libros](docs/libros.md) y [lo común a los tres](docs/comunes.md): qué hace cada pantalla.
 - [Integraciones](docs/integraciones.md): las Edge Functions y sus modos.
 - [Setup](docs/setup.md): instalación, migraciones y secrets.
-- [Deploy](docs/deploy.md): GitHub Pages y publicación de las funciones.
+- [Deploy](docs/deploy.md): GitHub Pages, publicación de las funciones y cómo evitar (o recuperar) la pausa de Supabase.
 - [`plan.md`](plan.md): lo pendiente. [`shelf-life-plan.md`](shelf-life-plan.md): el plan original, ya completo.

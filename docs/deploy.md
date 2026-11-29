@@ -23,3 +23,10 @@
 
 - El plan gratuito pausa el proyecto tras 7 días sin actividad. `.github/workflows/keep-alive.yml` hace una consulta mínima a la API (`items?select=id&limit=1`) cada 3 días con las mismas variables públicas del deploy; también se lanza a mano desde Actions.
 - GitHub desactiva los workflows programados si el repo pasa 60 días sin commits.
+- Para probarlo a mano: Actions → "Mantener Supabase activo" → Run workflow (o `gh workflow run keep-alive.yml`). Si termina en verde, la API respondió.
+
+### Si el proyecto ya se pausó
+
+- Síntoma: al entrar, la app muestra "NetworkError when attempting to fetch resource" y el dominio del proyecto (`<ref>.supabase.co`) ya no resuelve.
+- Solución: en https://supabase.com/dashboard abrir el proyecto y pulsar *Restore project*. Tarda unos minutos y no se pierden datos.
+- Un proyecto pausado mucho tiempo se elimina: ahí hay que crear uno nuevo, correr las migraciones (ver [setup](setup.md)) y desplegar las funciones.
