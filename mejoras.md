@@ -49,6 +49,8 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 - [x] Tests de `dates.ts`, `status.ts` y `steam.ts`: toda la lógica pura de `src/lib` queda cubierta.
 - [x] El plan original pasó de la raíz a `docs/historia.md`.
 
+- [x] Quitadas las redirecciones de la app solo de juegos (`legacyRoutes`: `/home`, `/game/:id`, `/dashboard`...). Esos links viejos ahora caen en el inicio.
+
 ### Extra (no estaba en la lista)
 - [x] Cartel "Hay una versión nueva de Shelf Life" tras un deploy, con revisión al volver a la app (`UpdatePrompt`).
 
@@ -74,10 +76,6 @@ Estado: build y 247 tests en verde; oxlint da 6 warnings (4 `set-state-in-effect
 
 2. **Tablas viejas en la base.** `games`, `play_sessions` y `list_games` siguen existiendo desde la migración 0011, que copió sus datos a `items`/`activity_log`/`list_items`; el código ya no las usa. Una migración que las borre (después de un export de respaldo) evita confusiones y espacio en el plan gratuito.
 
-
-### Baja
-
-3. **Redirecciones viejas** (`legacyRoutes` en `App.tsx`, de cuando la app era solo de juegos): revisar si siguen haciendo falta; si nadie tiene ya la PWA vieja, se pueden quitar.
 
 ## Accesibilidad
 

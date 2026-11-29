@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
 import { GamesProvider } from './contexts/GamesContext'
 import { ListsProvider } from './contexts/ListsContext'
@@ -13,7 +13,6 @@ import { PendingSyncIndicator } from './components/PendingSyncIndicator'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { Hub } from './pages/Hub'
 import { asset } from './lib/appUrl'
-import { gamesPaths } from './trackers/juegos/paths'
 import { trackerForPath } from './trackers/trackers'
 
 // El inicio (elegir tracker) va en el bundle principal; cada tracker y el
@@ -89,28 +88,6 @@ function SplashScreen() {
   )
 }
 
-/**
- * Rutas de antes de separar los trackers (la app era solo de juegos): links
- * guardados o una PWA instalada con la versión vieja siguen funcionando.
- */
-function LegacyRedirect({ to }: { to: (params: Record<string, string | undefined>) => string }) {
-  const params = useParams()
-  const { search } = useLocation()
-  return <Navigate to={`${to(params)}${search}`} replace />
-}
-
-const legacyRoutes: [string, (p: Record<string, string | undefined>) => string][] = [
-  ['/home', () => gamesPaths.discover],
-  ['/add', () => gamesPaths.add],
-  ['/game/:id', (p) => gamesPaths.game(p.id ?? '')],
-  ['/lists', () => gamesPaths.lists],
-  ['/lists/:id', (p) => gamesPaths.list(p.id ?? '')],
-  ['/dashboard', () => gamesPaths.stats],
-  ['/timeline', () => gamesPaths.diary],
-  ['/steam-import', () => gamesPaths.steamImport],
-  ['/steam-import/callback', () => gamesPaths.steamCallback],
-]
-
 const ONBOARDING_KEY = 'shelflife_onboarding_seen'
 
 function App() {
@@ -176,9 +153,6 @@ function App() {
             <Route path="/ajustes" element={<Settings />} />
             <Route path="/listas" element={<Lists />} />
             <Route path="/listas/:id" element={<ListDetail />} />
-            {legacyRoutes.map(([path, to]) => (
-              <Route key={path} path={path} element={<LegacyRedirect to={to} />} />
-            ))}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
