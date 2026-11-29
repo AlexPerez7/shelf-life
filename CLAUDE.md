@@ -1,6 +1,6 @@
 # Shelf Life
 
-PWA mobile-first para registrar juegos, películas, series, anime y libros. `README.md` es la presentación (resumen y cómo empezar); el detalle está en `docs/`: cada tracker (`juegos.md`, `pantalla.md`, `libros.md`), lo común (`comunes.md`), las Edge Functions y sus modos (`integraciones.md`), migraciones y secrets (`setup.md`) y deploy (`deploy.md`). Lo pendiente, en orden, en `plan.md`: al terminar algo de ahí, sacarlo del plan. Las mejoras detectadas al revisar el código (rendimiento, etc.), en `mejoras.md`, con la misma regla.
+PWA mobile-first para registrar juegos, películas, series, anime y libros. `README.md` es la presentación (resumen y cómo empezar); el detalle está en `docs/`: cada tracker (`juegos.md`, `pantalla.md`, `libros.md`), lo común (`comunes.md`), las Edge Functions y sus modos (`integraciones.md`), migraciones y secrets (`setup.md`) y deploy (`deploy.md`). Lo pendiente, en orden, en `plan.md`: al terminar algo de ahí, sacarlo del plan. Las mejoras detectadas al revisar el código (rendimiento, etc.), en `mejoras.md`, con la misma regla (las del rediseño de Juegos, en `docs/mejoras-juegos.md`).
 
 ## Idioma
 
