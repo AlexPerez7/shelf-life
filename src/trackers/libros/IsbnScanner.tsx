@@ -12,8 +12,28 @@ const isIsbn = (code: string) => /^97[89]\d{10}$/.test(code)
  */
 export function IsbnScanner({ onDetected, onClose }: { onDetected: (isbn: string) => void; onClose: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [hint, setHint] = useState<string | null>(null)
+
+  // Foco adentro al abrir (no en el botón de atrás de la cámara), Escape para cerrar
+  // y el foco vuelve a lo que abrió el escáner.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    dialogRef.current?.focus()
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') onCloseRef.current()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      if (opener?.isConnected) opener.focus({ preventScroll: true })
+    }
+  }, [])
 
   useEffect(() => {
     const Ctor = barcodeDetector()
@@ -67,11 +87,18 @@ export function IsbnScanner({ onDetected, onClose }: { onDetected: (isbn: string
   }, [onDetected])
 
   return (
-    <div className="fade-in fixed inset-0 z-50 flex flex-col bg-black" role="dialog" aria-label="Escanear ISBN">
-      <video ref={videoRef} playsInline muted className="h-full w-full object-cover" />
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Escanear ISBN"
+      tabIndex={-1}
+      className="fade-in fixed inset-0 z-50 flex flex-col bg-black outline-none"
+    >
+      <video ref={videoRef} playsInline muted aria-hidden="true" className="h-full w-full object-cover" />
 
       {/* Guía: una franja horizontal donde poner el código. */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <div className="h-32 w-[80%] max-w-sm rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.55)] ring-2 ring-white/80" />
       </div>
 
@@ -86,6 +113,7 @@ export function IsbnScanner({ onDetected, onClose }: { onDetected: (isbn: string
       </button>
 
       <p
+        role="status"
         className="absolute inset-x-6 text-center text-sm text-white"
         style={{ bottom: 'calc(2.5rem + env(safe-area-inset-bottom))' }}
       >

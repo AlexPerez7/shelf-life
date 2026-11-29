@@ -81,4 +81,9 @@ Lo grande está hecho (hojas inferiores, etiquetas de formularios, tamaños, con
 
 ### Baja
 
-1. **Probar con un lector de pantalla real** (TalkBack / VoiceOver) las hojas inferiores y los formularios: el foco y el `inert` están hechos por criterio, no verificados en un teléfono.
+1. **Probar con un lector de pantalla real** (TalkBack / VoiceOver). Revisado en el código: las hojas inferiores (`BottomSheet`) son diálogos modales con título, foco al abrir y al cerrar, `inert` en el resto y Escape; el escáner de ISBN ahora también (`aria-modal`, foco, Escape, aviso de errores). Falta verlo en un teléfono. Lista corta:
+   - Abrir una hoja (estado, plataforma, lista): el lector dice el título y no llega a leer la página de atrás; "Cerrar" la cierra y el foco vuelve al botón.
+   - Una confirmación sobre una hoja: solo se navega la confirmación.
+   - Escanear ISBN: dice "Escanear ISBN", avisa si el código no es de un libro y "Cerrar la cámara" funciona.
+   - Formularios (agregar juego/libro, detalle): cada campo se lee con su etiqueta.
+   - Los avisos ("Guardado", errores) se anuncian solos.
