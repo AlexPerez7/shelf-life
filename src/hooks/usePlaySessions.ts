@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import { supabase, ensureSession } from '../lib/supabaseClient'
 import { useGameActions } from './useGames'
+import { useCachedQuery } from './useCachedQuery'
 import type { PlaySession } from '../types/game'
 
 // Las sesiones viven en `activity_log` (genérica para todos los tipos de
 // medio); los alias devuelven la forma de PlaySession que usa la UI.
 const SESSION_COLUMNS =
   'id, game_id:item_id, duration_minutes, played_at:occurred_at, notes'
+
+const NO_SESSIONS: PlaySession[] = []
 
 const byDateDesc = (x: PlaySession, y: PlaySession) =>
   new Date(y.played_at).getTime() - new Date(x.played_at).getTime()
@@ -18,26 +21,22 @@ const byDateDesc = (x: PlaySession, y: PlaySession) =>
  */
 export function usePlaySessions(gameId: string | undefined) {
   const { logSession, pendingSessions, cancelPendingSession } = useGameActions()
-  const [saved, setSaved] = useState<PlaySession[]>([])
-  const [loading, setLoading] = useState(true)
-
-  const fetchSessions = useCallback(async () => {
-    if (!gameId) return
-    setLoading(true)
+  const {
+    data,
+    loading,
+    refetch: fetchSessions,
+    setData: setSaved,
+  } = useCachedQuery<PlaySession[]>(gameId ? `sessions:${gameId}` : null, async () => {
     await ensureSession()
     const { data, error } = await supabase
       .from('activity_log')
       .select(SESSION_COLUMNS)
-      .eq('item_id', gameId)
+      .eq('item_id', gameId!)
       .order('occurred_at', { ascending: false })
-
-    if (!error) setSaved(data as PlaySession[])
-    setLoading(false)
-  }, [gameId])
-
-  useEffect(() => {
-    fetchSessions()
-  }, [fetchSessions])
+    if (error) throw error
+    return data as PlaySession[]
+  })
+  const saved = data ?? NO_SESSIONS
 
   const addSession = useCallback(
     async (durationMinutes: number, playedAt: string, notes?: string) => {
@@ -45,10 +44,10 @@ export function usePlaySessions(gameId: string | undefined) {
       const session = await logSession(gameId, { minutes: durationMinutes, playedAt, notes })
       // Mantener el orden por fecha (una sesión con fecha pasada, o restaurada
       // con "Deshacer", no va necesariamente primera).
-      setSaved((prev) => [session, ...prev.filter((s) => s.id !== session.id)].sort(byDateDesc))
+      setSaved((prev) => [session, ...(prev ?? []).filter((s) => s.id !== session.id)].sort(byDateDesc))
       return session
     },
-    [gameId, logSession]
+    [gameId, logSession, setSaved]
   )
 
   /**
@@ -62,10 +61,10 @@ export function usePlaySessions(gameId: string | undefined) {
         const { error } = await supabase.from('activity_log').delete().eq('id', id)
         if (error) throw error
       }
-      setSaved((prev) => prev.filter((s) => s.id !== id))
+      setSaved((prev) => (prev ?? []).filter((s) => s.id !== id))
       return wasPending
     },
-    [cancelPendingSession]
+    [cancelPendingSession, setSaved]
   )
 
   // Se calcula en cada render: la cola cambia sin cambiar `saved` (y el

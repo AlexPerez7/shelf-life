@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCachedQuery } from '../hooks/useCachedQuery'
 import { getGameDeals, type GameDeal } from '../lib/deals'
 import { ShoppingCart } from 'lucide-react'
 import { Skeleton } from './Skeleton'
@@ -11,16 +11,12 @@ export function GameDeals({
   title: string
   steamAppId?: number | null
 }) {
-  const [deals, setDeals] = useState<GameDeal[] | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    setLoading(true)
-    getGameDeals(title, steamAppId)
-      .then(setDeals)
-      .catch(() => setDeals([]))
-      .finally(() => setLoading(false))
-  }, [title, steamAppId])
+  // Los precios cambian, pero no cada minuto: 15 min en memoria.
+  const { data: deals, loading } = useCachedQuery<GameDeal[]>(
+    `deals:${steamAppId ?? ''}:${title}`,
+    () => getGameDeals(title, steamAppId).catch(() => []),
+    { ttl: 15 * 60 * 1000 }
+  )
 
   if (loading) {
     return (

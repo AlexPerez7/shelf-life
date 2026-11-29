@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCachedQuery } from '../hooks/useCachedQuery'
 import { BookOpen, Hourglass, Layers, Trophy } from 'lucide-react'
 import { getTimeToBeat } from '../lib/igdb'
 import type { TimeToBeat as TimeToBeatData } from '../types/game'
@@ -17,14 +17,12 @@ export function TimeToBeat({
   igdbId: number | null
   title: string
 }) {
-  const [data, setData] = useState<TimeToBeatData | null | undefined>(undefined)
-
-  useEffect(() => {
-    setData(undefined)
-    getTimeToBeat({ igdbId, title })
-      .then((res) => setData(res))
-      .catch(() => setData(null))
-  }, [igdbId, title])
+  // La duración de un juego casi no cambia: 1 hora en memoria alcanza.
+  const { data } = useCachedQuery<TimeToBeatData | null>(
+    `time-to-beat:${igdbId ?? ''}:${title}`,
+    () => getTimeToBeat({ igdbId, title }).catch(() => null),
+    { ttl: 60 * 60 * 1000 }
+  )
 
   // undefined = cargando, null = sin dato o error -> no mostrar nada
   if (data === undefined) {

@@ -42,6 +42,8 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 - [x] Errores de carga traducidos (`lib/errors.ts`) y con botón "Reintentar" (`LoadError`) en las tres bibliotecas.
 - [x] Revalidación en silencio al volver a la app tras más de 5 minutos (`useRevalidateOnReturn`). Queda pendiente el deslizar para refrescar (opcional).
 
+- [x] `useCachedQuery` (`hooks/useCachedQuery.ts` sobre `lib/queryCache.ts`, con test): cache de módulo, pedidos en vuelo compartidos, revalidación al montar o por TTL y cambios optimistas con `setData`; se limpia al cerrar sesión. Ya lo usan `TimeToBeat`, `GameDeals`, `usePlaySessions`, `useItemListIds` y `useListItemIds`: al volver a una pantalla se ve lo cargado al instante.
+
 ### Extra (no estaba en la lista)
 - [x] Cartel "Hay una versión nueva de Shelf Life" tras un deploy, con revisión al volver a la app (`UpdatePrompt`).
 
@@ -56,7 +58,7 @@ El área está hecha en lo que importa. Quedan dos ideas que solo valen si el pr
 
 ## Código
 
-Estado: build y 219 tests en verde; oxlint da 11 warnings (9 `set-state-in-effect`, 2 `purity`).
+Estado: build y 228 tests en verde; oxlint da 6 warnings (4 `set-state-in-effect`, 2 `purity`).
 
 ### Alta
 
@@ -65,8 +67,7 @@ Estado: build y 219 tests en verde; oxlint da 11 warnings (9 `set-state-in-effec
 
 ### Media
 
-2. **Muchos hooks de carga hechos a mano.** `useLists`, `useItemListIds`, `usePlaySessions`, `TimeToBeat`, `GameDeals`, `useActivity`, `useGoals`, `useUpcoming` y `useTrending` repiten "estado + `useEffect` + `setLoading` + cache de módulo + cancelación". De ahí sale la mayoría de los warnings `set-state-in-effect`, y cada uno cachea distinto.
-   - Propuesta: un hook chico propio (`useCachedQuery(key, fetcher, { ttl, persist })`) con cache de módulo, revalidación al montar y opción de guardar en `localStorage` (cubre también lo ya hecho de estrenos y tendencias). Sin sumar una librería.
+2. **Quedan hooks de carga con su propia cache.** `useActivity`, `useGoals`, `useUpcoming` y `useTrending` siguen con "estado + `useEffect` + cache de módulo" a mano (más la persistencia en `localStorage` de estrenos y tendencias). Pasarlos a `useCachedQuery` pide sumarle esa persistencia (`persist` + TTL) y que `useGoals`/`useActivity` puedan invalidar la cache al guardar; conviene hacerlo de a uno, con la pantalla a la vista.
 
 3. **Lógica pura sin tests.** Quedan sin test `dates.ts`, `status.ts` y `steam.ts` (poco riesgo: fechas, etiquetas y parseo de Steam).
 
