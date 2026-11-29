@@ -37,6 +37,7 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 - [x] Sin conexión, crear/borrar listas, agregar a una lista y borrar sesiones ya guardadas quedan desactivados con "Necesita conexión" (`useOnline`), en vez de fallar. Que funcionen sin señal sigue en `plan.md`.
 - [x] Importaciones largas: aviso "No cierres la app", confirmación del navegador al cerrar, avance también en Steam y, si se cortan, "se guardaron X de Y". El alta en lote usa `getUserId()` en vez de pedir el usuario al servidor.
 - [x] Tests de `gameItem.ts` (incluida la ida y vuelta sin perder `metadata`), `goals.ts` y `csv.ts`.
+- [x] `GamesContext` y `MediaContext` comparten `useItemsStore` (carga, cache, auth, revalidación, papelera, detalle y alta en lote): de ~520 líneas entre los dos a ~455, y un arreglo se hace una sola vez.
 - [x] Errores de carga traducidos (`lib/errors.ts`) y con botón "Reintentar" (`LoadError`) en las tres bibliotecas.
 - [x] Revalidación en silencio al volver a la app tras más de 5 minutos (`useRevalidateOnReturn`). Queda pendiente el deslizar para refrescar (opcional).
 
@@ -58,31 +59,28 @@ Estado: build y 206 tests en verde; oxlint da 18 warnings (12 `set-state-in-effe
 
 ### Alta
 
-1. **`GamesContext` y `MediaContext` son casi el mismo archivo.** Repiten el listener de `onAuthStateChange`, la cache local, `fetch` con `hasLoaded`, `loadDetail`, el alta en lote y el armado del valor (~150 líneas iguales). Cualquier arreglo (como el debounce de la cache, ya hecho) hay que hacerlo dos veces.
-   - Propuesta: un hook común `useItemsStore({ scope: 'games' | 'media', cachePrefix, query })` que devuelva `items`, `setItems`, `loading`, `error`, `loadDetail`, `addMany` y el `sync`; cada provider queda con lo suyo (la traducción a `Game`, la papelera).
-
-2. **Juegos tiene su propio modelo encima de `items`.** `Game` (con estados en español: `jugando`, `completado`) se traduce desde y hacia `Item` en `lib/gameItem.ts`, y por eso hay piezas duplicadas: `GameCard`/`MediaCoverCard`, `StatusPicker`/`ItemStatusSheet`, `GameForm`/`MediaForm`, `logSession`/`logActivity`. Es la mayor fuente de doble trabajo del proyecto.
+1. **Juegos tiene su propio modelo encima de `items`.** `Game` (con estados en español: `jugando`, `completado`) se traduce desde y hacia `Item` en `lib/gameItem.ts`, y por eso hay piezas duplicadas: `GameCard`/`MediaCoverCard`, `StatusPicker`/`ItemStatusSheet`, `GameForm`/`MediaForm`, `logSession`/`logActivity`. Es la mayor fuente de doble trabajo del proyecto.
    - Propuesta (grande, por etapas): que Juegos use `Item` directo, con sus etiquetas en `mediaSections` como Pantalla y Libros. Primero tests de `gameItem.ts` (ver punto 5), después ir migrando pantalla por pantalla hasta poder borrar el adaptador.
 
-3. **Los detalles de Pantalla y Libros son archivos enormes.** `ScreenDetail.tsx` (831 líneas) y `BookDetail.tsx` (820) mezclan carga, autoguardado, cronómetro, hojas y secciones. Juegos ya resolvió lo mismo con `juegos/detail/` (un hook por lógica y una sección por archivo).
+2. **Los detalles de Pantalla y Libros son archivos enormes.** `ScreenDetail.tsx` (831 líneas) y `BookDetail.tsx` (820) mezclan carga, autoguardado, cronómetro, hojas y secciones. Juegos ya resolvió lo mismo con `juegos/detail/` (un hook por lógica y una sección por archivo).
    - Propuesta: el mismo esquema, `pantalla/detail/` y `libros/detail/`, empezando por sacar el borrador con autoguardado (`useItemDraft`, que puede compartirse) y las secciones más largas.
 
 ### Media
 
-4. **Muchos hooks de carga hechos a mano.** `useLists`, `useItemListIds`, `usePlaySessions`, `TimeToBeat`, `GameDeals`, `useActivity`, `useGoals`, `useUpcoming` y `useTrending` repiten "estado + `useEffect` + `setLoading` + cache de módulo + cancelación". De ahí sale la mayoría de los warnings `set-state-in-effect`, y cada uno cachea distinto.
+3. **Muchos hooks de carga hechos a mano.** `useLists`, `useItemListIds`, `usePlaySessions`, `TimeToBeat`, `GameDeals`, `useActivity`, `useGoals`, `useUpcoming` y `useTrending` repiten "estado + `useEffect` + `setLoading` + cache de módulo + cancelación". De ahí sale la mayoría de los warnings `set-state-in-effect`, y cada uno cachea distinto.
    - Propuesta: un hook chico propio (`useCachedQuery(key, fetcher, { ttl, persist })`) con cache de módulo, revalidación al montar y opción de guardar en `localStorage` (cubre también lo ya hecho de estrenos y tendencias). Sin sumar una librería.
 
-5. **Lógica pura sin tests.** Quedan sin test `dates.ts`, `status.ts`, `listEntries.ts`, `exportData.ts` y `steam.ts`. Los más útiles de cubrir: `exportData.ts` (el respaldo no debe perder ni mezclar datos) y `listEntries.ts` (qué se ve en cada lista).
+4. **Lógica pura sin tests.** Quedan sin test `dates.ts`, `status.ts`, `listEntries.ts`, `exportData.ts` y `steam.ts`. Los más útiles de cubrir: `exportData.ts` (el respaldo no debe perder ni mezclar datos) y `listEntries.ts` (qué se ve en cada lista).
 
-6. **Tablas viejas en la base.** `games`, `play_sessions` y `list_games` siguen existiendo desde la migración 0011, que copió sus datos a `items`/`activity_log`/`list_items`; el código ya no las usa. Una migración que las borre (después de un export de respaldo) evita confusiones y espacio en el plan gratuito.
+5. **Tablas viejas en la base.** `games`, `play_sessions` y `list_games` siguen existiendo desde la migración 0011, que copió sus datos a `items`/`activity_log`/`list_items`; el código ya no las usa. Una migración que las borre (después de un export de respaldo) evita confusiones y espacio en el plan gratuito.
 
 
 ### Baja
 
-7. **`media-search/index.ts` tiene 940 líneas** con TMDB, AniList, Open Library, Google Books y todos los modos juntos. Separar cada proveedor en `_shared/` o en archivos propios de la función.
-8. **Warnings de fast refresh:** los contextos exportan el provider y el hook en el mismo archivo (ya resuelto en Media y Games, con `mediaStore.ts` y `gamesStore.ts`). Mover los hooks que quedan (`useToast`, `useConfirm`, listas, cronómetro) a `hooks/` o ignorar la regla para `contexts/` en `.oxlintrc.json`; hoy esos 7 warnings tapan los que sí importan.
-9. **`shelf-life-plan.md` en la raíz** es el plan original ya completo: moverlo a `docs/historia.md` o borrarlo (queda en git).
-10. **Redirecciones viejas** (`legacyRoutes` en `App.tsx`, de cuando la app era solo de juegos): revisar si siguen haciendo falta; si nadie tiene ya la PWA vieja, se pueden quitar.
+6. **`media-search/index.ts` tiene 940 líneas** con TMDB, AniList, Open Library, Google Books y todos los modos juntos. Separar cada proveedor en `_shared/` o en archivos propios de la función.
+7. **Warnings de fast refresh:** los contextos exportan el provider y el hook en el mismo archivo (ya resuelto en Media y Games, con `mediaStore.ts` y `gamesStore.ts`). Mover los hooks que quedan (`useToast`, `useConfirm`, listas, cronómetro) a `hooks/` o ignorar la regla para `contexts/` en `.oxlintrc.json`; hoy esos 7 warnings tapan los que sí importan.
+8. **`shelf-life-plan.md` en la raíz** es el plan original ya completo: moverlo a `docs/historia.md` o borrarlo (queda en git).
+9. **Redirecciones viejas** (`legacyRoutes` en `App.tsx`, de cuando la app era solo de juegos): revisar si siguen haciendo falta; si nadie tiene ya la PWA vieja, se pueden quitar.
 
 ## Accesibilidad
 

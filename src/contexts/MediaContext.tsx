@@ -1,115 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import type { ReactNode } from 'react'
-import { supabase, ensureSession } from '../lib/supabaseClient'
-import { readCache, removeCacheByPrefix, scheduleWriteCache } from '../lib/localCache'
-import { friendlyError } from '../lib/errors'
-import { ImportInterrupted } from '../lib/importErrors'
-import { usePendingSync } from '../hooks/usePendingSync'
-import { useRevalidateOnReturn } from '../hooks/useRevalidateOnReturn'
-import { shouldPurgeTrash, dayKey, trashCutoff } from '../lib/trash'
-import { queryWithoutTrash, readStorage, readTrashAvailable, writeStorage } from '../lib/trashQuery'
-import type { TrashQuery } from '../lib/trashQuery'
+import { useItemsStore } from '../hooks/useItemsStore'
 import { newItem } from '../lib/pendingChanges'
-import { DETAIL_SELECT, LIST_COLUMNS, keepDetail, withDetail } from '../lib/itemDetail'
 import { MediaActionsContext, MediaDataContext } from './mediaStore'
 import type { MediaActions, MediaContextValue, MediaData } from './mediaStore'
 import type { Item } from '../types/item'
 
-const CACHE_PREFIX = 'shelflife_media_v1:'
-
-/** El último día que se vació la papelera vencida. */
-const TRASH_PURGE_KEY = 'shelflife_trash_purge_day'
-
 /**
  * Biblioteca de las secciones que no son juegos. Mismo esquema que
- * GamesProvider: cache local para pintar al instante y revalidación contra la
- * DB al iniciar sesión.
+ * GamesProvider: la carga, la cache, la cola sin conexión y la papelera son las
+ * de `useItemsStore`.
  */
 export function MediaProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<Item[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [trashAvailable, setTrashAvailable] = useState(readTrashAvailable)
-  const hasLoaded = useRef(false)
-  const userIdRef = useRef<string | null>(null)
-  // Estado actual, para tener el "antes" de un cambio optimista.
-  const itemsRef = useRef<Item[]>([])
-  useEffect(() => {
-    itemsRef.current = items
-  }, [items])
-  const sync = usePendingSync('media', setItems, itemsRef)
-  const { overlay, setUser, pendingFieldsFor } = sync
-
-  const fetchItems = useCallback(async () => {
-    if (!hasLoaded.current) setLoading(true)
-    await ensureSession()
-    const base = () =>
-      supabase.from('items').select(LIST_COLUMNS).neq('media_type', 'game').order('created_at', { ascending: false })
-    // Lo de la papelera no se ve (Juegos hace lo mismo con los suyos).
-    const { data, error, hasTrash } = await queryWithoutTrash(base as unknown as () => TrashQuery)
-
-    if (error) {
-      if (!hasLoaded.current) setError(friendlyError(error))
-    } else {
-      setTrashAvailable(hasTrash)
-      // Lo que lleva más de 30 días en la papelera se elimina (sin esperar el resultado), una vez por día.
-      if (hasTrash && shouldPurgeTrash(readStorage(TRASH_PURGE_KEY))) {
-        writeStorage(TRASH_PURGE_KEY, dayKey())
-        void supabase.from('items').delete().lt('deleted_at', trashCutoff())
-      }
-      // Lo hecho sin conexión que todavía no llegó se sigue viendo.
-      // El detalle que ya se había cargado se conserva.
-      setItems(overlay(keepDetail(data as unknown as Item[], itemsRef.current)))
-      setError(null)
-      hasLoaded.current = true
-    }
-    setLoading(false)
-  }, [overlay])
-
-  useEffect(() => {
-    // Ver GamesProvider: mismos eventos y mismas razones.
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_OUT' || !session) {
-        hasLoaded.current = false
-        userIdRef.current = null
-        setUser(null)
-        removeCacheByPrefix(CACHE_PREFIX)
-        removeCacheByPrefix('shelflife_upcoming')
-        setItems([])
-        setError(null)
-        setLoading(false)
-        return
-      }
-      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') {
-        if (userIdRef.current !== session.user.id) {
-          userIdRef.current = session.user.id
-          setUser(session.user.id)
-          const cached = readCache<Item[]>(CACHE_PREFIX + session.user.id)
-          if (cached) {
-            setItems(cached.data)
-            setLoading(false)
-            hasLoaded.current = true
-          }
-        }
-        setTimeout(fetchItems, 0)
-      }
-    })
-    return () => subscription.unsubscribe()
-  }, [fetchItems, setUser])
-
-  // Al volver a la app tras un rato, revalidar en silencio (ej. cambios hechos en otro dispositivo).
-  const isReady = useCallback(() => hasLoaded.current && !!userIdRef.current, [])
-  useRevalidateOnReturn(fetchItems, isReady)
-
-  useEffect(() => {
-    if (hasLoaded.current && userIdRef.current) {
-      scheduleWriteCache(CACHE_PREFIX + userIdRef.current, items)
-    }
-  }, [items])
-
-  const { save, create, remove, cancelTrash, getUserId } = sync
+  const { items, loading, error, trashAvailable, sync, refetch, addMany, restore, loadDetail } = useItemsStore('media')
+  const { save, create, remove, getUserId, pendingCount, syncError, flush, discard } = sync
 
   /** Optimista y con cola sin conexión, como `updateItem`: el título se ve al instante con su id. */
   const addItem = useCallback<MediaContextValue['addItem']>(
@@ -119,27 +23,6 @@ export function MediaProvider({ children }: { children: ReactNode }) {
       return create(newItem(item, userId))
     },
     [create, getUserId]
-  )
-
-  const addItems = useCallback<MediaContextValue['addItems']>(
-    async (newItems, onProgress) => {
-      const userId = getUserId()
-      if (!userId) throw new Error('No hay sesión activa')
-
-      const created: Item[] = []
-      for (let i = 0; i < newItems.length; i += 200) {
-        const rows = newItems.slice(i, i + 200).map((item) => ({ ...item, user_id: userId }))
-        const { data, error } = await supabase.from('items').insert(rows).select()
-        // Lo de las tandas anteriores ya quedó guardado: se avisa cuánto.
-        if (error) throw new ImportInterrupted(created.length, newItems.length, error)
-        created.push(...(data as Item[]))
-        // Por tandas, para que se vea el avance.
-        setItems((prev) => [...(data as Item[]), ...prev])
-        onProgress?.(created.length)
-      }
-      return created
-    },
-    [getUserId]
   )
 
   /**
@@ -155,29 +38,6 @@ export function MediaProvider({ children }: { children: ReactNode }) {
   const deleteItem = useCallback<MediaContextValue['deleteItem']>((id) => remove(id, { trash: false }), [remove])
 
   const trashItem = useCallback<MediaContextValue['trashItem']>((id) => remove(id, { trash: true }), [remove])
-
-  const restoreItem = useCallback<MediaContextValue['restoreItem']>(async (id) => {
-    // Si la papelera todavía no llegó a la base, alcanza con cancelarla.
-    const cancelled = cancelTrash(id)
-    if (cancelled) return cancelled
-    const { data, error } = await supabase.from('items').update({ deleted_at: null }).eq('id', id).select().single()
-    if (error) throw error
-    const item = data as Item
-    setItems((prev) =>
-      prev.some((i) => i.id === id) ? prev : [...prev, item].sort((a, b) => b.created_at.localeCompare(a.created_at))
-    )
-    return item
-  }, [cancelTrash])
-
-  const loadDetail = useCallback<MediaContextValue['loadDetail']>(
-    async (id) => {
-      const { data, error } = await supabase.from('items').select(DETAIL_SELECT).eq('id', id).single()
-      if (error) throw error
-      const detail = data as unknown as Pick<Item, 'summary' | 'review' | 'notes'>
-      setItems((prev) => prev.map((i) => (i.id === id ? withDetail(i, detail, pendingFieldsFor(id)) : i)))
-    },
-    [pendingFieldsFor]
-  )
 
   /**
    * También optimista: el avance (y el tiempo, que en la base suma un
@@ -208,7 +68,6 @@ export function MediaProvider({ children }: { children: ReactNode }) {
     [save]
   )
 
-  const { pendingCount, syncError, flush, discard } = sync
   const data = useMemo<MediaData>(
     () => ({ items, loading, error, trashAvailable, pendingCount, syncError }),
     [items, loading, error, trashAvailable, pendingCount, syncError]
@@ -216,18 +75,18 @@ export function MediaProvider({ children }: { children: ReactNode }) {
   const actions = useMemo<MediaActions>(
     () => ({
       addItem,
-      addItems,
+      addItems: addMany,
       updateItem,
       deleteItem,
       trashItem,
-      restoreItem,
+      restoreItem: restore,
       loadDetail,
       logActivity,
-      refetch: fetchItems,
+      refetch,
       flushPending: flush,
       discardPending: discard,
     }),
-    [addItem, addItems, updateItem, deleteItem, trashItem, restoreItem, loadDetail, logActivity, fetchItems, flush, discard]
+    [addItem, addMany, updateItem, deleteItem, trashItem, restore, loadDetail, logActivity, refetch, flush, discard]
   )
 
   return (
