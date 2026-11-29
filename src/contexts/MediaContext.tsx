@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { supabase, ensureSession } from '../lib/supabaseClient'
-import { readCache, removeCacheByPrefix, writeCache } from '../lib/localCache'
+import { readCache, removeCacheByPrefix, scheduleWriteCache } from '../lib/localCache'
 import { usePendingSync } from '../hooks/usePendingSync'
 import { isMissingTrashColumn, trashCutoff } from '../lib/trash'
 import { newItem } from '../lib/pendingChanges'
@@ -159,7 +159,7 @@ export function MediaProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (hasLoaded.current && userIdRef.current) {
-      writeCache(CACHE_PREFIX + userIdRef.current, items)
+      scheduleWriteCache(CACHE_PREFIX + userIdRef.current, items)
     }
   }, [items])
 

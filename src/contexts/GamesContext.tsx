@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { supabase, ensureSession } from '../lib/supabaseClient'
-import { readCache, removeCacheByPrefix, writeCache } from '../lib/localCache'
+import { readCache, removeCacheByPrefix, scheduleWriteCache } from '../lib/localCache'
 import { usePendingSync } from '../hooks/usePendingSync'
 import { newItem } from '../lib/pendingChanges'
 import { DETAIL_SELECT, LIST_COLUMNS, keepDetail, withDetail } from '../lib/itemDetail'
@@ -154,7 +154,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
   // Mantener la cache local al día con cada cambio (alta, edición, borrado).
   useEffect(() => {
     if (hasLoaded.current && userIdRef.current) {
-      writeCache(CACHE_PREFIX + userIdRef.current, items)
+      scheduleWriteCache(CACHE_PREFIX + userIdRef.current, items)
     }
   }, [items])
 
