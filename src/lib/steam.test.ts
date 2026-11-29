@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import { steamGameToNewGame, type SteamGame } from './steam'
+import type { IgdbSearchResult } from '../types/game'
+
+const game: SteamGame = { appid: 620, name: 'Portal 2', hours_played: 12, cover_url: 'https://steam/620.jpg' }
+
+describe('steamGameToNewGame', () => {
+  it('con horas, queda jugando; sin horas, pendiente', () => {
+    expect(steamGameToNewGame(game).status).toBe('jugando')
+    expect(steamGameToNewGame({ ...game, hours_played: 0 }).status).toBe('pendiente')
+  })
+
+  it('sin IGDB usa los datos de Steam', () => {
+    expect(steamGameToNewGame(game)).toEqual({
+      title: 'Portal 2',
+      platform: 'PC',
+      status: 'jugando',
+      hours_played: 12,
+      cover_url: 'https://steam/620.jpg',
+      steam_appid: 620,
+    })
+  })
+
+  it('con IGDB completa los datos pero mantiene el nombre de Steam', () => {
+    const igdb = {
+      id: 72,
+      name: 'Portal 2 (IGDB)',
+      cover_url: 'https://igdb/cover.jpg',
+      genres: ['Puzzle', 'Aventura'],
+      summary: 'Sinopsis',
+      first_release_date: 1303171200,
+    } as IgdbSearchResult
+    const res = steamGameToNewGame(game, igdb)
+    expect(res).toMatchObject({
+      title: 'Portal 2',
+      cover_url: 'https://igdb/cover.jpg',
+      igdb_id: 72,
+      genre: 'Puzzle, Aventura',
+      summary: 'Sinopsis',
+      first_release_date: 1303171200,
+      steam_appid: 620,
+    })
+  })
+
+  it('IGDB sin sinopsis ni fecha no deja null', () => {
+    const igdb = { id: 1, name: 'x', cover_url: null, genres: [], summary: null, first_release_date: null } as unknown as IgdbSearchResult
+    const res = steamGameToNewGame(game, igdb)
+    expect(res.summary).toBe('')
+    expect(res.first_release_date).toBeUndefined()
+    expect(res.cover_url).toBe('https://steam/620.jpg')
+  })
+})

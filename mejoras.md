@@ -46,6 +46,9 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 
 - [x] `media-search` partida por proveedor: `index.ts` (modos y validación, ~200 líneas), `tmdb.ts`, `anilist.ts`, `books.ts` (Open Library y Google Books), `covers.ts` (portadas alternativas) y `types.ts`. Sin cambios de comportamiento; se publica igual con `functions.yml`.
 
+- [x] Tests de `dates.ts`, `status.ts` y `steam.ts`: toda la lógica pura de `src/lib` queda cubierta.
+- [x] El plan original pasó de la raíz a `docs/historia.md`.
+
 ### Extra (no estaba en la lista)
 - [x] Cartel "Hay una versión nueva de Shelf Life" tras un deploy, con revisión al volver a la app (`UpdatePrompt`).
 
@@ -60,24 +63,21 @@ El área está hecha en lo que importa. Quedan dos ideas que solo valen si el pr
 
 ## Código
 
-Estado: build y 231 tests en verde; oxlint da 6 warnings (4 `set-state-in-effect`, 2 `purity`).
+Estado: build y 247 tests en verde; oxlint da 6 warnings (4 `set-state-in-effect`, 2 `purity`).
 
 ### Alta
 
 1. **Juegos tiene su propio modelo encima de `items`.** `Game` (con estados en español: `jugando`, `completado`) se traduce desde y hacia `Item` en `lib/gameItem.ts`, y por eso hay piezas duplicadas: `GameCard`/`MediaCoverCard`, `StatusPicker`/`ItemStatusSheet`, `GameForm`/`MediaForm`, `logSession`/`logActivity`. Es la mayor fuente de doble trabajo del proyecto.
-   - Propuesta (grande, por etapas): que Juegos use `Item` directo, con sus etiquetas en `mediaSections` como Pantalla y Libros. Primero tests de `gameItem.ts` (ver punto 5), después ir migrando pantalla por pantalla hasta poder borrar el adaptador.
+   - Propuesta (grande, por etapas): que Juegos use `Item` directo, con sus etiquetas en `mediaSections` como Pantalla y Libros. Los tests de `gameItem.ts` ya están; falta ir migrando pantalla por pantalla hasta poder borrar el adaptador.
 
 ### Media
 
-2. **Lógica pura sin tests.** Quedan sin test `dates.ts`, `status.ts` y `steam.ts` (poco riesgo: fechas, etiquetas y parseo de Steam).
-
-3. **Tablas viejas en la base.** `games`, `play_sessions` y `list_games` siguen existiendo desde la migración 0011, que copió sus datos a `items`/`activity_log`/`list_items`; el código ya no las usa. Una migración que las borre (después de un export de respaldo) evita confusiones y espacio en el plan gratuito.
+2. **Tablas viejas en la base.** `games`, `play_sessions` y `list_games` siguen existiendo desde la migración 0011, que copió sus datos a `items`/`activity_log`/`list_items`; el código ya no las usa. Una migración que las borre (después de un export de respaldo) evita confusiones y espacio en el plan gratuito.
 
 
 ### Baja
 
-4. **`shelf-life-plan.md` en la raíz** es el plan original ya completo: moverlo a `docs/historia.md` o borrarlo (queda en git).
-5. **Redirecciones viejas** (`legacyRoutes` en `App.tsx`, de cuando la app era solo de juegos): revisar si siguen haciendo falta; si nadie tiene ya la PWA vieja, se pueden quitar.
+3. **Redirecciones viejas** (`legacyRoutes` en `App.tsx`, de cuando la app era solo de juegos): revisar si siguen haciendo falta; si nadie tiene ya la PWA vieja, se pueden quitar.
 
 ## Accesibilidad
 

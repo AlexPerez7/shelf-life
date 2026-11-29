@@ -1,6 +1,6 @@
 # Plan: pendientes
 
-Lo que quedó anotado para hacer más adelante, en el orden recomendado. El plan original (fase solo juegos) está en `shelf-life-plan.md` y ya está completo.
+Lo que quedó anotado para hacer más adelante, en el orden recomendado. El plan original (fase solo juegos) está en `docs/historia.md` y ya está completo.
 
 ## Ideas sueltas (sin prioridad)
 
