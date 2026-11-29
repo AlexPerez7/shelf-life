@@ -6,6 +6,7 @@ import { useTrash } from '../../hooks/useTrash'
 import { PageContainer } from '../../components/PageContainer'
 import { TrackerBar } from '../../components/TrackerBar'
 import { normalizeSearch } from '../../lib/text'
+import { matchesIndex, useLibrarySearch, useSearchIndex } from '../../hooks/useLibrarySearch'
 import { SummaryLine } from '../../components/SummaryLine'
 import { bookSummary } from '../../lib/librarySummary'
 import { Skeleton } from '../../components/Skeleton'
@@ -54,8 +55,11 @@ export function BooksLibrary() {
 
   const [params, setParams] = useSearchParams()
   const openShelfId = params.get(shelfParam)
-  const search = params.get('q') ?? ''
-  const [searchOpen, setSearchOpen] = useState(search !== '')
+  const { text: searchText, query: search, change: changeSearch, clear: clearSearch } = useLibrarySearch(
+    params.get('q') ?? '',
+    (v) => setParam('q', v)
+  )
+  const [searchOpen, setSearchOpen] = useState(searchText !== '')
 
   function setParam(key: string, value: string | null) {
     setParams(
@@ -94,18 +98,14 @@ export function BooksLibrary() {
   const viewActive = isViewActive(view)
   const years = useMemo(() => readYears(books), [books])
   const genres = useMemo(() => bookGenres(books), [books])
+  const searchIndex = useSearchIndex(books, (b) => [b.title, ...(b.metadata.authors ?? [])])
   const results = useMemo(() => {
     const query = normalizeSearch(search)
     const flat = query !== '' || viewActive || (mode === 'lista' && !openShelfId)
     if (!flat) return null
-    const found = filterBooks(books, view).filter(
-      (b) =>
-        !query ||
-        normalizeSearch(b.title).includes(query) ||
-        (b.metadata.authors ?? []).some((a) => normalizeSearch(a).includes(query))
-    )
+    const found = filterBooks(books, view).filter((b) => matchesIndex(searchIndex, b.id, query))
     return view.sort ? sortBooks(found, view.sort, view.dir ?? undefined) : found
-  }, [books, search, view, viewActive, mode, openShelfId])
+  }, [books, searchIndex, search, view, viewActive, mode, openShelfId])
 
   function setSort(sort: BookSort | null) {
     setParams(
@@ -218,7 +218,7 @@ export function BooksLibrary() {
             <button
               type="button"
               onClick={() => {
-                if (searchOpen) setParam('q', null)
+                if (searchOpen) clearSearch()
                 setSearchOpen((v) => !v)
               }}
               aria-label={searchOpen ? 'Cerrar búsqueda' : 'Buscar'}
@@ -236,8 +236,8 @@ export function BooksLibrary() {
           type="search"
           autoFocus
           enterKeyHint="search"
-          value={search}
-          onChange={(e) => setParam('q', e.target.value)}
+          value={searchText}
+          onChange={(e) => changeSearch(e.target.value)}
           placeholder="Título o autor..."
           aria-label="Buscar en tu librero"
           className="mb-3 w-full rounded-xl bg-background-surface px-4 py-2.5 text-sm text-ink ring-1 ring-primary-dark/25 [&::-webkit-search-cancel-button]:hidden focus:outline-none focus:ring-2 focus:ring-primary md:max-w-sm"

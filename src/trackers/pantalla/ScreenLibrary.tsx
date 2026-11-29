@@ -17,6 +17,7 @@ import { useUpcoming } from '../../hooks/useUpcoming'
 import { useTrending } from '../../hooks/useTrending'
 import { UpcomingEpisodes } from './UpcomingEpisodes'
 import { normalizeSearch } from '../../lib/text'
+import { matchesIndex, useLibrarySearch, useSearchIndex } from '../../hooks/useLibrarySearch'
 import { haptic } from '../../lib/haptics'
 import { sizedCover } from '../../lib/images'
 import { todayISO } from '../../lib/dates'
@@ -251,8 +252,11 @@ export function ScreenLibrary() {
   const statusFilter = (itemStatuses as string[]).includes(statusParam)
     ? (statusParam as ItemStatus)
     : null
-  const search = params.get('q') ?? ''
-  const [searchOpen, setSearchOpen] = useState(search !== '')
+  const { text: searchText, query: search, change: changeSearch, clear: clearSearch } = useLibrarySearch(
+    params.get('q') ?? '',
+    (v) => setParam('q', v)
+  )
+  const [searchOpen, setSearchOpen] = useState(searchText !== '')
 
   function setParam(key: string, value: string | null, replace = true) {
     setParams(
@@ -298,20 +302,16 @@ export function ScreenLibrary() {
     [typed]
   )
 
+  const searchIndex = useSearchIndex(typed, (i) => [i.title, i.metadata.original_title ?? ''])
+
   /** Cuadrícula completa: un estado (atajo o "Ver todo") y/o una búsqueda. */
   const grid = useMemo(() => {
     const query = normalizeSearch(search)
     if (!statusFilter && !query) return null
     return typed
-      .filter(
-        (i) =>
-          (!statusFilter || i.status === statusFilter) &&
-          (!query ||
-            normalizeSearch(i.title).includes(query) ||
-            normalizeSearch(i.metadata.original_title ?? '').includes(query))
-      )
+      .filter((i) => (!statusFilter || i.status === statusFilter) && matchesIndex(searchIndex, i.id, query))
       .sort(statusFilter === 'completed' ? byFinished : byRecent)
-  }, [typed, statusFilter, search])
+  }, [typed, searchIndex, statusFilter, search])
 
   const owned = useMemo(() => {
     const set = new Set<string>()
@@ -359,7 +359,7 @@ export function ScreenLibrary() {
           <button
             type="button"
             onClick={() => {
-              if (searchOpen) setParam('q', null)
+              if (searchOpen) clearSearch()
               setSearchOpen((v) => !v)
             }}
             aria-label={searchOpen ? 'Cerrar búsqueda' : 'Buscar'}
@@ -376,8 +376,8 @@ export function ScreenLibrary() {
           type="search"
           autoFocus
           enterKeyHint="search"
-          value={search}
-          onChange={(e) => setParam('q', e.target.value)}
+          value={searchText}
+          onChange={(e) => changeSearch(e.target.value)}
           placeholder="Buscar por título..."
           aria-label="Buscar en Pantalla"
           className="mb-3 w-full rounded-xl bg-background-surface px-4 py-2.5 text-sm text-ink ring-1 ring-primary-dark/40 [&::-webkit-search-cancel-button]:hidden focus:outline-none focus:ring-2 focus:ring-accent md:max-w-sm"

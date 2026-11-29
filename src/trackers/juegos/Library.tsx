@@ -12,6 +12,7 @@ import { useToast } from '../../contexts/ToastContext'
 import { haptic } from '../../lib/haptics'
 import { todayISO } from '../../lib/dates'
 import { normalizeSearch } from '../../lib/text'
+import { matchesIndex, useLibrarySearch, useSearchIndex } from '../../hooks/useLibrarySearch'
 import { GameCardGridSkeleton } from '../../components/Skeleton'
 import { PageContainer } from '../../components/PageContainer'
 import { TrackerBar } from '../../components/TrackerBar'
@@ -157,7 +158,10 @@ export function Library() {
   const statusFilter: StatusFilter =
     statusParam && (statuses as string[]).includes(statusParam) ? (statusParam as GameStatus) : 'todos'
   const platformFilter = params.get('plataforma') ?? 'todas'
-  const search = params.get('q') ?? ''
+  const { text: searchText, query: search, change: changeSearch, clear: clearSearch } = useLibrarySearch(
+    params.get('q') ?? '',
+    (v) => setParam('q', v, '')
+  )
   const onlyFavorites = params.get('fav') === '1'
   const sortParam = params.get('orden') as SortOption | null
   const sortBy: SortOption = sortParam && sortParam in sortLabels ? sortParam : 'recientes'
@@ -184,13 +188,14 @@ export function Library() {
 
   // Con bibliotecas grandes (importadas de Steam) filtrar y ordenar en cada
   // render se nota al escribir en el buscador: se memoiza.
+  const searchIndex = useSearchIndex(games, (g) => [g.title])
   const sorted = useMemo(() => {
     const query = normalizeSearch(search)
     const filtered = games.filter((g) => {
       const matchesStatus = statusFilter === 'todos' || g.status === statusFilter
       const matchesPlatform =
         platformFilter === 'todas' || parseTags(g.platform).includes(platformFilter)
-      const matchesSearch = query === '' || normalizeSearch(g.title).includes(query)
+      const matchesSearch = matchesIndex(searchIndex, g.id, query)
       const matchesFavorite = !onlyFavorites || g.is_favorite
       return matchesStatus && matchesPlatform && matchesSearch && matchesFavorite
     })
@@ -207,7 +212,7 @@ export function Library() {
           return (b.rating ?? 0) - (a.rating ?? 0)
       }
     })
-  }, [games, statusFilter, platformFilter, search, sortBy, onlyFavorites])
+  }, [games, searchIndex, statusFilter, platformFilter, search, sortBy, onlyFavorites])
 
   const isEmpty = !loading && !error && games.length === 0
 
@@ -235,16 +240,16 @@ export function Library() {
             <input
               type="search"
               enterKeyHint="search"
-              value={search}
-              onChange={(e) => setParam('q', e.target.value, '')}
+              value={searchText}
+              onChange={(e) => changeSearch(e.target.value)}
               placeholder="Buscar por título..."
               aria-label="Buscar por título"
               className="w-full rounded-xl bg-background-surface py-2.5 pl-9 pr-10 text-sm text-ink ring-1 ring-primary-dark/30 [&::-webkit-search-cancel-button]:hidden focus:outline-none focus:ring-2 focus:ring-primary"
             />
-            {search && (
+            {searchText && (
               <button
                 type="button"
-                onClick={() => setParam('q', '', '')}
+                onClick={clearSearch}
                 aria-label="Borrar búsqueda"
                 className="absolute right-0 top-0 flex h-full w-11 items-center justify-center text-lavender"
               >
