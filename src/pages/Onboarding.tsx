@@ -57,7 +57,7 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
       <button
         type="button"
         onClick={onFinish}
-        className="w-full max-w-sm self-center rounded-full bg-primary py-3.5 font-semibold text-white"
+        className="w-full max-w-sm self-center rounded-full bg-primary py-3.5 font-semibold text-on-primary"
       >
         Empezar
       </button>

@@ -74,7 +74,7 @@ function ChipRow<T extends string>({
         <div
           className="pointer-events-none absolute inset-y-0 right-0 w-8"
           style={{
-            background: 'linear-gradient(to left, var(--color-background, #14091f), transparent)',
+            background: 'linear-gradient(to left, var(--color-background, #0e0f12), transparent)',
           }}
         />
       </div>
@@ -95,7 +95,7 @@ function EmptyLibrary() {
       <div className="mt-6 flex w-full max-w-xs flex-col gap-2">
         <Link
           to={gamesPaths.add}
-          className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-white"
+          className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-on-primary"
         >
           <Search size={18} /> Buscar un juego
         </Link>

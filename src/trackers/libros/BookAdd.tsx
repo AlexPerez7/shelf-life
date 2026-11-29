@@ -354,7 +354,7 @@ export function BookAdd() {
                       disabled={adding != null}
                       className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl text-sm font-semibold transition-transform active:scale-95 disabled:opacity-60 ${
                         status === 'wishlist'
-                          ? 'bg-primary text-white'
+                          ? 'bg-primary text-on-primary'
                           : 'bg-background text-ink ring-1 ring-primary-dark/25'
                       }`}
                     >

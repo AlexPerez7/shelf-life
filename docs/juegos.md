@@ -2,7 +2,7 @@
 
 [← Volver al README](../README.md)
 
-Ruta `/juegos`, código en `src/trackers/juegos/`. Tema violeta y magenta.
+Ruta `/juegos`, código en `src/trackers/juegos/`. Tema grafito con acento lima: fondo y tarjetas en gris neutro, y el lima solo para lo accionable (Jugar, lo activo, el avance). Completado va en verde y En pausa en azul apagado.
 
 ## Biblioteca y alta
 

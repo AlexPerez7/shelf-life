@@ -172,7 +172,7 @@ export function Home() {
                     <button
                       onClick={() => handleQuickAdd(result, 'planned')}
                       disabled={addingId === result.id}
-                      className="flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg bg-primary text-xs font-semibold text-white disabled:opacity-40"
+                      className="flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg bg-primary text-xs font-semibold text-on-primary disabled:opacity-40"
                     >
                       {addingId === result.id ? (
                         '...'

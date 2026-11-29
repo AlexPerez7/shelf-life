@@ -96,7 +96,7 @@ export function ReadingHistory({ item, onSave }: ReadingHistoryProps) {
                 onSave(addReadingChanges(item, adding), 'Lectura agregada')
                 setAdding(null)
               }}
-              className="min-h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-white disabled:opacity-40"
+              className="min-h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary disabled:opacity-40"
             >
               Agregar
             </button>

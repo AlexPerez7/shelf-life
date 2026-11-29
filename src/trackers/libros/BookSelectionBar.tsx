@@ -207,7 +207,7 @@ export function BookSelectionBar({ books, allChecked, onToggleAll, onDone }: Boo
         <button
           type="button"
           onClick={changeFormat}
-          className="mt-5 flex min-h-12 w-full items-center justify-center rounded-xl bg-primary font-semibold text-white active:opacity-90"
+          className="mt-5 flex min-h-12 w-full items-center justify-center rounded-xl bg-primary font-semibold text-on-primary active:opacity-90"
         >
           Aplicar
         </button>

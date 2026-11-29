@@ -169,7 +169,7 @@ export function BookDetail() {
               <button
                 type="button"
                 onClick={startReading}
-                className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-white shadow-sm transition-transform active:scale-[0.98]"
+                className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-on-primary shadow-sm transition-transform active:scale-[0.98]"
               >
                 <BookMarked size={18} /> Empezar a leer
               </button>

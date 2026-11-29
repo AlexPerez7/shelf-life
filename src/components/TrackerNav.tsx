@@ -61,7 +61,7 @@ export function TrackerNav({ left, right, add }: TrackerNavProps) {
             to={add.to}
             aria-label={add.label}
             className={({ isActive }) =>
-              `-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent text-white shadow-lg shadow-accent/30 ring-4 ring-background-surface transition-transform active:scale-95 ${
+              `-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent text-on-primary shadow-lg shadow-accent/30 ring-4 ring-background-surface transition-transform active:scale-95 ${
                 isActive ? 'scale-105' : ''
               }`
             }

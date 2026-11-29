@@ -22,7 +22,7 @@ export function ReadingTimer({
       <button
         type="button"
         onClick={onStart}
-        className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-white shadow-sm transition-transform active:scale-[0.98]"
+        className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-on-primary shadow-sm transition-transform active:scale-[0.98]"
       >
         <Timer size={18} /> Leer
       </button>
@@ -46,7 +46,7 @@ export function ReadingTimer({
       <button
         type="button"
         onClick={onStop}
-        className="flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-white"
+        className="flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary"
       >
         <Square size={13} fill="currentColor" /> Terminar
       </button>

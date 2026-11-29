@@ -178,7 +178,7 @@ export function TrashPage({
                       <button
                         type="button"
                         onClick={() => handleRestore(item)}
-                        className="flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-3.5 text-sm font-semibold text-white active:scale-95"
+                        className="flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-3.5 text-sm font-semibold text-on-accent active:scale-95"
                       >
                         <RotateCcw size={14} /> Restaurar
                       </button>

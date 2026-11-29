@@ -35,7 +35,7 @@ React 19 + Vite + TypeScript + Tailwind CSS v4 (config en `src/index.css` con `@
 ## Temas y estilos
 
 - Cada tracker activa su tema con `useTrackerTheme(id)`, que pone `body[data-theme]`. Los colores son tokens (`primary`, `accent`, `lavender`, `background`, `background-surface`, `ink`...) redefinidos por tema en `src/index.css`. Usar siempre los tokens, nunca colores fijos, para que la UI se adapte sola.
-- Juegos: violeta/magenta. Pantalla: oscuro azulado con celeste. Libros: tema claro "papel" con serif Lora. Marca (inicio/login): azul tinta y ámbar.
+- Juegos: grafito neutro con un solo acento lima (texto oscuro encima: `on-primary` / `on-accent`; Completado y En pausa con tokens `status-*`). Pantalla: oscuro azulado con celeste. Libros: tema claro "papel" con serif Lora. Marca (inicio/login): azul tinta y ámbar.
 - Mobile-first: áreas táctiles de al menos 44 px (`min-h-11`), `PageContainer` para márgenes seguros y espacio de la barra inferior, `haptic()` en acciones, `scrollbar-hide` en filas horizontales.
 - Rendimiento (se nota en teléfonos de gama media):
   - Portadas con `GameThumb size="thumb"` (miniaturas, fondos difuminados) o `size="poster"` (cuadrículas, repisas): `lib/images.ts` pide al CDN el tamaño justo.

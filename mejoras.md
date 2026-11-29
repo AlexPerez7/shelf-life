@@ -59,6 +59,9 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 
 - [x] Preferencias de vista entre dispositivos (`usePreference`, `profiles.preferences`, migración `0018`): modo de la biblioteca de Juegos y de Libros y "Más detalles". Migración `0018` aplicada en Supabase (2026-11-29).
 
+### Juegos
+- [x] Paleta grafito + lima (2026-11-29): fondo `#0e0f12`, tarjetas `#181a1f`, texto secundario gris y un solo acento `#c6f135`. Tokens nuevos `on-primary` / `on-accent` (texto sobre el acento; blanco en los demás temas) y `status-completed` / `status-paused` (en Juegos, verde y azul apagado; en Pantalla, como antes).
+
 ### Extra (no estaba en la lista)
 - [x] Cartel "Hay una versión nueva de Shelf Life" tras un deploy, con revisión al volver a la app (`UpdatePrompt`).
 
@@ -124,19 +127,14 @@ Salió de comparar el tracker con los proyectos grandes de GitHub (Playnite, Rom
 
 ### Diseño y color
 
-El violeta y magenta actuales tiñen todo (fondo, superficie, texto secundario `lavender`, bordes) y compiten dos acentos saturados: queda "gamer genérico". Las guías y referencias de UI oscura coinciden en **base neutra + un solo acento** reservado para la acción principal o "lo tuyo", y separar por brillo y estructura antes que por color.
+Paleta elegida y aplicada: **grafito + lima** (ver "Hecho"). Se compararon tres caminos en un prototipo (grafito + lima, carbón + coral, violeta sobrio) con el criterio de las guías de UI oscura: base neutra y un solo acento para la acción principal.
 
-- **Paleta**, tres caminos (los tokens se cambian solo en `body[data-theme='juegos']` y en `[data-tracker='juegos']` de `src/index.css`):
-  - **A. Grafito + lima** (recomendada): fondo `#0e0f12`, superficie `#181a1f`, texto secundario gris `#a1a6b0`, acento lima `#c6f135` con texto oscuro encima. Se distingue bien del azul de Pantalla, el verde azulado de Libros y el ámbar de la marca.
-  - **B. Carbón cálido + coral**: fondo `#121012`, superficie `#1c191c`, acento `#ff6b4a`. Neutros cálidos, más "cartucho"; ojo que queda cerca del ámbar de la marca.
-  - **C. Violeta sobrio**: conservar la identidad pero con fondo casi negro neutro (`#111016` / `#1b1a22`), un solo violeta (`#8b5cf6`) y sin magenta.
+- **Ícono de la app**: el lomo de Juegos sigue magenta (`#da3fef` en `public/icons/*.svg`). Pasarlo a lima exige regenerar los PNG (`icon-192`, `icon-512`, `icon-maskable-512`, `apple-touch-icon`).
 - **Color de cada juego**: tomar el color dominante de la portada para el fondo del detalle (estilo Spotify / Apple Music). Verificar que las imágenes de IGDB y Steam permitan leerlas en un canvas (CORS).
 - **Arte apaisado en el detalle**: artwork o captura de IGDB, o el `library_hero` de Steam, en vez de la portada difuminada.
 - **Portadas protagonistas**: cuadrícula de 3 columnas sin borde, el estado como un punto en una esquina y las horas sobre la portada.
-- **Estados con colores semánticos fijos**: Jugando = acento, Completado = verde, Abandonado = gris, Deseado = ámbar, En pausa = azul apagado.
 - **Números tipo marcador**: horas y totales grandes con cifras tabulares (`tabular-nums`), como en las apps de estadísticas deportivas.
 - **Pequeño festejo al completar** un juego (animación corta + `haptic()`), respetando `prefers-reduced-motion`.
-- Antes de elegir paleta, armar una página de comparación con las tres aplicadas a la tarjeta, la portada y el detalle.
 
 ### Descartado
 

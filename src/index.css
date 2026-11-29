@@ -19,13 +19,23 @@
   --color-ink: #f4efe6;
   --color-error: #f2545b;
   --color-warning: #f5a623;
+  /* Texto sobre un fondo `primary` o `accent`. Blanco salvo en temas de
+     acento claro (Juegos), que lo redefinen. */
+  --color-on-primary: #ffffff;
+  --color-on-accent: #ffffff;
+  /* Estados Completado y En pausa. El valor real sale de los tokens del tema
+     (regla `body` más abajo); estos solo registran las utilidades. */
+  --color-status-completed: #a7adbb;
+  --color-on-status-completed: #2b1606;
+  --color-status-paused: #b45f1c;
+  --color-on-status-paused: #ffffff;
   /* Títulos del inicio (ver pages/Hub.tsx). */
   --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Acento de cada tracker en las tarjetas del inicio (sobre la marca). */
 [data-tracker='juegos'] {
-  --color-accent: #da3fef;
+  --color-accent: #c6f135;
 }
 
 [data-tracker='pantalla'] {
@@ -41,16 +51,34 @@
    useTrackerTheme), así también cubre el fondo, las hojas inferiores y los
    avisos. Como toda la UI usa estos tokens, se adapta sola. */
 
-/* Juegos: el violeta y magenta originales de la app. */
+/* Valores por defecto de los estados: los de siempre, derivados del tema.
+   Van en <body>, donde cada tema redefine sus tokens, para que var() tome
+   los del tema y no los de :root. */
+body {
+  --color-status-completed: var(--color-lavender);
+  --color-on-status-completed: var(--color-primary-darker);
+  --color-status-paused: var(--color-primary);
+  --color-on-status-paused: var(--color-on-primary);
+}
+
+/* Juegos: grafito neutro y un solo acento lima, reservado para lo
+   accionable (Jugar, lo activo, el avance). Las portadas ponen el color.
+   `primary-dark` es gris: bordes y tintes quedan neutros. */
 body[data-theme='juegos'] {
-  --color-primary: #7e3ae8;
-  --color-primary-dark: #541ea4;
-  --color-primary-darker: #451c82;
-  --color-accent: #da3fef;
-  --color-lavender: #c8b7f9;
-  --color-background: #14091f;
-  --color-background-surface: #1f1330;
-  --color-ink: #f5f3ff;
+  --color-primary: #c6f135;
+  --color-primary-dark: #3a3f4a;
+  --color-primary-darker: #151a05;
+  --color-accent: #c6f135;
+  --color-lavender: #a1a6b0;
+  --color-background: #0e0f12;
+  --color-background-surface: #181a1f;
+  --color-ink: #f2f3f5;
+  --color-on-primary: #151a05;
+  --color-on-accent: #151a05;
+  --color-status-completed: #4ade80;
+  --color-on-status-completed: #052e14;
+  --color-status-paused: #7c9cc9;
+  --color-on-status-paused: #0b1626;
 }
 
 /* Pantalla: oscuro azulado de sala de cine, con celeste. */

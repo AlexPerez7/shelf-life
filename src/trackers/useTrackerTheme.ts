@@ -3,7 +3,7 @@ import type { TrackerId } from './trackers'
 
 /** Fondo de cada tema, para la barra de estado del teléfono. */
 const THEME_COLORS: Record<TrackerId, string> = {
-  juegos: '#14091f',
+  juegos: '#0e0f12',
   pantalla: '#0b0f17',
   libros: '#f6f2e9',
 }

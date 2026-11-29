@@ -51,7 +51,7 @@ export function UpdatePassword({ onDone }: { onDone: () => void }) {
         <button
           type="submit"
           disabled={saving}
-          className="min-h-12 rounded-xl bg-primary font-semibold text-white disabled:opacity-50"
+          className="min-h-12 rounded-xl bg-primary font-semibold text-on-primary disabled:opacity-50"
         >
           {saving ? 'Guardando...' : 'Guardar contraseña'}
         </button>

@@ -92,7 +92,7 @@ export function MissingCovers({ books }: { books: Item[] }) {
           <button
             type="button"
             onClick={run}
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-white"
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-on-primary"
           >
             <Search size={15} /> Buscar
           </button>

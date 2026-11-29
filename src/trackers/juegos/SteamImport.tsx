@@ -384,7 +384,7 @@ export function SteamImport() {
                   {missing.length > 0 && (
                     <button
                       onClick={handleImportAll}
-                      className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-white"
+                      className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-on-primary"
                     >
                       <Download size={18} />{' '}
                       {missing.length === 1 ? 'Importar el que falta' : `Importar los ${missing.length} que faltan`}

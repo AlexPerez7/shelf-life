@@ -303,7 +303,7 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
       <button
         type="submit"
         disabled={saving || !form.title.trim()}
-        className="min-h-12 rounded-xl bg-primary font-semibold text-white disabled:opacity-40"
+        className="min-h-12 rounded-xl bg-primary font-semibold text-on-primary disabled:opacity-40"
       >
         {saving ? 'Guardando...' : 'Guardar juego'}
       </button>

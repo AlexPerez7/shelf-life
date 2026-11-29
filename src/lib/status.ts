@@ -24,9 +24,11 @@ export const statusColors: Record<ItemStatus, string> = {
   wishlist: 'bg-warning/15 text-warning ring-1 ring-warning/40',
   planned: 'bg-primary-dark/40 text-lavender',
   in_progress: 'bg-accent text-primary-darker',
-  completed: 'bg-lavender text-primary-darker',
+  // Completado y En pausa tienen tokens propios: cada tema decide su color
+  // (en Juegos, verde y azul apagado; en el resto, los de antes).
+  completed: 'bg-status-completed text-on-status-completed',
   dropped: 'bg-background-surface text-lavender ring-1 ring-primary-dark',
-  paused: 'bg-primary text-white',
+  paused: 'bg-status-paused text-on-status-paused',
 }
 
 export const statusIcons: Record<ItemStatus, LucideIcon> = {

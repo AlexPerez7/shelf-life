@@ -142,7 +142,7 @@ export function BookImport() {
             <p className="mt-1 text-sm text-lavender">Ya están en tu librero, con sus estados, puntajes y fechas.</p>
             <Link
               to={section.libraryPath}
-              className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-white"
+              className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-on-primary"
             >
               <BookOpen size={18} /> Ver mi librero
             </Link>
@@ -166,7 +166,7 @@ export function BookImport() {
                 type="button"
                 onClick={() => inputRef.current?.click()}
                 className={`flex min-h-12 items-center justify-center gap-2 rounded-xl font-semibold ${
-                  parsed ? 'text-accent ring-1 ring-primary-dark/30' : 'bg-primary text-white'
+                  parsed ? 'text-accent ring-1 ring-primary-dark/30' : 'bg-primary text-on-primary'
                 }`}
               >
                 <FileUp size={18} /> {parsed ? 'Elegir otro archivo' : 'Elegir el archivo .csv'}
@@ -234,7 +234,7 @@ export function BookImport() {
                     <button
                       type="button"
                       onClick={handleImport}
-                      className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-white"
+                      className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-on-primary"
                     >
                       Importar {plural(plan.toImport.length, 'libro')}
                     </button>

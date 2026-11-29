@@ -99,7 +99,7 @@ export function BookViewSheet({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-12 flex-1 rounded-xl bg-primary font-semibold text-white"
+          className="min-h-12 flex-1 rounded-xl bg-primary font-semibold text-on-primary"
         >
           Listo
         </button>

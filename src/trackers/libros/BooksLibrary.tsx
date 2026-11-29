@@ -252,7 +252,7 @@ export function BooksLibrary() {
           </ShelfUnit>
           <Link
             to={section.addPath}
-            className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-white"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-on-primary"
           >
             <Search size={18} /> Buscar un libro
           </Link>

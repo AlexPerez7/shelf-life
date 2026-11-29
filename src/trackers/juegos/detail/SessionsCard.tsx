@@ -75,7 +75,7 @@ export function SessionsCard({ sessions, onAdd, onDelete, isPending }: SessionsC
           type="button"
           onClick={handleAdd}
           disabled={!sessionMinutes}
-          className="min-h-11 rounded-xl bg-primary text-sm font-semibold text-white disabled:opacity-40"
+          className="min-h-11 rounded-xl bg-primary text-sm font-semibold text-on-primary disabled:opacity-40"
         >
           Registrar sesión
         </button>

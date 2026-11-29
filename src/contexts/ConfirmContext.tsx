@@ -39,7 +39,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             type="button"
             onClick={() => close(true)}
             className={`min-h-12 rounded-xl font-semibold ${
-              options?.danger ? 'bg-error text-white' : 'bg-primary text-white'
+              options?.danger ? 'bg-error text-white' : 'bg-primary text-on-primary'
             }`}
           >
             {options?.confirmLabel ?? 'Confirmar'}

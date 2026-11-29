@@ -111,7 +111,7 @@ export function Reading({ item, onSetPage, onSaveTotal }: ReadingProps) {
           <button
             type="submit"
             disabled={!valid}
-            className="ml-auto min-h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-white disabled:opacity-50"
+            className="ml-auto min-h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-on-primary disabled:opacity-50"
           >
             Guardar
           </button>

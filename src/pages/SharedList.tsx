@@ -149,7 +149,7 @@ export function SharedList() {
 
       <Link
         to="/"
-        className="mt-10 flex min-h-12 items-center justify-center rounded-xl bg-primary font-semibold text-white"
+        className="mt-10 flex min-h-12 items-center justify-center rounded-xl bg-primary font-semibold text-on-primary"
       >
         Arma tu propia biblioteca en Shelf Life
       </Link>
