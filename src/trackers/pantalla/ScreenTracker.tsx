@@ -9,6 +9,7 @@ const ScreenAdd = lazy(() => import('./ScreenAdd').then((m) => ({ default: m.Scr
 const ScreenStats = lazy(() => import('./ScreenStats').then((m) => ({ default: m.ScreenStats })))
 const ScreenHistory = lazy(() => import('./ScreenHistory').then((m) => ({ default: m.ScreenHistory })))
 const ScreenImport = lazy(() => import('./ScreenImport').then((m) => ({ default: m.ScreenImport })))
+const ScreenTrash = lazy(() => import('./ScreenTrash').then((m) => ({ default: m.ScreenTrash })))
 const ScreenDetail = lazy(() => import('./ScreenDetail').then((m) => ({ default: m.ScreenDetail })))
 
 const section = mediaSections.pantalla
@@ -30,6 +31,7 @@ export function ScreenTracker() {
           <Route path="importar" element={<ScreenImport />} />
           <Route path="estadisticas" element={<ScreenStats />} />
           <Route path="historial" element={<ScreenHistory />} />
+          <Route path="papelera" element={<ScreenTrash />} />
           <Route path=":id" element={<ScreenDetail />} />
         </Routes>
       </Suspense>

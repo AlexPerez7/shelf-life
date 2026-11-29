@@ -12,6 +12,7 @@ const AddGame = lazy(() => import('./AddGame').then((m) => ({ default: m.AddGame
 const GameDetail = lazy(() => import('./GameDetail').then((m) => ({ default: m.GameDetail })))
 const Dashboard = lazy(() => import('./Dashboard').then((m) => ({ default: m.Dashboard })))
 const Timeline = lazy(() => import('./Timeline').then((m) => ({ default: m.Timeline })))
+const GameTrash = lazy(() => import('./GameTrash').then((m) => ({ default: m.GameTrash })))
 const SteamImport = lazy(() => import('./SteamImport').then((m) => ({ default: m.SteamImport })))
 const SteamCallback = lazy(() => import('./SteamCallback').then((m) => ({ default: m.SteamCallback })))
 
@@ -39,6 +40,7 @@ export function GamesTracker() {
           <Route path="diario" element={<Timeline />} />
           <Route path="steam-import" element={<SteamImport />} />
           <Route path="steam-import/callback" element={<SteamCallback />} />
+          <Route path="papelera" element={<GameTrash />} />
           <Route path="*" element={<Library />} />
         </Routes>
       </Suspense>

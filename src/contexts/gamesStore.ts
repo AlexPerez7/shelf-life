@@ -6,6 +6,8 @@ export interface GamesData {
   games: Game[]
   loading: boolean
   error: string | null
+  /** ¿La base tiene papelera (migración 0015)? Entonces borrar un juego lo manda a ella. */
+  trashAvailable: boolean
   /** Cambios hechos sin conexión que todavía no llegaron a la base. */
   pendingCount: number
   /** Un cambio pendiente que la base rechazó al reintentar. */
@@ -18,7 +20,12 @@ export interface GamesActions {
   /** Alta en lote (importación masiva): un insert por cada 200 juegos. */
   addGames: (games: NewGame[]) => Promise<Game[]>
   updateGame: (id: string, changes: Partial<Game>) => Promise<Game>
+  /** Borra para siempre (y sus sesiones). Antes se manda a la papelera: ver `trashGame`. */
   deleteGame: (id: string) => Promise<void>
+  /** Manda un juego a la papelera: sale de la biblioteca, las listas y las estadísticas hasta restaurarlo. */
+  trashGame: (id: string) => Promise<void>
+  /** Saca un juego de la papelera y lo devuelve a la biblioteca. */
+  restoreGame: (id: string) => Promise<void>
   /**
    * Registra una sesión de juego (las horas las suma un trigger en la DB).
    * Optimista y con cola sin conexión, como los cambios. Devuelve la sesión.

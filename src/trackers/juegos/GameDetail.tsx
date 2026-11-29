@@ -25,6 +25,7 @@ import { CompactHeader, SaveIndicator } from './detail/CompactHeader'
 import { ProgressCard } from './detail/ProgressCard'
 import { SessionsCard } from './detail/SessionsCard'
 import { NotesCard } from './detail/NotesCard'
+import { TRASH_DAYS } from '../../lib/trash'
 import { AboutCard } from './detail/AboutCard'
 import { MoreDetails } from './detail/MoreDetails'
 
@@ -37,7 +38,7 @@ export function GameDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const location = useLocation()
-  const { games, loading, deleteGame, loadDetail } = useGames()
+  const { games, loading, deleteGame, trashGame, restoreGame, trashAvailable, loadDetail } = useGames()
   const { showToast, showError } = useToast()
   const confirm = useConfirm()
   const game = games.find((g) => g.id === id)
@@ -93,18 +94,38 @@ export function GameDetail() {
 
   async function handleDelete() {
     if (!game) return
-    const ok = await confirm({
-      title: `¿Eliminar "${game.title}"?`,
-      message:
-        'Se borra de tu biblioteca junto con sus sesiones registradas y se quita de tus listas. No se puede deshacer.',
-      confirmLabel: 'Eliminar juego',
-      danger: true,
-    })
+    const ok = await confirm(
+      trashAvailable
+        ? {
+            title: `¿Mandar "${game.title}" a la papelera?`,
+            message: `Sale de tu biblioteca, tus listas y tus estadísticas. Queda ${TRASH_DAYS} días en la papelera y lo puedes restaurar.`,
+            confirmLabel: 'Mandar a la papelera',
+          }
+        : {
+            title: `¿Eliminar "${game.title}"?`,
+            message:
+              'Se borra de tu biblioteca junto con sus sesiones registradas y se quita de tus listas. No se puede deshacer.',
+            confirmLabel: 'Eliminar juego',
+            danger: true,
+          }
+    )
     if (!ok) return
     try {
       discard()
-      await deleteGame(game.id)
-      showToast(`"${game.title}" se eliminó de tu biblioteca`)
+      if (trashAvailable) {
+        const { id, title } = game
+        await trashGame(id)
+        showToast(`"${title}" está en la papelera`, {
+          duration: 6000,
+          action: {
+            label: 'Deshacer',
+            onClick: () => restoreGame(id).catch((err) => showError(err, 'No se pudo restaurar')),
+          },
+        })
+      } else {
+        await deleteGame(game.id)
+        showToast(`"${game.title}" se eliminó de tu biblioteca`)
+      }
       navigate(gamesPaths.library, { replace: true })
     } catch (err) {
       showError(err, 'No se pudo eliminar el juego')

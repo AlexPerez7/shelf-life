@@ -1,3 +1,4 @@
+import { TrashLink } from '../../components/TrashLink'
 import LoadError from '../../components/LoadError'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -236,7 +237,7 @@ function Discover({ type, owned }: { type: ScreenType; owned: Set<string> }) {
  */
 export function ScreenLibrary() {
   const navigate = useNavigate()
-  const { items, loading, error, refetch, updateItem } = useMedia()
+  const { items, loading, error, refetch, updateItem, trashAvailable } = useMedia()
   const { showToast, showError } = useToast()
 
   const screenItems = useMemo(
@@ -549,6 +550,8 @@ export function ScreenLibrary() {
           )}
         </>
       )}
+
+      <TrashLink to={`${section.libraryPath}/papelera`} types={section.types} trashAvailable={trashAvailable} />
 
       <ItemStatusSheet
         open={statusItem != null}

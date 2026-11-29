@@ -29,7 +29,7 @@ Ruta `/libros`, código en `src/trackers/libros/`. Lecturas por páginas, con te
 - Queda **30 días**. Ahí se puede **Restaurar** (vuelve con su historial y sus listas, tal como estaba), eliminar para siempre o vaciar la papelera. Cada libro dice cuántos días le quedan.
 - Lo vencido se elimina solo al abrir la app (`MediaProvider` borra lo que lleva más de 30 días). Los plazos están en `lib/trash.ts`.
 - Es un borrado "blando": `items.deleted_at` (migración `0015`). `MediaContext` no trae lo que tiene `deleted_at`, y `useActivity` deja afuera su actividad. Sin la migración, la app sigue igual y borrar elimina el libro para siempre (el aviso de confirmación lo dice).
-- Solo Libros: Pantalla y Juegos siguen borrando directo. Importar o buscar un libro que está en la papelera lo agrega como nuevo.
+- La papelera es de los tres trackers (`components/TrashPage.tsx`; en Pantalla y Juegos, `/pantalla/papelera` y `/juegos/papelera`, con el mismo acceso al final de la biblioteca). Importar o buscar un libro que está en la papelera lo agrega como nuevo.
 
 ## Alta
 

@@ -1,3 +1,4 @@
+import { TRASH_DAYS } from '../../lib/trash'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -389,7 +390,8 @@ export function ScreenDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const location = useLocation()
-  const { items, loading, updateItem, deleteItem, logActivity, loadDetail } = useMedia()
+  const { items, loading, updateItem, deleteItem, trashItem, restoreItem, trashAvailable, logActivity, loadDetail } =
+    useMedia()
   const { showToast, showError } = useToast()
   const confirm = useConfirm()
 
@@ -501,16 +503,36 @@ export function ScreenDetail() {
 
   async function handleDelete() {
     setMenuOpen(false)
-    const ok = await confirm({
-      title: `¿Eliminar ${current.title}?`,
-      message: 'Se borra de tu biblioteca junto con su historial.',
-      confirmLabel: 'Eliminar',
-      danger: true,
-    })
+    const ok = await confirm(
+      trashAvailable
+        ? {
+            title: `¿Mandar ${current.title} a la papelera?`,
+            message: `Sale de tu biblioteca, tus listas y tus estadísticas. Queda ${TRASH_DAYS} días en la papelera y lo puedes restaurar.`,
+            confirmLabel: 'Mandar a la papelera',
+          }
+        : {
+            title: `¿Eliminar ${current.title}?`,
+            message: 'Se borra de tu biblioteca junto con su historial.',
+            confirmLabel: 'Eliminar',
+            danger: true,
+          }
+    )
     if (!ok) return
     try {
-      await deleteItem(current.id)
-      showToast(`${current.title} eliminado`)
+      if (trashAvailable) {
+        const { id, title } = current
+        await trashItem(id)
+        showToast(`${title} está en la papelera`, {
+          duration: 6000,
+          action: {
+            label: 'Deshacer',
+            onClick: () => restoreItem(id).catch((err) => showError(err, 'No se pudo restaurar')),
+          },
+        })
+      } else {
+        await deleteItem(current.id)
+        showToast(`${current.title} eliminado`)
+      }
       navigate(section.libraryPath, { replace: true })
     } catch (err) {
       showError(err, 'No se pudo eliminar')

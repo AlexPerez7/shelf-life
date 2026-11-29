@@ -10,6 +10,7 @@ export const gamesPaths = {
   game: (id: string) => `/juegos/juego/${id}`,
   lists: listPaths.lists,
   list: listPaths.list,
+  trash: '/juegos/papelera',
   stats: '/juegos/estadisticas',
   diary: '/juegos/diario',
   steamImport: '/juegos/steam-import',

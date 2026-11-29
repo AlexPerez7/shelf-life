@@ -51,7 +51,7 @@ function readMode(): ViewMode {
 export function BooksLibrary() {
   const navigate = useNavigate()
   const { items, loading, error, refetch, trashAvailable } = useMedia()
-  const trash = useTrash(trashAvailable)
+  const trash = useTrash(['book'], trashAvailable)
   const books = useMemo(() => items.filter((i) => i.media_type === 'book'), [items])
 
   const [params, setParams] = useSearchParams()

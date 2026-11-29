@@ -5,6 +5,8 @@ import { readCache, removeCacheByPrefix, scheduleWriteCache } from '../lib/local
 import { friendlyError } from '../lib/errors'
 import { usePendingSync } from '../hooks/usePendingSync'
 import { useRevalidateOnReturn } from '../hooks/useRevalidateOnReturn'
+import { queryWithoutTrash, readTrashAvailable } from '../lib/trashQuery'
+import type { TrashQuery } from '../lib/trashQuery'
 import { newItem } from '../lib/pendingChanges'
 import { DETAIL_SELECT, LIST_COLUMNS, keepDetail, withDetail } from '../lib/itemDetail'
 import { gameChangesToItem, itemToGame, newGameToItem } from '../lib/gameItem'
@@ -29,6 +31,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
   }, [items])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [trashAvailable, setTrashAvailable] = useState(readTrashAvailable)
   // Una vez que hay datos, las recargas son silenciosas (sin esqueletos).
   const hasLoaded = useRef(false)
   // Usuario dueño de los datos en memoria (para la cache local).
@@ -43,6 +46,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     create,
     remove,
     getUserId,
+    cancelTrash,
     pendingCount,
     syncError,
     flush,
@@ -54,17 +58,17 @@ export function GamesProvider({ children }: { children: ReactNode }) {
   const fetchGames = useCallback(async () => {
     if (!hasLoaded.current) setLoading(true)
     await ensureSession()
-    const { data, error } = await supabase
-      .from('items')
-      .select(LIST_COLUMNS)
-      .eq('media_type', 'game')
-      .order('created_at', { ascending: false })
+    const base = () =>
+      supabase.from('items').select(LIST_COLUMNS).eq('media_type', 'game').order('created_at', { ascending: false })
+    // Lo que está en la papelera no se ve.
+    const { data, error, hasTrash } = await queryWithoutTrash(base as unknown as () => TrashQuery)
 
     if (error) {
       // Si ya hay datos (de la cache o de antes), un fallo de red no borra
       // la biblioteca ni muestra error: se sigue viendo lo último conocido.
       if (!hasLoaded.current) setError(friendlyError(error))
     } else {
+      setTrashAvailable(hasTrash)
       // Lo hecho sin conexión que todavía no llegó se sigue viendo.
       // El detalle que ya se había cargado se conserva.
       setItems(overlay(keepDetail(data as unknown as Item[], itemsRef.current)))
@@ -200,6 +204,22 @@ export function GamesProvider({ children }: { children: ReactNode }) {
 
   const deleteGame = useCallback((id: string) => remove(id, { trash: false }), [remove])
 
+  const trashGame = useCallback((id: string) => remove(id, { trash: true }), [remove])
+
+  const restoreGame = useCallback(
+    async (id: string) => {
+      // Si la papelera todavía no llegó a la base, alcanza con cancelarla.
+      if (cancelTrash(id)) return
+      const { data, error } = await supabase.from('items').update({ deleted_at: null }).eq('id', id).select().single()
+      if (error) throw error
+      const item = data as Item
+      setItems((prev) =>
+        prev.some((i) => i.id === id) ? prev : [...prev, item].sort((a, b) => b.created_at.localeCompare(a.created_at))
+      )
+    },
+    [cancelTrash]
+  )
+
   const refreshGame = useCallback(async (id: string) => {
     const { data, error } = await supabase.from('items').select('*').eq('id', id).single()
     if (error) throw error
@@ -218,8 +238,8 @@ export function GamesProvider({ children }: { children: ReactNode }) {
   )
 
   const data = useMemo<GamesData>(
-    () => ({ games, loading, error, pendingCount, syncError }),
-    [games, loading, error, pendingCount, syncError]
+    () => ({ games, loading, error, trashAvailable, pendingCount, syncError }),
+    [games, loading, error, trashAvailable, pendingCount, syncError]
   )
   const actions = useMemo<GamesActions>(
     () => ({
@@ -227,6 +247,8 @@ export function GamesProvider({ children }: { children: ReactNode }) {
       addGames,
       updateGame,
       deleteGame,
+      trashGame,
+      restoreGame,
       refreshGame,
       loadDetail,
       logSession,
@@ -241,6 +263,8 @@ export function GamesProvider({ children }: { children: ReactNode }) {
       addGames,
       updateGame,
       deleteGame,
+      trashGame,
+      restoreGame,
       refreshGame,
       loadDetail,
       logSession,

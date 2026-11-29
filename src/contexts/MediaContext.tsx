@@ -5,7 +5,9 @@ import { readCache, removeCacheByPrefix, scheduleWriteCache } from '../lib/local
 import { friendlyError } from '../lib/errors'
 import { usePendingSync } from '../hooks/usePendingSync'
 import { useRevalidateOnReturn } from '../hooks/useRevalidateOnReturn'
-import { isMissingTrashColumn, shouldPurgeTrash, shouldSkipTrashProbe, dayKey, trashCutoff } from '../lib/trash'
+import { shouldPurgeTrash, dayKey, trashCutoff } from '../lib/trash'
+import { queryWithoutTrash, readStorage, readTrashAvailable, writeStorage } from '../lib/trashQuery'
+import type { TrashQuery } from '../lib/trashQuery'
 import { newItem } from '../lib/pendingChanges'
 import { DETAIL_SELECT, LIST_COLUMNS, keepDetail, withDetail } from '../lib/itemDetail'
 import { MediaActionsContext, MediaDataContext } from './mediaStore'
@@ -14,32 +16,8 @@ import type { Item } from '../types/item'
 
 const CACHE_PREFIX = 'shelflife_media_v1:'
 
-/** Si la base tiene papelera, recordado para saberlo antes de la primera respuesta. */
-const TRASH_KEY = 'shelflife_trash_available'
-
-/** Cuándo se probó por última vez si la base tiene papelera, y el último día que se vació la vencida. */
-const TRASH_PROBE_KEY = 'shelflife_trash_probe_at'
+/** El último día que se vació la papelera vencida. */
 const TRASH_PURGE_KEY = 'shelflife_trash_purge_day'
-
-function readStorage(key: string): string | null {
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function writeStorage(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    /* solo ahorra pedidos */
-  }
-}
-
-function readTrashAvailable() {
-  return readStorage(TRASH_KEY) === '1'
-}
 
 /**
  * Biblioteca de las secciones que no son juegos. Mismo esquema que
@@ -66,24 +44,13 @@ export function MediaProvider({ children }: { children: ReactNode }) {
     await ensureSession()
     const base = () =>
       supabase.from('items').select(LIST_COLUMNS).neq('media_type', 'game').order('created_at', { ascending: false })
-    // Lo de la papelera no se ve. Sin la migración 0015 no existe la columna: se pide todo, como antes
-    // (y, ya sabido, sin probar primero con `deleted_at`: ver `shouldSkipTrashProbe`).
-    const stored = readStorage(TRASH_KEY)
-    const probeAt = Number(readStorage(TRASH_PROBE_KEY)) || null
-    const skipProbe = shouldSkipTrashProbe(stored == null ? null : stored === '1', probeAt)
-    let { data, error } = skipProbe ? await base() : await base().is('deleted_at', null)
-    let hasTrash = !skipProbe && !error
-    if (!skipProbe && error && isMissingTrashColumn(error)) {
-      ;({ data, error } = await base())
-      hasTrash = false
-    }
+    // Lo de la papelera no se ve (Juegos hace lo mismo con los suyos).
+    const { data, error, hasTrash } = await queryWithoutTrash(base as unknown as () => TrashQuery)
 
     if (error) {
       if (!hasLoaded.current) setError(friendlyError(error))
     } else {
       setTrashAvailable(hasTrash)
-      writeStorage(TRASH_KEY, hasTrash ? '1' : '0')
-      if (!skipProbe) writeStorage(TRASH_PROBE_KEY, String(Date.now()))
       // Lo que lleva más de 30 días en la papelera se elimina (sin esperar el resultado), una vez por día.
       if (hasTrash && shouldPurgeTrash(readStorage(TRASH_PURGE_KEY))) {
         writeStorage(TRASH_PURGE_KEY, dayKey())

@@ -1,3 +1,4 @@
+import { TrashLink } from '../../components/TrashLink'
 import LoadError from '../../components/LoadError'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -118,7 +119,7 @@ function EmptyLibrary() {
 
 export function Library() {
   const navigate = useNavigate()
-  const { games, loading, error, refetch, updateGame } = useGames()
+  const { games, loading, error, refetch, updateGame, trashAvailable } = useGames()
   const { showToast, showError } = useToast()
 
   const [view, setView] = useState<ViewMode>(readViewPref)
@@ -382,6 +383,8 @@ export function Library() {
           )}
         </>
       )}
+
+      <TrashLink to={gamesPaths.trash} types={['game']} trashAvailable={trashAvailable} />
     </PageContainer>
   )
 }
