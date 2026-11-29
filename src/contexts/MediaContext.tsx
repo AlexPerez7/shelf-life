@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { supabase, ensureSession } from '../lib/supabaseClient'
 import { readCache, removeCacheByPrefix, scheduleWriteCache } from '../lib/localCache'
+import { friendlyError } from '../lib/errors'
 import { usePendingSync } from '../hooks/usePendingSync'
 import { useRevalidateOnReturn } from '../hooks/useRevalidateOnReturn'
 import { isMissingTrashColumn, shouldPurgeTrash, shouldSkipTrashProbe, dayKey, trashCutoff } from '../lib/trash'
@@ -78,7 +79,7 @@ export function MediaProvider({ children }: { children: ReactNode }) {
     }
 
     if (error) {
-      if (!hasLoaded.current) setError(error.message)
+      if (!hasLoaded.current) setError(friendlyError(error))
     } else {
       setTrashAvailable(hasTrash)
       writeStorage(TRASH_KEY, hasTrash ? '1' : '0')
@@ -252,10 +253,11 @@ export function MediaProvider({ children }: { children: ReactNode }) {
       restoreItem,
       loadDetail,
       logActivity,
+      refetch: fetchItems,
       flushPending: flush,
       discardPending: discard,
     }),
-    [addItem, addItems, updateItem, deleteItem, trashItem, restoreItem, loadDetail, logActivity, flush, discard]
+    [addItem, addItems, updateItem, deleteItem, trashItem, restoreItem, loadDetail, logActivity, fetchItems, flush, discard]
   )
 
   return (

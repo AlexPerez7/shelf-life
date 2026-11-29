@@ -81,4 +81,4 @@ El buscador de las bibliotecas de los tres trackers ignora tildes, mayúsculas y
 
 - Instalable (manifest, ícono, service worker) y responsive: mobile-first, con ajustes para tablet.
 - Rutas con carga diferida y portadas cacheadas por el service worker.
-- La biblioteca y los populares se pintan al instante desde una cache local y se revalidan contra Supabase en segundo plano. Al volver a la app tras más de 5 minutos fuera, las bibliotecas de Juegos y Media se vuelven a pedir en silencio (`hooks/useRevalidateOnReturn.ts`), así lo hecho en otro dispositivo aparece sin cerrar la PWA.
+- La biblioteca y los populares se pintan al instante desde una cache local y se revalidan contra Supabase en segundo plano. Al volver a la app tras más de 5 minutos fuera, las bibliotecas de Juegos y Media se vuelven a pedir en silencio (`hooks/useRevalidateOnReturn.ts`), así lo hecho en otro dispositivo aparece sin cerrar la PWA. Si la carga falla, el aviso sale en español (`lib/errors.ts`: sin conexión, sesión vencida, tiempo agotado) con un botón "Reintentar" (`components/LoadError.tsx`).

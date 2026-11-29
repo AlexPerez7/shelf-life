@@ -1,3 +1,4 @@
+import LoadError from '../../components/LoadError'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Gamepad2, Heart, LayoutGrid, List, Search, X } from 'lucide-react'
@@ -117,7 +118,7 @@ function EmptyLibrary() {
 
 export function Library() {
   const navigate = useNavigate()
-  const { games, loading, error, updateGame } = useGames()
+  const { games, loading, error, refetch, updateGame } = useGames()
   const { showToast, showError } = useToast()
 
   const [view, setView] = useState<ViewMode>(readViewPref)
@@ -323,7 +324,7 @@ export function Library() {
             labelFor={(s) => sortLabels[s]}
           />
 
-          {error && <p className="mb-3 text-sm text-error">{error}</p>}
+          {error && <LoadError message={error} onRetry={refetch} />}
 
           {loading ? (
             <GameCardGridSkeleton />

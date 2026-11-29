@@ -49,6 +49,8 @@ export interface MediaActions {
    * update posterior devuelve la fila ya con ese tiempo.
    */
   logActivity: (id: string, activity: Activity, changes: ItemWrite) => Promise<Item>
+  /** Vuelve a pedir la biblioteca (el botón Reintentar de un error de carga). */
+  refetch: () => Promise<void>
   /** Intenta mandar ya lo pendiente; devuelve cuántos cambios quedan. */
   flushPending: () => Promise<number>
   /** Descarta lo pendiente (al cerrar sesión). */

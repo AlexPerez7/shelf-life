@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { supabase, ensureSession } from '../lib/supabaseClient'
 import { readCache, removeCacheByPrefix, scheduleWriteCache } from '../lib/localCache'
+import { friendlyError } from '../lib/errors'
 import { usePendingSync } from '../hooks/usePendingSync'
 import { useRevalidateOnReturn } from '../hooks/useRevalidateOnReturn'
 import { newItem } from '../lib/pendingChanges'
@@ -62,7 +63,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     if (error) {
       // Si ya hay datos (de la cache o de antes), un fallo de red no borra
       // la biblioteca ni muestra error: se sigue viendo lo último conocido.
-      if (!hasLoaded.current) setError(error.message)
+      if (!hasLoaded.current) setError(friendlyError(error))
     } else {
       // Lo hecho sin conexión que todavía no llegó se sigue viendo.
       // El detalle que ya se había cargado se conserva.

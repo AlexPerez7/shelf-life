@@ -1,3 +1,4 @@
+import LoadError from '../../components/LoadError'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Check, ChevronRight, FileUp, Flame, Plus, Search, X } from 'lucide-react'
@@ -235,7 +236,7 @@ function Discover({ type, owned }: { type: ScreenType; owned: Set<string> }) {
  */
 export function ScreenLibrary() {
   const navigate = useNavigate()
-  const { items, loading, error, updateItem } = useMedia()
+  const { items, loading, error, refetch, updateItem } = useMedia()
   const { showToast, showError } = useToast()
 
   const screenItems = useMemo(
@@ -408,7 +409,7 @@ export function ScreenLibrary() {
         </div>
       )}
 
-      {error && <p className="mb-3 text-sm text-error">{error}</p>}
+      {error && <LoadError message={error} onRetry={refetch} />}
 
       {loading ? (
         <div className="flex flex-col gap-4">

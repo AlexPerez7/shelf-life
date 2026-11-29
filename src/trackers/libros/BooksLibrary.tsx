@@ -1,3 +1,4 @@
+import LoadError from '../../components/LoadError'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, BookOpen, CheckSquare, FileUp, Library, List, Rows3, Search, SlidersHorizontal, Trash2, X } from 'lucide-react'
@@ -49,7 +50,7 @@ function readMode(): ViewMode {
 /** El librero: la única vista de la biblioteca de libros. */
 export function BooksLibrary() {
   const navigate = useNavigate()
-  const { items, loading, error, trashAvailable } = useMedia()
+  const { items, loading, error, refetch, trashAvailable } = useMedia()
   const trash = useTrash(trashAvailable)
   const books = useMemo(() => items.filter((i) => i.media_type === 'book'), [items])
 
@@ -244,7 +245,7 @@ export function BooksLibrary() {
         />
       )}
 
-      {error && <p className="mb-3 text-sm text-error">{error}</p>}
+      {error && <LoadError message={error} onRetry={refetch} />}
 
       {loading ? (
         <div className="flex flex-col gap-4">
