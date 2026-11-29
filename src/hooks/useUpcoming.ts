@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { parseDate } from '../lib/dates'
 import { upcomingEpisodes, type UpcomingEpisode } from '../lib/media'
-import { readCacheWithTtl, writeCache } from '../lib/localCache'
+import { getEntry } from '../lib/queryCache'
 import type { Item } from '../types/item'
+import { useCachedQuery } from './useCachedQuery'
 
 export interface UpcomingEntry {
   item: Item
@@ -16,15 +17,14 @@ const FOLLOWED = new Set(['in_progress', 'paused', 'planned', 'wishlist'])
 
 // En memoria, una vez por conjunto de ids y por sesión de la app; en
 // `localStorage`, 6 h: el inicio pinta los estrenos al abrir sin esperar la
-// ronda de TMDB/AniList (hasta 40 llamadas). Se borra al cerrar sesión.
+// ronda de TMDB/AniList (hasta 40 llamadas). Se borra al cerrar sesión
+// (`useItemsStore`). `partial`: algún pedido falló, y eso no se guarda.
 type TypedEpisode = UpcomingEpisode & { type: 'series' | 'anime' }
-const cache = new Map<string, TypedEpisode[]>()
-const UPCOMING_STORAGE_KEY = 'shelflife_upcoming_v1'
-const TTL_MS = 6 * 60 * 60 * 1000
-interface Stored {
-  key: string
+interface UpcomingData {
   episodes: TypedEpisode[]
+  partial: boolean
 }
+const TTL_MS = 6 * 60 * 60 * 1000
 
 /**
  * Próximos episodios de las series (TMDB) y anime (AniList) que sigues,
@@ -46,44 +46,30 @@ export function useUpcoming(items: Item[]) {
   const animeIds = followed.filter((i) => i.media_type === 'anime').map((i) => i.external_id!).sort()
   const key = `${seriesIds.join(',')}|${animeIds.join(',')}`
 
-  const [state, setState] = useState<{ key: string; episodes: TypedEpisode[] } | null>(null)
-  // Lo guardado solo vale para el mismo conjunto de ids; vencido, se muestra igual y se revalida.
-  const stored = useMemo(() => {
-    const entry = readCacheWithTtl<Stored>(UPCOMING_STORAGE_KEY, TTL_MS)
-    return entry && entry.data.key === key ? { episodes: entry.data.episodes, fresh: entry.fresh } : null
-  }, [key])
-
-  useEffect(() => {
-    if (cache.has(key)) return
-    if (stored?.fresh) {
-      cache.set(key, stored.episodes)
-      return
-    }
-    let cancelled = false
-    const [series, anime] = key.split('|').map((part) => (part ? part.split(',') : []))
-    let failed = false
-    const safe = (type: 'series' | 'anime', ids: string[]) =>
-      upcomingEpisodes(type, ids).catch(() => {
-        failed = true
-        return [] as UpcomingEpisode[]
-      })
-    Promise.all([safe('series', series), safe('anime', anime)]).then(([s, a]) => {
-      // Si algo falló no se pisa la copia guardada (ni se la deja como "fresca").
-      if (failed && stored) return
-      const episodes: TypedEpisode[] = [
-        ...s.map((ep) => ({ ...ep, type: 'series' as const })),
-        ...a.map((ep) => ({ ...ep, type: 'anime' as const })),
-      ]
-      cache.set(key, episodes)
-      if (!failed) writeCache<Stored>(UPCOMING_STORAGE_KEY, { key, episodes })
-      if (!cancelled) setState({ key, episodes })
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [key, stored])
-
-  const episodes = cache.get(key) ?? (state?.key === key ? state.episodes : (stored?.episodes ?? null))
+  const { data } = useCachedQuery<UpcomingData>(
+    `upcoming:${key}`,
+    async () => {
+      const [series, anime] = key.split('|').map((part) => (part ? part.split(',') : []))
+      let failed = false
+      const safe = (type: 'series' | 'anime', ids: string[]) =>
+        upcomingEpisodes(type, ids).catch(() => {
+          failed = true
+          return [] as UpcomingEpisode[]
+        })
+      const [s, a] = await Promise.all([safe('series', series), safe('anime', anime)])
+      // Si algo falló no se pisa lo que ya había.
+      if (failed && getEntry(`upcoming:${key}`)?.hasData) throw new Error('No se pudieron leer los estrenos')
+      return {
+        episodes: [
+          ...s.map((ep) => ({ ...ep, type: 'series' as const })),
+          ...a.map((ep) => ({ ...ep, type: 'anime' as const })),
+        ],
+        partial: failed,
+      }
+    },
+    { ttl: TTL_MS, persist: { storageKey: 'shelflife_upcoming_v2', skip: (d) => d.partial } }
+  )
+  const episodes = data?.episodes ?? null
 
   return useMemo(() => {
     if (episodes == null) return null

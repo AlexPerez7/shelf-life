@@ -46,8 +46,22 @@ export function isStale(key: string, ttl: number, now = Date.now()) {
   return now - entry.updatedAt >= ttl
 }
 
-/** Pide los datos y los guarda. Si ya hay un pedido de esa clave en vuelo, lo comparte. Si falla, conserva lo que había. */
-export function revalidate<T>(key: string, fetcher: () => Promise<T>): Promise<void> {
+/**
+ * Carga en memoria algo que venía de otro lado (la copia en `localStorage`)
+ * para pintarlo al instante. No pisa lo que ya haya y no avisa a nadie: se
+ * llama al renderizar, antes de leer la entrada.
+ */
+export function hydrate<T>(key: string, data: T, savedAt: number) {
+  if (entries.has(key)) return
+  entries.set(key, { data, hasData: true, error: null, fetching: false, updatedAt: savedAt })
+}
+
+/** Pide los datos y los guarda. Si ya hay un pedido de esa clave en vuelo, lo comparte. Si falla, conserva lo que había. `onSuccess` corre con cada resultado nuevo. */
+export function revalidate<T>(
+  key: string,
+  fetcher: () => Promise<T>,
+  onSuccess?: (data: T) => void
+): Promise<void> {
   const running = inflight.get(key)
   if (running) return running
   const gen = generation
@@ -63,6 +77,7 @@ export function revalidate<T>(key: string, fetcher: () => Promise<T>): Promise<v
     (data) => {
       if (gen !== generation) return
       put(key, { data, hasData: true, error: null, fetching: false, updatedAt: Date.now() })
+      onSuccess?.(data)
     },
     (error) => {
       if (gen !== generation) return

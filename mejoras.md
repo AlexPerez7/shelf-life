@@ -42,7 +42,7 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 - [x] Errores de carga traducidos (`lib/errors.ts`) y con botón "Reintentar" (`LoadError`) en las tres bibliotecas.
 - [x] Revalidación en silencio al volver a la app tras más de 5 minutos (`useRevalidateOnReturn`). Queda pendiente el deslizar para refrescar (opcional).
 
-- [x] `useCachedQuery` (`hooks/useCachedQuery.ts` sobre `lib/queryCache.ts`, con test): cache de módulo, pedidos en vuelo compartidos, revalidación al montar o por TTL y cambios optimistas con `setData`; se limpia al cerrar sesión. Ya lo usan `TimeToBeat`, `GameDeals`, `usePlaySessions`, `useItemListIds` y `useListItemIds`: al volver a una pantalla se ve lo cargado al instante.
+- [x] `useCachedQuery` (`hooks/useCachedQuery.ts` sobre `lib/queryCache.ts`, con test): cache de módulo, pedidos en vuelo compartidos, revalidación al montar o por TTL y cambios optimistas con `setData`; se limpia al cerrar sesión. Con `persist` también guarda en `localStorage` (estrenos y tendencias). Lo usan `TimeToBeat`, `GameDeals`, `usePlaySessions`, `useItemListIds`, `useListItemIds`, `useActivity`, `useGoals`, `useUpcoming` y `useTrending`: al volver a una pantalla se ve lo cargado al instante.
 
 ### Extra (no estaba en la lista)
 - [x] Cartel "Hay una versión nueva de Shelf Life" tras un deploy, con revisión al volver a la app (`UpdatePrompt`).
@@ -58,7 +58,7 @@ El área está hecha en lo que importa. Quedan dos ideas que solo valen si el pr
 
 ## Código
 
-Estado: build y 228 tests en verde; oxlint da 6 warnings (4 `set-state-in-effect`, 2 `purity`).
+Estado: build y 231 tests en verde; oxlint da 6 warnings (4 `set-state-in-effect`, 2 `purity`).
 
 ### Alta
 
@@ -67,18 +67,16 @@ Estado: build y 228 tests en verde; oxlint da 6 warnings (4 `set-state-in-effect
 
 ### Media
 
-2. **Quedan hooks de carga con su propia cache.** `useActivity`, `useGoals`, `useUpcoming` y `useTrending` siguen con "estado + `useEffect` + cache de módulo" a mano (más la persistencia en `localStorage` de estrenos y tendencias). Pasarlos a `useCachedQuery` pide sumarle esa persistencia (`persist` + TTL) y que `useGoals`/`useActivity` puedan invalidar la cache al guardar; conviene hacerlo de a uno, con la pantalla a la vista.
+2. **Lógica pura sin tests.** Quedan sin test `dates.ts`, `status.ts` y `steam.ts` (poco riesgo: fechas, etiquetas y parseo de Steam).
 
-3. **Lógica pura sin tests.** Quedan sin test `dates.ts`, `status.ts` y `steam.ts` (poco riesgo: fechas, etiquetas y parseo de Steam).
-
-4. **Tablas viejas en la base.** `games`, `play_sessions` y `list_games` siguen existiendo desde la migración 0011, que copió sus datos a `items`/`activity_log`/`list_items`; el código ya no las usa. Una migración que las borre (después de un export de respaldo) evita confusiones y espacio en el plan gratuito.
+3. **Tablas viejas en la base.** `games`, `play_sessions` y `list_games` siguen existiendo desde la migración 0011, que copió sus datos a `items`/`activity_log`/`list_items`; el código ya no las usa. Una migración que las borre (después de un export de respaldo) evita confusiones y espacio en el plan gratuito.
 
 
 ### Baja
 
-5. **`media-search/index.ts` tiene 940 líneas** con TMDB, AniList, Open Library, Google Books y todos los modos juntos. Separar cada proveedor en `_shared/` o en archivos propios de la función.
-6. **`shelf-life-plan.md` en la raíz** es el plan original ya completo: moverlo a `docs/historia.md` o borrarlo (queda en git).
-7. **Redirecciones viejas** (`legacyRoutes` en `App.tsx`, de cuando la app era solo de juegos): revisar si siguen haciendo falta; si nadie tiene ya la PWA vieja, se pueden quitar.
+4. **`media-search/index.ts` tiene 940 líneas** con TMDB, AniList, Open Library, Google Books y todos los modos juntos. Separar cada proveedor en `_shared/` o en archivos propios de la función.
+5. **`shelf-life-plan.md` en la raíz** es el plan original ya completo: moverlo a `docs/historia.md` o borrarlo (queda en git).
+6. **Redirecciones viejas** (`legacyRoutes` en `App.tsx`, de cuando la app era solo de juegos): revisar si siguen haciendo falta; si nadie tiene ya la PWA vieja, se pueden quitar.
 
 ## Accesibilidad
 

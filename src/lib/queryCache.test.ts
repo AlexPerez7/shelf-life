@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { clearQueries, getEntry, isStale, revalidate, setQueryData, subscribe } from './queryCache'
+import { clearQueries, getEntry, hydrate, isStale, revalidate, setQueryData, subscribe } from './queryCache'
 
 beforeEach(() => clearQueries())
 
@@ -41,6 +41,31 @@ describe('revalidate', () => {
     clearQueries()
     await p
     expect(getEntry('a')).toBeUndefined()
+  })
+})
+
+describe('hydrate y onSuccess', () => {
+  it('lo hidratado se ve al instante, vence por su fecha y no pisa lo que hay', () => {
+    hydrate('a', 'guardado', 1000)
+    expect(getEntry('a')).toMatchObject({ data: 'guardado', hasData: true, fetching: false })
+    expect(isStale('a', 500, 1400)).toBe(false)
+    expect(isStale('a', 500, 1500)).toBe(true)
+    hydrate('a', 'otro', 2000)
+    expect(getEntry('a')?.data).toBe('guardado')
+  })
+
+  it('revalidar sobre lo hidratado lo reemplaza y avisa al guardar', async () => {
+    hydrate('a', 'viejo', 0)
+    const saved = vi.fn()
+    await revalidate('a', async () => 'nuevo', saved)
+    expect(getEntry('a')?.data).toBe('nuevo')
+    expect(saved).toHaveBeenCalledWith('nuevo')
+  })
+
+  it('si el pedido falla no llama a onSuccess', async () => {
+    const saved = vi.fn()
+    await revalidate('a', async () => Promise.reject(new Error('x')), saved)
+    expect(saved).not.toHaveBeenCalled()
   })
 })
 
