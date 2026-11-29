@@ -1,6 +1,6 @@
 # Mejoras
 
-Lo que salió de revisar el proyecto, por área y en orden de impacto. Al hacer una, sacarla de las listas de abajo y anotarla en "Hecho" (y, si cambia algo que se ve, documentarla en `docs/`).
+Lo que salió de revisar el proyecto, por área y en orden de impacto (incluido el rediseño de Juegos, al final). Al hacer una, sacarla de las listas de abajo y anotarla en "Hecho" (y, si cambia algo que se ve, documentarla en `docs/`).
 
 ## Hecho
 
@@ -87,3 +87,61 @@ Lo grande está hecho (hojas inferiores, etiquetas de formularios, tamaños, con
    - Escanear ISBN: dice "Escanear ISBN", avisa si el código no es de un libro y "Cerrar la cámara" funciona.
    - Formularios (agregar juego/libro, detalle): cada campo se lee con su etiqueta.
    - Los avisos ("Guardado", errores) se anuncian solos.
+
+## Juegos
+
+Salió de comparar el tracker con los proyectos grandes de GitHub (Playnite, RomM, Yamtrack, Ryot, Gameyfin, Retrom, Questarr, ZGameLib) y con Backloggd, HowLongToBeat y el inicio de Steam Deck (2026-11-29). La sensación general: es una lista genérica sin identidad propia, cuando Pantalla parece streaming y Libros parece Openreads.
+
+### Diagnóstico
+
+- **Biblioteca pesada arriba**: buscador, favoritos, vista y tres filas de chips (`Library.tsx`, Estado/Plataforma/Ordenar) ocupan media pantalla antes del primer juego.
+- **Lo que se está jugando no se destaca**: se ve igual que el resto de la lista.
+- **Detalle con lo menos útil primero**: los tres anillos de `ProgressCard` casi siempre en 0% y cargados a mano; la duración estimada (`TimeToBeat`) va aparte de las horas.
+- **Descubrir es la primera pestaña** de la barra, y es lo que menos se usa.
+
+### Alta
+
+1. **"Jugando ahora" arriba de la biblioteca** (ZGameLib, Steam, Playnite): portada grande, Jugar/Terminar con el cronómetro en vivo, "última sesión hace 2 días · 1h 20m" y su avance. Varios en curso → carrusel.
+2. **Filtros en una hoja**: estado como pestañas fijas (Jugando · Pendientes · Completados · Deseados · Todos); plataforma, orden y favoritos en un botón "Filtros", y lo activo como chips con ✕ (ZGameLib).
+3. **Horas contra duración estimada en una sola barra**: "12h de ~30h" con marcas en rápido, normal y completista. Los anillos pasan a "Editar progreso" o se muestran solo con datos.
+4. **Detalle reordenado**: barra fija abajo con estado y Jugar; precios, "Más detalles" y la sinopsis plegados; las sesiones muestran las últimas 3 y "Ver todas".
+
+### Media
+
+5. **Estantes en "Todos" sin filtro**: Jugando, A continuación (cola manual, como el "Play Next" de ZGameLib), Recién agregados y "En pausa hace tiempo".
+6. **Terminar un juego como momento propio** (Backloggd): al marcar Completado, hoja con "¿Cómo lo terminaste? Historia / 100% / Lo dejé", puntaje y reseña corta.
+7. **Ruleta del backlog** (Questarr, ZGameLib): un dado que elige un pendiente respetando los filtros, con "Otro" y "Empezar a jugar".
+8. **Órdenes nuevos**: "Jugado hace poco" (última sesión) y "Más corto primero" (duración estimada).
+9. **Biblioteca primero en la barra inferior**; Descubrir en segundo lugar.
+
+### Baja (más trabajo o necesita migración)
+
+10. **Logros de Steam**: la cuenta ya está vinculada; la API de logros puede completar el % de 100% sola (Edge Function nueva, documentar el modo en `docs/integraciones.md`).
+11. **Sincronizar la wishlist de Steam** como "Deseado" (Questarr).
+12. **Estrenos de los deseados** en el inicio, con la fecha de lanzamiento de IGDB (hoy `pages/hub` no incluye juegos).
+13. **Rejugadas** (Yamtrack): varias partidas por juego, cada una con fechas y puntaje. Migración nueva.
+14. **Agrupar la lista** por plataforma o género, con encabezados (Playnite).
+
+### Diseño y color
+
+El violeta y magenta actuales tiñen todo (fondo, superficie, texto secundario `lavender`, bordes) y compiten dos acentos saturados: queda "gamer genérico". Las guías y referencias de UI oscura coinciden en **base neutra + un solo acento** reservado para la acción principal o "lo tuyo", y separar por brillo y estructura antes que por color.
+
+- **Paleta**, tres caminos (los tokens se cambian solo en `body[data-theme='juegos']` y en `[data-tracker='juegos']` de `src/index.css`):
+  - **A. Grafito + lima** (recomendada): fondo `#0e0f12`, superficie `#181a1f`, texto secundario gris `#a1a6b0`, acento lima `#c6f135` con texto oscuro encima. Se distingue bien del azul de Pantalla, el verde azulado de Libros y el ámbar de la marca.
+  - **B. Carbón cálido + coral**: fondo `#121012`, superficie `#1c191c`, acento `#ff6b4a`. Neutros cálidos, más "cartucho"; ojo que queda cerca del ámbar de la marca.
+  - **C. Violeta sobrio**: conservar la identidad pero con fondo casi negro neutro (`#111016` / `#1b1a22`), un solo violeta (`#8b5cf6`) y sin magenta.
+- **Color de cada juego**: tomar el color dominante de la portada para el fondo del detalle (estilo Spotify / Apple Music). Verificar que las imágenes de IGDB y Steam permitan leerlas en un canvas (CORS).
+- **Arte apaisado en el detalle**: artwork o captura de IGDB, o el `library_hero` de Steam, en vez de la portada difuminada.
+- **Portadas protagonistas**: cuadrícula de 3 columnas sin borde, el estado como un punto en una esquina y las horas sobre la portada.
+- **Estados con colores semánticos fijos**: Jugando = acento, Completado = verde, Abandonado = gris, Deseado = ámbar, En pausa = azul apagado.
+- **Números tipo marcador**: horas y totales grandes con cifras tabulares (`tabular-nums`), como en las apps de estadísticas deportivas.
+- **Pequeño festejo al completar** un juego (animación corta + `haptic()`), respetando `prefers-reduced-motion`.
+- Antes de elegir paleta, armar una página de comparación con las tres aplicadas a la tarjeta, la portada y el detalle.
+
+### Descartado
+
+Lanzadores, descargas, modo para control y búsqueda con operadores (`rating>=8`): no encajan en una PWA móvil.
+
+### Referencias
+
+[Playnite](https://github.com/JosefNemec/Playnite) · [RomM](https://github.com/rommapp/romm) · [Yamtrack](https://github.com/FuzzyGrim/Yamtrack) · [Ryot](https://github.com/IgnisDa/ryot) · [Gameyfin](https://github.com/gameyfin/gameyfin) · [Retrom](https://github.com/JMBeresford/retrom) · [Questarr](https://github.com/Doezer/Questarr) (ruleta: `docs/BACKLOG_ROULETTE.md`) · [ZGameLib](https://github.com/TheHolyOneZ/ZGameLib) · [Paletas para UI de juegos](https://color-archive.vercel.app/guides/game-ui-color-palette/) · [Modo oscuro en juegos](https://color-archive.vercel.app/guides/gaming-dark-mode-colors/) · [Tips de UI oscura (Toptal)](https://www.toptal.com/designers/ui/dark-ui-design)
