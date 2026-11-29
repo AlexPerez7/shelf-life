@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { isMissingTrashColumn, TRASH_DAYS, trashCutoff, trashDaysLabel, trashDaysLeft } from './trash'
+import {
+  dayKey,
+  isMissingTrashColumn,
+  shouldPurgeTrash,
+  shouldSkipTrashProbe,
+  TRASH_DAYS,
+  trashCutoff,
+  trashDaysLabel,
+  trashDaysLeft,
+} from './trash'
 
 // Fechas locales (no UTC): los días de calendario no dependen de la zona del equipo.
 const at = (month: number, day: number, hour = 12) => new Date(2026, month - 1, day, hour)
@@ -41,5 +50,29 @@ describe('papelera', () => {
     expect(isMissingTrashColumn({ message: 'Could not find the deleted_at column' })).toBe(true)
     expect(isMissingTrashColumn({ code: '08006', message: 'Failed to fetch' })).toBe(false)
     expect(isMissingTrashColumn(null)).toBe(false)
+  })
+})
+
+describe('pedidos de la papelera al arrancar', () => {
+  it('la clave de día es la fecha local', () => {
+    expect(dayKey(at(11, 5))).toBe('2026-11-05')
+  })
+
+  it('vacía la papelera vencida una vez por día', () => {
+    expect(shouldPurgeTrash(null, NOW)).toBe(true)
+    expect(shouldPurgeTrash('2026-11-09', NOW)).toBe(true)
+    expect(shouldPurgeTrash(dayKey(NOW), NOW)).toBe(false)
+  })
+
+  it('sin papelera en la base, no la prueba de nuevo hasta pasado un día', () => {
+    const probe = NOW.getTime() - 3_600_000
+    expect(shouldSkipTrashProbe(false, probe, NOW)).toBe(true)
+    expect(shouldSkipTrashProbe(false, NOW.getTime() - 86_400_000, NOW)).toBe(false)
+  })
+
+  it('prueba siempre si no se sabe, si hay papelera o si no hay marca de cuándo', () => {
+    expect(shouldSkipTrashProbe(null, null, NOW)).toBe(false)
+    expect(shouldSkipTrashProbe(true, NOW.getTime(), NOW)).toBe(false)
+    expect(shouldSkipTrashProbe(false, null, NOW)).toBe(false)
   })
 })

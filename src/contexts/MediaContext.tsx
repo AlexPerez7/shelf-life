@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { supabase, ensureSession } from '../lib/supabaseClient'
 import { readCache, removeCacheByPrefix, scheduleWriteCache } from '../lib/localCache'
 import { usePendingSync } from '../hooks/usePendingSync'
-import { isMissingTrashColumn, trashCutoff } from '../lib/trash'
+import { isMissingTrashColumn, shouldPurgeTrash, shouldSkipTrashProbe, dayKey, trashCutoff } from '../lib/trash'
 import { newItem } from '../lib/pendingChanges'
 import { DETAIL_SELECT, LIST_COLUMNS, keepDetail, withDetail } from '../lib/itemDetail'
 import { MediaActionsContext, MediaDataContext } from './mediaStore'
@@ -15,12 +15,28 @@ const CACHE_PREFIX = 'shelflife_media_v1:'
 /** Si la base tiene papelera, recordado para saberlo antes de la primera respuesta. */
 const TRASH_KEY = 'shelflife_trash_available'
 
-function readTrashAvailable() {
+/** Cuándo se probó por última vez si la base tiene papelera, y el último día que se vació la vencida. */
+const TRASH_PROBE_KEY = 'shelflife_trash_probe_at'
+const TRASH_PURGE_KEY = 'shelflife_trash_purge_day'
+
+function readStorage(key: string): string | null {
   try {
-    return localStorage.getItem(TRASH_KEY) === '1'
+    return localStorage.getItem(key)
   } catch {
-    return false
+    return null
   }
+}
+
+function writeStorage(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    /* solo ahorra pedidos */
+  }
+}
+
+function readTrashAvailable() {
+  return readStorage(TRASH_KEY) === '1'
 }
 
 /**
@@ -48,10 +64,14 @@ export function MediaProvider({ children }: { children: ReactNode }) {
     await ensureSession()
     const base = () =>
       supabase.from('items').select(LIST_COLUMNS).neq('media_type', 'game').order('created_at', { ascending: false })
-    // Lo de la papelera no se ve. Sin la migración 0015 no existe la columna: se pide todo, como antes.
-    let { data, error } = await base().is('deleted_at', null)
-    let hasTrash = !error
-    if (error && isMissingTrashColumn(error)) {
+    // Lo de la papelera no se ve. Sin la migración 0015 no existe la columna: se pide todo, como antes
+    // (y, ya sabido, sin probar primero con `deleted_at`: ver `shouldSkipTrashProbe`).
+    const stored = readStorage(TRASH_KEY)
+    const probeAt = Number(readStorage(TRASH_PROBE_KEY)) || null
+    const skipProbe = shouldSkipTrashProbe(stored == null ? null : stored === '1', probeAt)
+    let { data, error } = skipProbe ? await base() : await base().is('deleted_at', null)
+    let hasTrash = !skipProbe && !error
+    if (!skipProbe && error && isMissingTrashColumn(error)) {
       ;({ data, error } = await base())
       hasTrash = false
     }
@@ -60,13 +80,13 @@ export function MediaProvider({ children }: { children: ReactNode }) {
       if (!hasLoaded.current) setError(error.message)
     } else {
       setTrashAvailable(hasTrash)
-      try {
-        localStorage.setItem(TRASH_KEY, hasTrash ? '1' : '0')
-      } catch {
-        /* solo evita un parpadeo al abrir */
+      writeStorage(TRASH_KEY, hasTrash ? '1' : '0')
+      if (!skipProbe) writeStorage(TRASH_PROBE_KEY, String(Date.now()))
+      // Lo que lleva más de 30 días en la papelera se elimina (sin esperar el resultado), una vez por día.
+      if (hasTrash && shouldPurgeTrash(readStorage(TRASH_PURGE_KEY))) {
+        writeStorage(TRASH_PURGE_KEY, dayKey())
+        void supabase.from('items').delete().lt('deleted_at', trashCutoff())
       }
-      // Lo que lleva más de 30 días en la papelera se elimina (sin esperar el resultado).
-      if (hasTrash) void supabase.from('items').delete().lt('deleted_at', trashCutoff())
       // Lo hecho sin conexión que todavía no llegó se sigue viendo.
       // El detalle que ya se había cargado se conserva.
       setItems(overlay(keepDetail(data as unknown as Item[], itemsRef.current)))

@@ -39,3 +39,28 @@ export function isMissingTrashColumn(error: { code?: string; message?: string } 
   if (!error) return false
   return error.code === '42703' || /deleted_at/i.test(error.message ?? '')
 }
+
+/** Clave de día local ("2026-11-29"), para hacer algo una vez por día. */
+export function dayKey(now = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
+
+/** La papelera vencida se borra una vez por día, no en cada apertura. */
+export function shouldPurgeTrash(lastPurgeDay: string | null, now = new Date()): boolean {
+  return lastPurgeDay !== dayKey(now)
+}
+
+/**
+ * Si ya se comprobó que la base no tiene papelera (migración 0015 sin aplicar),
+ * no hace falta fallar primero con `deleted_at` en cada carga: se va directo a
+ * la consulta sin papelera y se vuelve a probar una vez por día, por si se
+ * aplicó la migración.
+ */
+export function shouldSkipTrashProbe(
+  knownAvailable: boolean | null,
+  lastProbeAt: number | null,
+  now = new Date()
+): boolean {
+  return knownAvailable === false && lastProbeAt != null && now.getTime() - lastProbeAt < DAY_MS
+}

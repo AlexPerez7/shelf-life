@@ -96,10 +96,10 @@ export default defineConfig({
             options: {
               cacheName: 'game-images',
               // Las respuestas opacas ocupan bastante cuota en Chrome: límite
-              // moderado y purga automática si el navegador se queda sin espacio.
+              // acotado (alcanza para ~1000 títulos en dos tamaños) y purga automática si el navegador se queda sin espacio.
               expiration: {
                 // Cada portada puede estar en tamaño chico y grande (lib/images.ts).
-                maxEntries: 500,
+                maxEntries: 2000,
                 maxAgeSeconds: 60 * 60 * 24 * 60,
                 purgeOnQuotaError: true,
               },
