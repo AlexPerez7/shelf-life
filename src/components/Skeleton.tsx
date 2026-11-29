@@ -1,5 +1,10 @@
 export function Skeleton({ className = '' }: { className?: string }) {
-  return <div className={`animate-pulse rounded bg-primary-dark/20 ${className}`} />
+  return <div aria-hidden="true" className={`animate-pulse rounded bg-primary-dark/20 ${className}`} />
+}
+
+/** Aviso de carga para el lector de pantalla: los esqueletos son decorativos y sin esto la página se lee vacía. */
+function Loading() {
+  return <span className="sr-only">Cargando...</span>
 }
 
 export function GameCardSkeleton() {
@@ -17,7 +22,8 @@ export function GameCardSkeleton() {
 
 export function GameCardGridSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+    <div role="status" aria-busy="true" className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+      <Loading />
       {Array.from({ length: count }).map((_, i) => (
         <GameCardSkeleton key={i} />
       ))}

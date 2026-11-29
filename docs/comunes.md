@@ -70,6 +70,13 @@ El buscador de las bibliotecas de los tres trackers ignora tildes, mayúsculas y
 - Login y registro con Supabase Auth, con recuperación de contraseña por email. El origen de la app tiene que estar en *Authentication → URL Configuration → Redirect URLs* de Supabase.
 - **Exportar** desde Ajustes ("Tu cuenta"): respaldo completo en JSON (biblioteca, actividad, listas y metas) o la biblioteca en CSV. En el teléfono se entrega con el menú de compartir.
 
+## Accesibilidad
+
+- Las hojas inferiores (`components/BottomSheet.tsx`, también las confirmaciones) se dibujan en un portal al `<body>`, dejan el resto de la app `inert` mientras están abiertas (la de más arriba, si hay varias apiladas), devuelven el foco a quien las abrió y tienen un botón "Cerrar".
+- Cada campo de formulario tiene su etiqueta asociada (`htmlFor`/`id` o `Field`). Los textos no bajan de 11 px y las áreas táctiles son de 44 px como mínimo.
+- Los colores del librero (placas y madera) son tokens `shelf-*` en `index.css`; el texto sobre la placa cumple 4.5:1.
+- Los avisos (`ToastContext`) con acción duran al menos 8 s y se quedan mientras tienen el dedo, el cursor o el foco encima.
+
 ## PWA y rendimiento
 
 - Instalable (manifest, ícono, service worker) y responsive: mobile-first, con ajustes para tablet.

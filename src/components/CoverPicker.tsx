@@ -115,7 +115,7 @@ function CoverPickerBody({ itemId, currentUrl, load, onPick, icon }: Omit<CoverP
                 <div className="aspect-[2/3] w-full overflow-hidden rounded-md bg-primary-dark/20 ring-1 ring-primary-dark/30">
                   <GameThumb size="poster" src={c.url} alt="" className="h-full w-full object-cover" icon={icon} />
                 </div>
-                <p className="mt-1 truncate text-[10px] text-lavender">{c.label ?? SOURCE_NAMES[c.source]}</p>
+                <p className="mt-1 truncate text-[11px] text-lavender">{c.label ?? SOURCE_NAMES[c.source]}</p>
               </button>
             ))}
           </div>
@@ -175,6 +175,7 @@ function CoverPickerBody({ itemId, currentUrl, load, onPick, icon }: Omit<CoverP
               setUrlOk(null)
             }}
             placeholder="https://..."
+            aria-label="Dirección (URL) de la portada"
             className="min-w-0 flex-1 rounded-xl bg-background/40 px-3 py-2.5 text-sm text-ink ring-1 ring-primary-dark/30 focus:outline-none focus:ring-2 focus:ring-accent"
           />
           <button

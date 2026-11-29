@@ -321,7 +321,7 @@ export function BooksLibrary() {
             </button>
             {modeToggle}
           </div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-lavender">{openShelf.category}</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-lavender">{openShelf.category}</p>
           <h2 className="mb-3 text-2xl font-bold text-ink">
             {openShelf.name}{' '}
             <span className="font-sans text-base font-normal text-lavender">· {openShelf.items.length}</span>

@@ -92,11 +92,11 @@ export function MoreByAuthor({ item }: { item: Item }) {
               >
                 <GameThumb size="poster" src={b.cover_url} alt="" className="h-full w-full object-cover" icon={BookOpen} />
                 {!b.cover_url && (
-                  <span className="font-book absolute inset-x-1 bottom-1 line-clamp-3 text-center text-[9px] font-semibold leading-tight text-ink">
+                  <span className="font-book absolute inset-x-1 bottom-1 line-clamp-3 text-center text-[11px] font-semibold leading-tight text-ink">
                     {b.title}
                   </span>
                 )}
-                <span className="absolute inset-x-0 bottom-0 truncate bg-black/55 px-1 py-0.5 text-center text-[9px] font-semibold text-white">
+                <span className="absolute inset-x-0 bottom-0 truncate bg-black/55 px-1 py-0.5 text-center text-[11px] font-semibold text-white">
                   {section.statusLabels[b.status]}
                 </span>
               </Link>

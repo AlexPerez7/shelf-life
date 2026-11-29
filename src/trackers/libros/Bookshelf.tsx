@@ -51,7 +51,7 @@ function Ribbon({ item }: { item: Item }) {
   const percent = percentOf(item)
   if (item.status !== 'in_progress' || percent == null) return null
   return (
-    <span className="absolute -top-1 right-1.5 rounded-b-sm bg-amber-500 px-1 pb-1 pt-1.5 text-[9px] font-bold leading-none text-white shadow">
+    <span className="absolute -top-1 right-1.5 rounded-b-sm bg-amber-500 px-1 pb-1 pt-1.5 text-[11px] font-bold leading-none text-white shadow">
       {percent}%
     </span>
   )
@@ -139,7 +139,7 @@ export const ShelfBook = memo(function ShelfBook({
       />
       {/* Sin portada: el título, para que el libro se reconozca. */}
       {!item.cover_url && (
-        <span className="font-book absolute inset-x-1 bottom-1.5 line-clamp-3 text-center text-[10px] font-semibold leading-tight text-ink">
+        <span className="font-book absolute inset-x-1 bottom-1.5 line-clamp-3 text-center text-[11px] font-semibold leading-tight text-ink">
           {item.title}
         </span>
       )}
@@ -205,17 +205,17 @@ export function Shelf({
         type="button"
         onClick={onOpenShelf}
         disabled={!onOpenShelf}
-        className="shelf-label mb-2.5 ml-1 flex min-h-8 max-w-[calc(100%-0.5rem)] items-center gap-2 rounded-[4px] px-2.5 text-left active:brightness-95"
+        className="shelf-label mb-2.5 ml-1 flex min-h-11 max-w-[calc(100%-0.5rem)] items-center gap-2 rounded-[4px] px-2.5 text-left active:brightness-95"
       >
-        <span className="text-[9px] font-bold uppercase tracking-widest text-[#8a6a45]">{category}</span>
-        <span className="font-book min-w-0 truncate text-sm font-semibold text-[#2a2620]">{name}</span>
-        <span className="text-xs tabular-nums text-[#8a6a45]">{items.length}</span>
-        {onOpenShelf && <ChevronRight size={14} className="flex-shrink-0 text-[#8a6a45]" />}
+        <span className="text-[11px] font-bold uppercase tracking-widest text-shelf-ink-soft">{category}</span>
+        <span className="font-book min-w-0 truncate text-sm font-semibold text-shelf-ink">{name}</span>
+        <span className="text-xs tabular-nums text-shelf-ink-soft">{items.length}</span>
+        {onOpenShelf && <ChevronRight size={14} className="flex-shrink-0 text-shelf-ink-soft" />}
       </button>
 
       <div className="scrollbar-hide flex min-h-[7.75rem] items-end gap-1 overflow-x-auto px-2 pt-1">
         {items.length === 0 && (
-          <p className="self-center px-2 text-xs italic text-[#f1dfc4]/80">{emptyText}</p>
+          <p className="self-center px-2 text-xs italic text-shelf-wood-text-soft">{emptyText}</p>
         )}
         {shown.map((item, i) => (
           <div key={item.id} className="contents">
@@ -234,8 +234,8 @@ export function Shelf({
             onClick={onOpenShelf}
             className="shelf-label mb-2 flex h-[7.5rem] w-20 flex-shrink-0 flex-col items-center justify-center rounded-[3px] px-1 text-center"
           >
-            <span className="font-book text-lg font-bold text-[#2a2620]">+{hidden}</span>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8a6a45]">Ver todos</span>
+            <span className="font-book text-lg font-bold text-shelf-ink">+{hidden}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-shelf-ink-soft">Ver todos</span>
           </button>
         ) : (
           <Decor seed={id} />
@@ -252,7 +252,7 @@ export function Shelf({
 export function ShelfUnit({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="wood-frame cv-auto rounded-xl p-2.5 pt-2">
-      <h2 className="mb-2 px-2 text-base font-bold text-[#f6e7cf] [text-shadow:0_1px_2px_rgba(0,0,0,0.5)]">
+      <h2 className="mb-2 px-2 text-base font-bold text-shelf-wood-text [text-shadow:0_1px_2px_rgba(0,0,0,0.5)]">
         {title}
       </h2>
       <div className="wood-back overflow-hidden rounded-[4px] px-2 pt-3">
@@ -309,7 +309,7 @@ export function Bookcase({
           <button
             type="button"
             onClick={() => setLimit((n) => n + BOOKCASE_PAGE)}
-            className="shelf-label mx-auto my-4 flex min-h-11 items-center rounded-[4px] px-4 text-sm font-semibold text-[#2a2620]"
+            className="shelf-label mx-auto my-4 flex min-h-11 items-center rounded-[4px] px-4 text-sm font-semibold text-shelf-ink"
           >
             Mostrar más ({items.length - limit})
           </button>

@@ -65,7 +65,7 @@ function ReadThisYear({ books, year }: { books: Item[]; year: number }) {
             >
               <GameThumb size="poster" src={b.cover_url} alt="" className="h-full w-full object-cover" icon={BookOpenCheck} />
               {!b.cover_url && (
-                <span className="font-book absolute inset-x-1 bottom-1 line-clamp-3 text-center text-[9px] font-semibold leading-tight text-ink">
+                <span className="font-book absolute inset-x-1 bottom-1 line-clamp-3 text-center text-[11px] font-semibold leading-tight text-ink">
                   {b.title}
                 </span>
               )}

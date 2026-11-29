@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Loader2, Search, X } from 'lucide-react'
 import { igdbResultToNewGame, searchGames } from '../lib/igdb'
 import { PlatformPicker } from './PlatformPicker'
@@ -28,6 +28,8 @@ interface GameFormProps {
 }
 
 export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
+  const uid = useId()
+  const ids = { search: `${uid}-buscar`, title: `${uid}-titulo`, cover: `${uid}-portada`, year: `${uid}-anio`, platform: `${uid}-plataforma`, status: `${uid}-estado`, genre: `${uid}-genero` }
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<IgdbSearchResult[]>([])
   const [searching, setSearching] = useState(false)
@@ -104,7 +106,7 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <div>
-        <label className="mb-1 block text-sm font-medium text-lavender">
+        <label htmlFor={ids.search} className="mb-1 block text-sm font-medium text-lavender">
           Buscar en IGDB
         </label>
         <div className="relative">
@@ -123,7 +125,7 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
               if (e.key === 'Enter') e.preventDefault()
             }}
             placeholder="Escribe el nombre del juego..."
-            aria-label="Buscar en IGDB"
+            id={ids.search}
             className="w-full rounded-xl bg-background-surface py-3 pl-10 pr-11 text-ink ring-1 ring-primary-dark/30 [&::-webkit-search-cancel-button]:hidden focus:outline-none focus:ring-2 focus:ring-primary"
           />
           {searching ? (
@@ -223,8 +225,9 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
       )}
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-lavender">Título *</label>
+        <label htmlFor={ids.title} className="mb-1 block text-sm font-medium text-lavender">Título *</label>
         <input
+          id={ids.title}
           required
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
@@ -234,8 +237,9 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
 
       <div className="grid grid-cols-[1fr_6rem] gap-3">
         <div>
-          <label className="mb-1 block text-sm font-medium text-lavender">Portada (URL)</label>
+          <label htmlFor={ids.cover} className="mb-1 block text-sm font-medium text-lavender">Portada (URL)</label>
           <input
+            id={ids.cover}
             type="url"
             inputMode="url"
             value={form.cover_url ?? ''}
@@ -245,8 +249,9 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-lavender">Año</label>
+          <label htmlFor={ids.year} className="mb-1 block text-sm font-medium text-lavender">Año</label>
           <input
+            id={ids.year}
             inputMode="numeric"
             maxLength={4}
             value={yearText}
@@ -260,18 +265,18 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
         </div>
       </div>
 
-      <div>
-        <label className="mb-1 block text-sm font-medium text-lavender">
+      <div role="group" aria-labelledby={ids.platform}>
+        <span id={ids.platform} className="mb-1 block text-sm font-medium text-lavender">
           Plataforma(s)
-        </label>
+        </span>
         <PlatformPicker
           value={form.platform}
           onChange={(platform) => setForm({ ...form, platform })}
         />
       </div>
 
-      <div>
-        <label className="mb-1 block text-sm font-medium text-lavender">Estado</label>
+      <div role="group" aria-labelledby={ids.status}>
+        <span id={ids.status} className="mb-1 block text-sm font-medium text-lavender">Estado</span>
         <StatusPicker
           value={form.status ?? 'pendiente'}
           onChange={(status: GameStatus) => setForm({ ...form, status })}
@@ -279,8 +284,9 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-lavender">Género</label>
+        <label htmlFor={ids.genre} className="mb-1 block text-sm font-medium text-lavender">Género</label>
         <input
+          id={ids.genre}
           value={form.genre ?? ''}
           onChange={(e) => setForm({ ...form, genre: e.target.value })}
           placeholder="Separa varios con coma"

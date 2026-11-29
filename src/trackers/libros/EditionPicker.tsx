@@ -106,7 +106,7 @@ function EditionPickerBody({ item, onPick }: Pick<EditionPickerProps, 'item' | '
                   {e.isbn && <p className="text-[11px] tabular-nums text-lavender/80">ISBN {e.isbn}</p>}
                 </div>
                 {isCurrent && (
-                  <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-semibold text-accent">
+                  <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent">
                     La tuya
                   </span>
                 )}

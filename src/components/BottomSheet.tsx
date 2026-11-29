@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { X } from 'lucide-react'
 
 interface BottomSheetProps {
   open: boolean
@@ -10,6 +12,21 @@ interface BottomSheetProps {
 
 /** Distancia de arrastre (px) a partir de la cual soltar cierra la hoja. */
 const DRAG_CLOSE_THRESHOLD = 90
+
+/**
+ * Hojas abiertas, de abajo hacia arriba. Solo la de arriba (y nada de la página
+ * de atrás) es navegable con teclado o lector de pantalla: el resto se marca
+ * `inert`. Una confirmación abierta sobre otra hoja es el caso común.
+ */
+const openSheets: HTMLElement[] = []
+
+function syncInert() {
+  const root = document.getElementById('root')
+  if (root) root.inert = openSheets.length > 0
+  openSheets.forEach((el, i) => {
+    el.inert = i < openSheets.length - 1
+  })
+}
 
 export function BottomSheet({ open, onClose, title, children }: BottomSheetProps) {
   const titleId = useId()
@@ -33,10 +50,23 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
       if (e.key === 'Escape') onCloseRef.current()
     }
     document.addEventListener('keydown', onKey)
-    sheetRef.current?.focus()
+    // Al cerrar, el foco vuelve a lo que abrió la hoja (no al principio de la página).
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const sheet = sheetRef.current
+    if (sheet) {
+      openSheets.push(sheet)
+      syncInert()
+      sheet.focus()
+    }
     return () => {
       document.body.style.overflow = previous
       document.removeEventListener('keydown', onKey)
+      if (sheet) {
+        openSheets.splice(openSheets.indexOf(sheet), 1)
+        sheet.inert = false
+        syncInert()
+      }
+      if (opener?.isConnected) opener.focus({ preventScroll: true })
     }
   }, [open])
 
@@ -56,7 +86,8 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
     setDragY(0)
   }
 
-  return (
+  // En un portal al <body>: así el resto de la app (#root) puede quedar `inert` mientras la hoja está abierta.
+  return createPortal(
     <>
       <div className="fade-in fixed inset-0 z-40 bg-black/60" onClick={onClose} />
       <div
@@ -73,18 +104,28 @@ export function BottomSheet({ open, onClose, title, children }: BottomSheetProps
         }}
       >
         <div
-          className="sticky top-0 -mx-5 bg-background-surface px-5 pb-3 pt-3"
+          className="sticky top-0 z-10 -mx-5 bg-background-surface px-5 pb-3 pt-3"
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
         >
           <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-primary-dark/40" />
-          <h2 id={titleId} className="text-lg font-bold text-ink">
+          <h2 id={titleId} className="pr-11 text-lg font-bold text-ink">
             {title}
           </h2>
+          {/* Cerrar sin arrastrar ni tocar el fondo: lo único que funciona con un lector de pantalla. */}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="absolute right-2 top-5 flex h-11 w-11 items-center justify-center rounded-full text-lavender active:bg-primary-dark/20"
+          >
+            <X size={20} />
+          </button>
         </div>
         {children}
       </div>
-    </>
+    </>,
+    document.body
   )
 }

@@ -46,27 +46,12 @@ Estado: build y 165 tests en verde; oxlint da 18 warnings (12 `set-state-in-effe
 
 ## Accesibilidad
 
-### Alta
-
-1. **Las hojas inferiores no manejan bien el foco.** `BottomSheet` enfoca la hoja al abrir y cierra con Escape, pero:
-   - no atrapa el foco (con teclado o lector de pantalla se puede salir a la página de atrás, que sigue siendo navegable: falta `inert` en el resto);
-   - al cerrar, el foco no vuelve al botón que la abrió (queda al principio de la página);
-   - no tiene botón de cerrar: solo arrastrar, tocar el fondo o Escape, y ninguno de esos funciona con un lector de pantalla en el teléfono.
-   - Propuesta: un botón "Cerrar" con `aria-label` en el encabezado, guardar `document.activeElement` al abrir y devolverle el foco al cerrar, y poner `inert` en `#root` mientras está abierta; para eso la hoja tiene que dibujarse en un portal (`createPortal` a `document.body`; hoy se dibuja dentro de la página). Las confirmaciones (`ConfirmContext`) usan `BottomSheet`, así que se arreglan con lo mismo.
-
-2. **Etiquetas sueltas en `GameForm`.** Los 7 `<label>` del formulario de juego están al lado del campo, sin `htmlFor` ni envolverlo: el lector de pantalla anuncia "campo de texto" sin decir cuál, y tocar la etiqueta no enfoca el campo. `MediaForm` ya lo resuelve con su `Field` (la etiqueta envuelve al campo): usar lo mismo. También falta etiqueta en el campo de URL de `CoverPicker` (solo tiene `placeholder`).
-
-### Media
-
-3. **Textos muy chicos.** Hay 13 usos de `text-[9px]`/`text-[10px]` (cinta de % del librero, placa de las repisas, "Ver todos"): por debajo de 11-12 px cuesta leer en el teléfono y no escalan bien con el tamaño de letra del sistema. Subirlos a `text-[11px]` como mínimo, o usar `rem`.
-4. **Contraste en el librero.** La placa de las repisas usa `#8a6a45` sobre papel claro; conviene medirlo (debe dar ≥ 4.5:1 para texto chico) y oscurecerlo si no llega. Esos colores fijos también son la excepción a "usar siempre tokens": pasarlos a tokens del tema de Libros (`--color-shelf-ink`...).
-5. **Áreas táctiles por debajo de 44 px.** La placa de la repisa (`min-h-8`) y las filas de `RankBars` (`min-h-9`) son tocables pero más chicas que la regla del proyecto (`min-h-11`).
-6. **Avisos que se van solos.** Los toasts duran 3,5 s y los que tienen "Deshacer", 5-6 s: quien usa lector de pantalla o se mueve lento puede no llegar. Que los que tienen acción duren al menos ~8 s (un valor común en `ToastContext`, no un número en cada llamada) y que el tiempo se pause mientras el toast tiene el foco o el dedo encima.
+Lo grande está hecho (hojas inferiores, etiquetas de formularios, tamaños, contraste, toasts). Queda un resto menor.
 
 ### Baja
 
-7. **Estado de carga sin anunciar.** Los esqueletos (`Skeleton`) no tienen `aria-busy` en su contenedor ni un texto oculto ("Cargando..."); el lector de pantalla lee una página vacía.
-8. **Lomos de libros:** el título va en vertical con `writing-mode`; está bien porque el botón tiene `aria-label`, pero los colores de los lomos (`SPINE_COLORS`, ej. lino `#d9cbb2` con texto oscuro) deberían revisarse con el mismo criterio de contraste.
+1. **Esqueletos sin anunciar en el resto de las pantallas.** La cuadrícula de tarjetas (`GameCardGridSkeleton`) ya avisa "Cargando..." con `role="status"` y `aria-busy`; los demás (`PopularCardSkeleton`, `StatsCardSkeleton` y los que se arman a mano en cada pantalla) todavía no.
+2. **Probar con un lector de pantalla real** (TalkBack / VoiceOver) las hojas inferiores y los formularios: el foco y el `inert` están hechos por criterio, no verificados en un teléfono.
 
 ## UX
 

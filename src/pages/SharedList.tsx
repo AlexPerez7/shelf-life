@@ -139,7 +139,7 @@ export function SharedList() {
                   {g.title}
                 </p>
                 <p className="text-[11px] text-lavender">{g.typeLabel}</p>
-                <span className={`mt-1 inline-block rounded-full px-1.5 py-0.5 text-[10px] ${g.statusClass}`}>
+                <span className={`mt-1 inline-block rounded-full px-1.5 py-0.5 text-[11px] ${g.statusClass}`}>
                   {g.statusLabel}
                 </span>
               </div>

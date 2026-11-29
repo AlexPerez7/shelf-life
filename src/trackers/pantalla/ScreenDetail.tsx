@@ -225,7 +225,7 @@ function ManualEpisode({
         </p>
       )}
       {valid && n > item.progress && (
-        <label className="mt-2 flex min-h-9 items-center gap-2 text-xs text-lavender">
+        <label className="mt-2 flex min-h-11 items-center gap-2 text-xs text-lavender">
           <input
             type="checkbox"
             checked={today}

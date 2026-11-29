@@ -98,7 +98,7 @@ function ContinueCard({ item, onOpen, onAdvance }: ContinueCardProps) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <button type="button" onClick={onOpen} className="min-w-0 text-left">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
               {mediaTypeLabels[type]}
             </p>
             <p className="line-clamp-2 font-semibold leading-tight text-ink">{item.title}</p>

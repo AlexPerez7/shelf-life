@@ -28,14 +28,41 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null)
 
 const DEFAULT_DURATION = 3500
+/** Un aviso con acción ("Deshacer") dura al menos esto: quien usa lector de pantalla o se mueve lento tiene que llegar. */
+const ACTION_MIN_DURATION = 8000
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
   const nextId = useRef(0)
+  const timers = useRef(new Map<number, { timer: ReturnType<typeof setTimeout>; duration: number }>())
 
   const dismiss = useCallback((id: number) => {
+    const entry = timers.current.get(id)
+    if (entry) clearTimeout(entry.timer)
+    timers.current.delete(id)
     setToasts((prev) => prev.filter((t) => t.id !== id))
   }, [])
+
+  const arm = useCallback(
+    (id: number, duration: number) => {
+      timers.current.set(id, { timer: setTimeout(() => dismiss(id), duration), duration })
+    },
+    [dismiss]
+  )
+
+  /** Mientras el aviso tiene el dedo, el cursor o el foco encima, no se va. */
+  const pause = useCallback((id: number) => {
+    const entry = timers.current.get(id)
+    if (entry) clearTimeout(entry.timer)
+  }, [])
+
+  const resume = useCallback(
+    (id: number) => {
+      const entry = timers.current.get(id)
+      if (entry) arm(id, entry.duration)
+    },
+    [arm]
+  )
 
   const showToast = useCallback<ToastContextValue['showToast']>(
     (message, options = {}) => {
@@ -43,9 +70,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       const toast: Toast = { id, message, kind: options.kind ?? 'success', action: options.action }
       // Máximo 3 en pantalla: en mobile no hay lugar para más.
       setToasts((prev) => [...prev.slice(-2), toast])
-      setTimeout(() => dismiss(id), options.duration ?? DEFAULT_DURATION)
+      const base = options.duration ?? DEFAULT_DURATION
+      arm(id, options.action ? Math.max(base, ACTION_MIN_DURATION) : base)
     },
-    [dismiss]
+    [arm]
   )
 
   const showError = useCallback<ToastContextValue['showError']>(
@@ -72,6 +100,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={t.id}
               role={t.kind === 'error' ? 'alert' : 'status'}
+              onPointerEnter={() => pause(t.id)}
+              onPointerLeave={() => resume(t.id)}
+              onFocus={() => pause(t.id)}
+              onBlur={() => resume(t.id)}
               className="toast-in pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl bg-background-surface px-4 py-3 text-sm text-ink shadow-lg shadow-black/50 ring-1 ring-primary-dark/40"
             >
               <Icon
