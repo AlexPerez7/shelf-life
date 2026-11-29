@@ -18,6 +18,10 @@ Cada tracker vive bajo su propia ruta, con su barra de navegación, su tema (`us
 
 El buscador de las bibliotecas de los tres trackers ignora tildes, mayúsculas y espacios repetidos (`normalizeSearch` en `lib/text.ts`); Libros también busca por autor y Pantalla por título original.
 
+## Búsqueda global
+
+La lupa del inicio abre `/buscar`: un solo buscador sobre juegos, películas, series, anime y libros que ya tienes (sin red, lo que está en memoria; la papelera queda fuera). Busca por título, título original, autor, saga y plataforma, sin distinguir tildes ni mayúsculas, y pide todas las palabras en cualquier orden. Primero salen los que empiezan con lo escrito, después los que lo tienen en alguna palabra y al final los que coinciden por otro campo. Cada resultado abre su detalle en su tracker. El texto queda en la URL (`?q=`). Lógica en `lib/globalSearch.ts`, pantalla en `pages/Search.tsx`.
+
 ## Listas
 
 - Comunes a los tres trackers (`/listas`): una lista puede mezclar juegos, películas, series, anime y libros.

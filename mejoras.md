@@ -51,6 +51,8 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 
 - [x] Quitadas las redirecciones de la app solo de juegos (`legacyRoutes`: `/home`, `/game/:id`, `/dashboard`...). Esos links viejos ahora caen en el inicio.
 
+- [x] Búsqueda global (`/buscar`, desde la lupa del inicio): juegos, películas, series, anime y libros a la vez, por título, autor o saga, con los mejores resultados primero (`lib/globalSearch.ts`, con test).
+
 ### Extra (no estaba en la lista)
 - [x] Cartel "Hay una versión nueva de Shelf Life" tras un deploy, con revisión al volver a la app (`UpdatePrompt`).
 
@@ -65,7 +67,7 @@ El área está hecha en lo que importa. Quedan dos ideas que solo valen si el pr
 
 ## Código
 
-Estado: build y 247 tests en verde; oxlint da 6 warnings (4 `set-state-in-effect`, 2 `purity`).
+Estado: build y 255 tests en verde; oxlint da 6 warnings (4 `set-state-in-effect`, 2 `purity`).
 
 ### Media
 
@@ -86,7 +88,6 @@ Lo grande está hecho (hojas inferiores, etiquetas de formularios, tamaños, con
 
 ## UX
 
-Lo importante está hecho; quedan dos ideas menores.
+Lo importante está hecho; queda una idea menor.
 
-1. **Búsqueda solo dentro de cada tracker.** No hay una búsqueda global desde el inicio (juegos, series y libros a la vez); con todo en `items` sería un filtro sobre los dos contextos.
-2. **Orden y vistas que se pierden entre dispositivos:** las preferencias de vista viven en `localStorage` (por diseño). Si se usa en varios dispositivos, podrían guardarse en `profiles`.
+1. **Orden y vistas que se pierden entre dispositivos:** las preferencias de vista viven en `localStorage` (por diseño). Si se usa en varios dispositivos, podrían guardarse en `profiles`.

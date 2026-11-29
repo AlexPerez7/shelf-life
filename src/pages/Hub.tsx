@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '@fontsource-variable/bricolage-grotesque'
-import { BookOpen, Check, Play, Plus, Settings, Square } from 'lucide-react'
+import { BookOpen, Check, Play, Plus, Search, Settings, Square } from 'lucide-react'
 import { useGames } from '../hooks/useGames'
 import { useMedia } from '../contexts/mediaStore'
 import { useToast } from '../contexts/toastStore'
@@ -293,13 +293,22 @@ export function Hub() {
             {new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
         </div>
-        <Link
-          to="/ajustes"
-          aria-label="Ajustes"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background-surface text-ink active:bg-primary-dark/20"
-        >
-          <Settings size={21} strokeWidth={1.8} />
-        </Link>
+        <div className="flex shrink-0 gap-2">
+          <Link
+            to="/buscar"
+            aria-label="Buscar"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-background-surface text-ink active:bg-primary-dark/20"
+          >
+            <Search size={21} strokeWidth={1.8} />
+          </Link>
+          <Link
+            to="/ajustes"
+            aria-label="Ajustes"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-background-surface text-ink active:bg-primary-dark/20"
+          >
+            <Settings size={21} strokeWidth={1.8} />
+          </Link>
+        </div>
       </header>
 
       <div className="flex flex-col gap-7 md:mx-auto md:max-w-xl">
