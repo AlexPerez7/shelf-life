@@ -40,7 +40,20 @@ function unixToDate(seconds: number | null | undefined): string | null {
   return seconds != null ? new Date(seconds * 1000).toISOString().slice(0, 10) : null
 }
 
+// Un `Item` sin cambios devuelve siempre el mismo `Game`: así los `memo` de las
+// tarjetas se saltan lo que no cambió en vez de redibujar toda la biblioteca.
+const gameCache = new WeakMap<Item, Game>()
+
 export function itemToGame(item: Item): Game {
+  let game = gameCache.get(item)
+  if (!game) {
+    game = buildGame(item)
+    gameCache.set(item, game)
+  }
+  return game
+}
+
+function buildGame(item: Item): Game {
   const m = item.metadata ?? {}
   return {
     id: item.id,

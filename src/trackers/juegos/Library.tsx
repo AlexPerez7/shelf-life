@@ -133,6 +133,7 @@ export function Library() {
   const [statusGame, setStatusGame] = useState<Game | null>(null)
   const batch = useBatch()
   const closeStatusSheet = useCallback(() => setStatusGame(null), [])
+  const openGame = useCallback((g: Game) => navigate(gamesPaths.game(g.id)), [navigate])
   async function handleQuickStatus(newStatus: GameStatus) {
     const game = statusGame
     setStatusGame(null)
@@ -344,7 +345,7 @@ export function Library() {
                     <GameCoverCard
                       key={game.id}
                       game={game}
-                      onClick={(g) => navigate(gamesPaths.game(g.id))}
+                      onClick={openGame}
                       onStatusClick={setStatusGame}
                     />
                   ))}
@@ -355,7 +356,7 @@ export function Library() {
                     <GameCard
                       key={game.id}
                       game={game}
-                      onClick={(g) => navigate(gamesPaths.game(g.id))}
+                      onClick={openGame}
                       onStatusClick={setStatusGame}
                     />
                   ))}

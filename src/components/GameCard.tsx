@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Heart, Star } from 'lucide-react'
 import { TagList } from './TagList'
 import { GameThumb } from './GameThumb'
@@ -17,7 +18,7 @@ interface GameCardProps {
  * etiqueta de estado es un botón aparte (por eso la tarjeta no es un único
  * <button>: no se pueden anidar botones).
  */
-export function GameCard({ game, onClick, onStatusClick, className = '' }: GameCardProps) {
+export const GameCard = memo(function GameCard({ game, onClick, onStatusClick, className = '' }: GameCardProps) {
   return (
     <div
       className={`relative flex w-full items-center gap-3 rounded-lg bg-background-surface p-3 text-left shadow-sm ring-1 ring-primary-dark/30 has-[>button:first-child:active]:scale-[0.99] ${className}`}
@@ -77,4 +78,4 @@ export function GameCard({ game, onClick, onStatusClick, className = '' }: GameC
       </div>
     </div>
   )
-}
+})

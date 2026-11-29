@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Heart } from 'lucide-react'
 import { GameThumb } from './GameThumb'
 import {
@@ -38,7 +39,7 @@ function subtitle(item: Item) {
 }
 
 /** Tarjeta de película / serie / anime / libro en la cuadrícula. */
-export function MediaCoverCard({ item, onClick, onStatusClick, hideStatus = false }: MediaCoverCardProps) {
+export const MediaCoverCard = memo(function MediaCoverCard({ item, onClick, onStatusClick, hideStatus = false }: MediaCoverCardProps) {
   const type = item.media_type as NonGameType
   const StatusIcon = itemStatusIcons[item.status]
   const statusLabel = sectionForType(type).statusLabels[item.status]
@@ -94,4 +95,4 @@ export function MediaCoverCard({ item, onClick, onStatusClick, hideStatus = fals
       )}
     </div>
   )
-}
+})

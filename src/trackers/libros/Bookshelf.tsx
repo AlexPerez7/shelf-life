@@ -1,7 +1,7 @@
 // Piezas del librero: repisas, muebles y libros (portada o lomo). Todo el
 // tracker de libros se ve como un librero; acá vive ese diseño.
 
-import { useState, type ReactNode } from 'react'
+import { memo, useState, type ReactNode } from 'react'
 import { Check, ChevronRight, BookOpen } from 'lucide-react'
 import { GameThumb } from '../../components/GameThumb'
 import type { Item } from '../../types/item'
@@ -72,7 +72,7 @@ function SelectMark({ selected }: { selected: boolean }) {
 }
 
 /** Un libro parado en la repisa: su portada o su lomo. */
-export function ShelfBook({
+export const ShelfBook = memo(function ShelfBook({
   item,
   mode,
   onOpen,
@@ -80,7 +80,7 @@ export function ShelfBook({
 }: {
   item: Item
   mode: ShelfMode
-  onOpen: () => void
+  onOpen: (item: Item) => void
   /** En modo selección: si este libro está marcado (undefined fuera del modo). */
   selected?: boolean
 }) {
@@ -95,7 +95,7 @@ export function ShelfBook({
     return (
       <button
         type="button"
-        onClick={onOpen}
+        onClick={() => onOpen(item)}
         aria-label={label}
         aria-pressed={selected}
         title={item.title}
@@ -121,7 +121,7 @@ export function ShelfBook({
   return (
     <button
       type="button"
-      onClick={onOpen}
+      onClick={() => onOpen(item)}
       aria-label={label}
       aria-pressed={selected}
       title={item.title}
@@ -147,7 +147,7 @@ export function ShelfBook({
       {selected !== undefined && <SelectMark selected={selected} />}
     </button>
   )
-}
+})
 
 /** Tabla de la repisa (madera, ver .wood-board en index.css). */
 function Board({ className = '' }: { className?: string }) {
@@ -223,7 +223,7 @@ export function Shelf({
             <ShelfBook
               item={item}
               mode={mode}
-              onOpen={() => onOpenBook(item)}
+              onOpen={onOpenBook}
               selected={selected?.has(item.id)}
             />
           </div>
@@ -291,7 +291,7 @@ export function Bookcase({
                 <ShelfBook
                   item={item}
                   mode={mode}
-                  onOpen={() => onOpenBook(item)}
+                  onOpen={onOpenBook}
                   selected={selected?.has(item.id)}
                 />
               </div>

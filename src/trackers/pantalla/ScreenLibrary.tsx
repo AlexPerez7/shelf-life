@@ -319,7 +319,7 @@ export function ScreenLibrary() {
     return set
   }, [screenItems])
 
-  const open = (item: Item) => navigate(section.detailPath(item.id))
+  const open = useCallback((item: Item) => navigate(section.detailPath(item.id)), [navigate])
 
   // Cambio rápido de estado desde el póster.
   const [statusItem, setStatusItem] = useState<Item | null>(null)

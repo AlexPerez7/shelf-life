@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Heart } from 'lucide-react'
 import { GameThumb } from './GameThumb'
 import { statusColors, statusIcons, statusLabels } from '../lib/status'
@@ -10,7 +11,7 @@ interface GameCoverCardProps {
 }
 
 /** Tarjeta de juego en modo cuadrícula: la portada manda. */
-export function GameCoverCard({ game, onClick, onStatusClick }: GameCoverCardProps) {
+export const GameCoverCard = memo(function GameCoverCard({ game, onClick, onStatusClick }: GameCoverCardProps) {
   const StatusIcon = statusIcons[game.status]
   return (
     <div className="relative">
@@ -50,4 +51,4 @@ export function GameCoverCard({ game, onClick, onStatusClick }: GameCoverCardPro
       </button>
     </div>
   )
-}
+})

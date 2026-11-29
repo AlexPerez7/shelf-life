@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, BookOpen, CheckSquare, FileUp, Library, List, Rows3, Search, SlidersHorizontal, Trash2, X } from 'lucide-react'
 import { useMedia } from '../../contexts/MediaContext'
@@ -146,8 +146,11 @@ export function BooksLibrary() {
     setSelectedIds(allSelected(visibleBooks, selectedIds) ? new Set() : new Set(visibleBooks.map((b) => b.id)))
   }
 
-  const openBook = (item: Item) =>
-    selecting ? setSelectedIds((prev) => toggleSelected(prev, item.id)) : navigate(section.detailPath(item.id))
+  const openBook = useCallback(
+    (item: Item) =>
+      selecting ? setSelectedIds((prev) => toggleSelected(prev, item.id)) : navigate(section.detailPath(item.id)),
+    [selecting, navigate]
+  )
   const isEmpty = !loading && !error && books.length === 0
 
   const modeToggle = (
