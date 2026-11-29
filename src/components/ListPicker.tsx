@@ -5,6 +5,7 @@ import { useToast } from '../contexts/ToastContext'
 import { haptic } from '../lib/haptics'
 import { SectionCard } from './SectionCard'
 import { Chip } from './Chip'
+import { NEEDS_CONNECTION, useOnline } from '../hooks/useOnline'
 
 /**
  * "Mis listas" en el detalle de un juego, película, serie o libro: tocar una
@@ -16,6 +17,7 @@ export function ListPicker({ itemId, inactiveClassName }: { itemId: string; inac
   const { lists, createList } = useLists()
   const { listIds, toggle } = useItemListIds(itemId)
   const { showError } = useToast()
+  const online = useOnline()
   const [creating, setCreating] = useState(false)
   const [name, setName] = useState('')
 
@@ -52,6 +54,8 @@ export function ListPicker({ itemId, inactiveClassName }: { itemId: string; inac
               key={list.id}
               active={active}
               onClick={() => handleToggle(list.id)}
+              disabled={!online}
+              title={online ? undefined : NEEDS_CONNECTION}
               inactiveClassName={inactiveClassName ?? 'bg-background/40 text-lavender ring-1 ring-primary-dark/30'}
             >
               {active ? <Check size={14} className="-ml-0.5 mr-1" /> : <Plus size={14} className="-ml-0.5 mr-1" />}
@@ -63,12 +67,15 @@ export function ListPicker({ itemId, inactiveClassName }: { itemId: string; inac
           <Chip
             active={false}
             onClick={() => setCreating(true)}
+            disabled={!online}
+            title={online ? undefined : NEEDS_CONNECTION}
             inactiveClassName="border border-dashed border-accent/50 text-accent"
           >
             <Plus size={14} className="-ml-0.5 mr-1" /> Nueva lista
           </Chip>
         )}
       </div>
+      {!online && <p className="mt-2 text-xs text-lavender">Las listas necesitan conexión.</p>}
       {creating && (
         <form onSubmit={handleCreate} className="mt-3 flex gap-2">
           <input
@@ -82,7 +89,7 @@ export function ListPicker({ itemId, inactiveClassName }: { itemId: string; inac
           />
           <button
             type="submit"
-            disabled={!name.trim()}
+            disabled={!online || !name.trim()}
             className="min-h-10 shrink-0 rounded-xl bg-accent px-4 text-sm font-semibold text-background disabled:opacity-40"
           >
             Crear

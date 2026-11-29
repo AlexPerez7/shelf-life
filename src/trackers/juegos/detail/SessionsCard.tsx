@@ -5,6 +5,7 @@ import { Chip } from '../../../components/Chip'
 import { formatDate, todayISO } from '../../../lib/dates'
 import type { PlaySession } from '../../../types/game'
 import { inputClass } from './shared'
+import { NEEDS_CONNECTION, useOnline } from '../../../hooks/useOnline'
 
 /** Duraciones rápidas para registrar una sesión sin teclear. */
 const QUICK_MINUTES = [15, 30, 45, 60, 90, 120]
@@ -20,6 +21,7 @@ interface SessionsCardProps {
 
 /** Registrar sesiones a mano (minutos y día) y la lista de las registradas. */
 export function SessionsCard({ sessions, onAdd, onDelete, isPending }: SessionsCardProps) {
+  const online = useOnline()
   const [sessionMinutes, setSessionMinutes] = useState('')
   const [sessionDate, setSessionDate] = useState(todayISO())
   const [sessionError, setSessionError] = useState<string | null>(null)
@@ -99,8 +101,11 @@ export function SessionsCard({ sessions, onAdd, onDelete, isPending }: SessionsC
               </span>
               <button
                 onClick={() => onDelete(s)}
+                // Una sesión sin guardar se descarta sin red; una guardada hay que borrarla en la base.
+                disabled={!online && !isPending(s.id)}
+                title={!online && !isPending(s.id) ? NEEDS_CONNECTION : undefined}
                 aria-label={`Eliminar sesión de ${s.duration_minutes} min`}
-                className="flex h-10 w-10 items-center justify-center rounded-full text-lavender active:bg-error/10 active:text-error"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-lavender active:bg-error/10 active:text-error disabled:opacity-40"
               >
                 <Trash2 size={16} />
               </button>

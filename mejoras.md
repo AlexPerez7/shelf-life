@@ -34,6 +34,7 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 - [x] "Mostrar más" automático al llegar al final de la cuadrícula.
 - [x] Cambiar de tracker sin pantalla en blanco.
 - [x] Papelera de 30 días también en Juegos y Pantalla (`TrashPage`, `lib/trashQuery.ts`), con "Deshacer" al borrar.
+- [x] Sin conexión, crear/borrar listas, agregar a una lista y borrar sesiones ya guardadas quedan desactivados con "Necesita conexión" (`useOnline`), en vez de fallar. Que funcionen sin señal sigue en `plan.md`.
 - [x] Errores de carga traducidos (`lib/errors.ts`) y con botón "Reintentar" (`LoadError`) en las tres bibliotecas.
 - [x] Revalidación en silencio al volver a la app tras más de 5 minutos (`useRevalidateOnReturn`). Queda pendiente el deslizar para refrescar (opcional).
 
@@ -97,10 +98,9 @@ Lo grande está hecho (hojas inferiores, etiquetas de formularios, tamaños, con
 
 ### Media
 
-1. **Sin conexión, algunas acciones fallan con error** (borrar sesiones guardadas, listas): ya está en `plan.md`; mientras tanto, desactivar esos botones sin señal con una aclaración ("Necesita conexión") en vez de dejar que fallen.
-2. **Importaciones largas sin poder salir.** Durante una importación grande no queda claro qué pasa si se cierra la app. Avisar antes de empezar, o seguir mostrando el avance en la barra de sincronización si se sale de la pantalla.
+1. **Importaciones largas sin poder salir.** Durante una importación grande no queda claro qué pasa si se cierra la app. Avisar antes de empezar, o seguir mostrando el avance en la barra de sincronización si se sale de la pantalla.
 
 ### Baja
 
-3. **Búsqueda solo dentro de cada tracker.** No hay una búsqueda global desde el inicio (juegos, series y libros a la vez); con todo en `items` sería un filtro sobre los dos contextos.
-4. **Orden y vistas que se pierden entre dispositivos:** las preferencias de vista viven en `localStorage` (por diseño). Si se usa en varios dispositivos, podrían guardarse en `profiles`.
+2. **Búsqueda solo dentro de cada tracker.** No hay una búsqueda global desde el inicio (juegos, series y libros a la vez); con todo en `items` sería un filtro sobre los dos contextos.
+3. **Orden y vistas que se pierden entre dispositivos:** las preferencias de vista viven en `localStorage` (por diseño). Si se usa en varios dispositivos, podrían guardarse en `profiles`.

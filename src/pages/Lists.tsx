@@ -7,6 +7,7 @@ import { Skeleton } from '../components/Skeleton'
 import { useToast } from '../contexts/ToastContext'
 import { useConfirm } from '../contexts/ConfirmContext'
 import { listPaths } from '../lib/listPaths'
+import { NEEDS_CONNECTION, useOnline } from '../hooks/useOnline'
 
 /**
  * Mis listas: comunes a los tres trackers (una lista puede mezclar juegos,
@@ -14,6 +15,7 @@ import { listPaths } from '../lib/listPaths'
  */
 export function Lists() {
   const { lists, loading, createList, deleteList } = useLists()
+  const online = useOnline()
   const [name, setName] = useState('')
   const [creating, setCreating] = useState(false)
   const { showToast, showError } = useToast()
@@ -71,13 +73,15 @@ export function Lists() {
         />
         <button
           type="submit"
-          disabled={creating || !name.trim()}
+          disabled={!online || creating || !name.trim()}
+          title={online ? undefined : NEEDS_CONNECTION}
           aria-label="Crear lista"
           className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-accent px-4 text-sm font-semibold text-background disabled:opacity-40"
         >
           <Plus size={16} /> Crear
         </button>
       </form>
+      {!online && <p className="-mt-3 mb-4 text-xs text-lavender">Crear o borrar listas necesita conexión.</p>}
 
       {loading && (
         <div className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-3">
@@ -111,6 +115,8 @@ export function Lists() {
             </Link>
             <button
               onClick={() => handleDelete(list.id, list.name)}
+              disabled={!online}
+              title={online ? undefined : NEEDS_CONNECTION}
               aria-label={`Eliminar la lista ${list.name}`}
               className="flex h-14 w-12 shrink-0 items-center justify-center rounded-r-xl text-lavender active:bg-error/10 active:text-error"
             >

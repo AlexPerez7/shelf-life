@@ -1,3 +1,4 @@
+import { NEEDS_CONNECTION, useOnline } from '../hooks/useOnline'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Globe, Link2, Lock, Share2, X } from 'lucide-react'
@@ -23,6 +24,7 @@ const typeIcon = (type: MediaType) => (type === 'game' ? trackers.juegos.Icon : 
 export function ListDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const online = useOnline()
   const { lists, updateList } = useLists()
   const confirm = useConfirm()
   const [shareOpen, setShareOpen] = useState(false)
@@ -205,8 +207,10 @@ export function ListDetail() {
             </Link>
             <button
               onClick={() => handleRemove(e)}
+              disabled={!online}
+              title={online ? undefined : NEEDS_CONNECTION}
               aria-label={`Quitar ${e.title} de la lista`}
-              className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-ink shadow after:absolute after:-inset-1.5 after:content-[''] active:text-error"
+              className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-ink shadow after:absolute after:-inset-1.5 after:content-[''] active:text-error disabled:opacity-40"
             >
               <X size={15} />
             </button>

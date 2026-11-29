@@ -4,20 +4,7 @@ import { useGames } from '../contexts/gamesStore'
 import { useMedia } from '../contexts/mediaStore'
 import { useToast } from '../contexts/ToastContext'
 import { haptic } from '../lib/haptics'
-
-function useOnline() {
-  const [online, setOnline] = useState(() => navigator.onLine)
-  useEffect(() => {
-    const update = () => setOnline(navigator.onLine)
-    window.addEventListener('online', update)
-    window.addEventListener('offline', update)
-    return () => {
-      window.removeEventListener('online', update)
-      window.removeEventListener('offline', update)
-    }
-  }, [])
-  return online
-}
+import { useOnline } from '../hooks/useOnline'
 
 /**
  * Aviso chico arriba a la derecha cuando hay cambios hechos sin conexión
