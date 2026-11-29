@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Check, ChevronRight, FileUp, Flame, Plus, Search, X } from 'lucide-react'
-import { useMedia } from '../../contexts/MediaContext'
+import { useMedia } from '../../contexts/mediaStore'
 import { useToast } from '../../contexts/ToastContext'
 import { PageContainer } from '../../components/PageContainer'
 import { TrackerBar } from '../../components/TrackerBar'

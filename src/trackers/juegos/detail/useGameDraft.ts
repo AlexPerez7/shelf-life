@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useGames } from '../../../hooks/useGames'
+import { useGameActions } from '../../../hooks/useGames'
 import { useToast } from '../../../contexts/ToastContext'
 import type { Game } from '../../../types/game'
 import type { SaveState } from './shared'
@@ -13,7 +13,7 @@ const AUTOSAVE_DELAY = 800
  * juego del contexto con el draft encima.
  */
 export function useGameDraft(id: string | undefined) {
-  const { updateGame } = useGames()
+  const { updateGame } = useGameActions()
   const { showError } = useToast()
   const [draft, setDraft] = useState<Partial<Game>>({})
   const draftRef = useRef<Partial<Game>>({})

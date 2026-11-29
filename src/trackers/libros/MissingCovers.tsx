@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ImageOff, Loader2, Search } from 'lucide-react'
-import { useMedia } from '../../contexts/MediaContext'
+import { useMediaActions } from '../../contexts/mediaStore'
 import { useToast } from '../../contexts/ToastContext'
 import { haptic } from '../../lib/haptics'
 import { plural } from '../../lib/text'
@@ -20,7 +20,7 @@ import type { Item } from '../../types/item'
  * algo para revisar.
  */
 export function MissingCovers({ books }: { books: Item[] }) {
-  const { updateItem } = useMedia()
+  const { updateItem } = useMediaActions()
   const { showToast, showError } = useToast()
   const { missing, unchecked } = useMemo(() => coverCandidates(books), [books])
   const [progress, setProgress] = useState<{ label: string; done: number; total: number } | null>(null)

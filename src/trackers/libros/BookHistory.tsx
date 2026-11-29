@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { useMedia } from '../../contexts/MediaContext'
+import { useMedia } from '../../contexts/mediaStore'
 import { PageContainer } from '../../components/PageContainer'
 import { HistoryFeed } from '../../components/HistoryFeed'
 import { useActivity } from '../../hooks/useActivity'

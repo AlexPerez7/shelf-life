@@ -1,4 +1,4 @@
-import { useMedia } from '../contexts/MediaContext'
+import { useMediaActions } from '../contexts/mediaStore'
 import { useToast } from '../contexts/ToastContext'
 import { haptic } from '../lib/haptics'
 import { todayISO } from '../lib/dates'
@@ -12,7 +12,7 @@ import type { Item, NonGameType } from '../types/item'
  * de lib/media.ts. Es optimista: se ve al instante y se puede tocar seguido.
  */
 export function useQuickProgress() {
-  const { logActivity, updateItem } = useMedia()
+  const { logActivity, updateItem } = useMediaActions()
   const { showToast, showError } = useToast()
 
   /** Película: vista. Serie o anime: el siguiente episodio. */

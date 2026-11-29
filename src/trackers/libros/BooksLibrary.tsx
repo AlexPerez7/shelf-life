@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, BookOpen, CheckSquare, FileUp, Library, List, Rows3, Search, SlidersHorizontal, Trash2, X } from 'lucide-react'
-import { useMedia } from '../../contexts/MediaContext'
+import { useMedia } from '../../contexts/mediaStore'
 import { useTrash } from '../../hooks/useTrash'
 import { PageContainer } from '../../components/PageContainer'
 import { TrackerBar } from '../../components/TrackerBar'

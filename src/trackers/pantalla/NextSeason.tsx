@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronRight, Eye, Loader2, Play, Plus } from 'lucide-react'
-import { useMedia } from '../../contexts/MediaContext'
+import { useMedia } from '../../contexts/mediaStore'
 import { useToast } from '../../contexts/ToastContext'
 import { GameThumb } from '../../components/GameThumb'
 import { SectionCard } from '../../components/SectionCard'

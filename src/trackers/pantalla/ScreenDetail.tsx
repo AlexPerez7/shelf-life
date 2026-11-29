@@ -17,7 +17,7 @@ import {
   RotateCcw,
   StickyNote,
 } from 'lucide-react'
-import { useMedia } from '../../contexts/MediaContext'
+import { useMedia } from '../../contexts/mediaStore'
 import { useToast } from '../../contexts/ToastContext'
 import { useConfirm } from '../../contexts/ConfirmContext'
 import { PageContainer } from '../../components/PageContainer'

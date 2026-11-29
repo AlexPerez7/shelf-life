@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BookOpen, Feather, Loader2, Plus } from 'lucide-react'
-import { useMedia } from '../../contexts/MediaContext'
+import { useMedia } from '../../contexts/mediaStore'
 import { useToast } from '../../contexts/ToastContext'
 import { GameThumb } from '../../components/GameThumb'
 import { SectionCard } from '../../components/SectionCard'

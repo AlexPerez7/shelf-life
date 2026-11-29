@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pencil, Target } from 'lucide-react'
 import { useGames } from '../../hooks/useGames'
-import { useMedia } from '../../contexts/MediaContext'
+import { useMedia } from '../../contexts/mediaStore'
 import { useToast } from '../../contexts/ToastContext'
 import { useGoals } from '../../hooks/useGoals'
 import { goalDone, goalPace, goalUnits, pageGoalUnits, type GoalKind } from '../../lib/goals'

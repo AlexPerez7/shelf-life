@@ -1,4 +1,4 @@
-import { useGames } from '../../../hooks/useGames'
+import { useGameActions } from '../../../hooks/useGames'
 import { usePlaySessions } from '../../../hooks/usePlaySessions'
 import { useSaveStoppedTimer } from '../../../hooks/useSaveStoppedTimer'
 import { useSessionTimer } from '../../../contexts/SessionTimerContext'
@@ -21,7 +21,7 @@ export function useGameSessions(
   flush: () => Promise<void>,
   onStartPlaying: () => void
 ) {
-  const { refreshGame } = useGames()
+  const { refreshGame } = useGameActions()
   const { showToast, showError } = useToast()
   const confirm = useConfirm()
   const sessionTimer = useSessionTimer()

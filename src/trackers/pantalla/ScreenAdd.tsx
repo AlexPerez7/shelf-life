@@ -14,7 +14,7 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { useMedia } from '../../contexts/MediaContext'
+import { useMedia } from '../../contexts/mediaStore'
 import { useToast } from '../../contexts/ToastContext'
 import { PageContainer } from '../../components/PageContainer'
 import { GameThumb } from '../../components/GameThumb'

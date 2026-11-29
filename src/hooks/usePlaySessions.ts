@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase, ensureSession } from '../lib/supabaseClient'
-import { useGames } from './useGames'
+import { useGameActions } from './useGames'
 import type { PlaySession } from '../types/game'
 
 // Las sesiones viven en `activity_log` (genérica para todos los tipos de
@@ -17,7 +17,7 @@ const byDateDesc = (x: PlaySession, y: PlaySession) =>
  * en la cola, así se ven aunque se haya cerrado la app sin señal.
  */
 export function usePlaySessions(gameId: string | undefined) {
-  const { logSession, pendingSessions, cancelPendingSession } = useGames()
+  const { logSession, pendingSessions, cancelPendingSession } = useGameActions()
   const [saved, setSaved] = useState<PlaySession[]>([])
   const [loading, setLoading] = useState(true)
 

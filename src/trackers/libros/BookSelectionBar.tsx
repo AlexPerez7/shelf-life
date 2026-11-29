@@ -3,7 +3,7 @@
 
 import { useState } from 'react'
 import { BookMarked, Tag, Trash2, X } from 'lucide-react'
-import { useMedia } from '../../contexts/MediaContext'
+import { useMedia } from '../../contexts/mediaStore'
 import { useToast } from '../../contexts/ToastContext'
 import { useConfirm } from '../../contexts/ConfirmContext'
 import { BottomSheet } from '../../components/BottomSheet'

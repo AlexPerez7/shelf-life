@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { supabase, ensureSession } from '../lib/supabaseClient'
 import { readCache, removeCacheByPrefix, scheduleWriteCache } from '../lib/localCache'
@@ -6,46 +6,10 @@ import { usePendingSync } from '../hooks/usePendingSync'
 import { newItem } from '../lib/pendingChanges'
 import { DETAIL_SELECT, LIST_COLUMNS, keepDetail, withDetail } from '../lib/itemDetail'
 import { gameChangesToItem, itemToGame, newGameToItem } from '../lib/gameItem'
-import type { Game, NewGame, PlaySession } from '../types/game'
+import { GamesActionsContext, GamesDataContext } from './gamesStore'
+import type { GamesActions, GamesContextValue, GamesData } from './gamesStore'
+import type { Game, NewGame } from '../types/game'
 import type { Item } from '../types/item'
-
-interface GamesContextValue {
-  games: Game[]
-  loading: boolean
-  error: string | null
-  addGame: (game: NewGame) => Promise<Game>
-  /** Alta en lote (importación masiva): un insert por cada 200 juegos. */
-  addGames: (games: NewGame[]) => Promise<Game[]>
-  updateGame: (id: string, changes: Partial<Game>) => Promise<Game>
-  deleteGame: (id: string) => Promise<void>
-  /**
-   * Registra una sesión de juego (las horas las suma un trigger en la DB).
-   * Optimista y con cola sin conexión, como los cambios. Devuelve la sesión.
-   */
-  logSession: (gameId: string, session: { minutes: number; playedAt: string; notes?: string | null }) => Promise<PlaySession>
-  /** Sesiones de un juego hechas sin conexión que todavía no llegaron a la base. */
-  pendingSessions: (gameId: string) => PlaySession[]
-  /** Saca de la cola una sesión sin guardar; `false` si ya está en la base. */
-  cancelPendingSession: (sessionId: string) => boolean
-  /** Relee un juego de la DB (ej. después de que un trigger lo modificó). */
-  refreshGame: (id: string) => Promise<void>
-  /**
-   * La lista no trae la sinopsis, las notas ni la reseña (ver `lib/itemDetail.ts`):
-   * el detalle las pide con esto al abrirse. Falla sin conexión.
-   */
-  loadDetail: (id: string) => Promise<void>
-  refetch: () => Promise<void>
-  /** Cambios hechos sin conexión que todavía no llegaron a la base. */
-  pendingCount: number
-  /** Un cambio pendiente que la base rechazó al reintentar. */
-  syncError: { message: string; at: number } | null
-  /** Intenta mandar ya lo pendiente; devuelve cuántos cambios quedan. */
-  flushPending: () => Promise<number>
-  /** Descarta lo pendiente (al cerrar sesión). */
-  discardPending: () => void
-}
-
-const GamesContext = createContext<GamesContextValue | null>(null)
 
 // La DB guarda `items` (multimedia); las pantallas de juegos ven `Game`.
 // El estado guarda los Item crudos (hacen falta para combinar `metadata`) y
@@ -247,11 +211,12 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     [pendingFieldsFor]
   )
 
-  const value = useMemo<GamesContextValue>(
+  const data = useMemo<GamesData>(
+    () => ({ games, loading, error, pendingCount, syncError }),
+    [games, loading, error, pendingCount, syncError]
+  )
+  const actions = useMemo<GamesActions>(
     () => ({
-      games,
-      loading,
-      error,
       addGame,
       addGames,
       updateGame,
@@ -262,15 +227,10 @@ export function GamesProvider({ children }: { children: ReactNode }) {
       pendingSessions,
       cancelPendingSession: cancelActivity,
       refetch: fetchGames,
-      pendingCount,
-      syncError,
       flushPending: flush,
       discardPending: discard,
     }),
     [
-      games,
-      loading,
-      error,
       addGame,
       addGames,
       updateGame,
@@ -281,18 +241,14 @@ export function GamesProvider({ children }: { children: ReactNode }) {
       pendingSessions,
       cancelActivity,
       fetchGames,
-      pendingCount,
-      syncError,
       flush,
       discard,
     ]
   )
 
-  return <GamesContext.Provider value={value}>{children}</GamesContext.Provider>
-}
-
-export function useGames() {
-  const ctx = useContext(GamesContext)
-  if (!ctx) throw new Error('useGames debe usarse dentro de <GamesProvider>')
-  return ctx
+  return (
+    <GamesActionsContext.Provider value={actions}>
+      <GamesDataContext.Provider value={data}>{children}</GamesDataContext.Provider>
+    </GamesActionsContext.Provider>
+  )
 }

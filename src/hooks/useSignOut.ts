@@ -1,8 +1,8 @@
 import { useCallback } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useConfirm } from '../contexts/ConfirmContext'
-import { useGames } from '../contexts/GamesContext'
-import { useMedia } from '../contexts/MediaContext'
+import { useGameActions } from '../contexts/gamesStore'
+import { useMediaActions } from '../contexts/mediaStore'
 import { plural } from '../lib/text'
 
 /**
@@ -13,8 +13,8 @@ import { plural } from '../lib/text'
  */
 export function useSignOut() {
   const confirm = useConfirm()
-  const { flushPending: flushGames, discardPending: discardGames } = useGames()
-  const { flushPending: flushMedia, discardPending: discardMedia } = useMedia()
+  const { flushPending: flushGames, discardPending: discardGames } = useGameActions()
+  const { flushPending: flushMedia, discardPending: discardMedia } = useMediaActions()
 
   return useCallback(async () => {
     const pending = (await Promise.all([flushGames(), flushMedia()])).reduce((a, b) => a + b, 0)

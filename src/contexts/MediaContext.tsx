@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { supabase, ensureSession } from '../lib/supabaseClient'
 import { readCache, removeCacheByPrefix, scheduleWriteCache } from '../lib/localCache'
@@ -6,58 +6,9 @@ import { usePendingSync } from '../hooks/usePendingSync'
 import { isMissingTrashColumn, trashCutoff } from '../lib/trash'
 import { newItem } from '../lib/pendingChanges'
 import { DETAIL_SELECT, LIST_COLUMNS, keepDetail, withDetail } from '../lib/itemDetail'
-import type { Item, ItemWrite } from '../types/item'
-
-interface Activity {
-  duration_minutes?: number | null
-  progress_delta?: number | null
-}
-
-interface MediaContextValue {
-  /** Todo lo que no es juego (películas, series, anime; después libros). */
-  items: Item[]
-  loading: boolean
-  error: string | null
-  addItem: (item: ItemWrite & Pick<Item, 'media_type' | 'title'>) => Promise<Item>
-  /**
-   * Alta en lote (importaciones): un insert cada 200, avisando el avance.
-   * Acepta `created_at` para conservar la fecha en que se agregó en otra app.
-   */
-  addItems: (
-    items: (ItemWrite & Pick<Item, 'media_type' | 'title'> & { created_at?: string })[],
-    onProgress?: (done: number) => void
-  ) => Promise<Item[]>
-  updateItem: (id: string, changes: ItemWrite) => Promise<Item>
-  /** Borra para siempre (y sus actividades). Los libros van antes a la papelera: ver `trashItem`. */
-  deleteItem: (id: string) => Promise<void>
-  /** ¿La base tiene papelera (migración 0015)? Entonces los libros se mandan a ella en vez de borrarse. */
-  trashAvailable: boolean
-  /** Manda un libro a la papelera: sale del librero, de las listas y de las estadísticas hasta restaurarlo. */
-  trashItem: (id: string) => Promise<void>
-  /** Saca un ítem de la papelera y lo devuelve al librero. */
-  restoreItem: (id: string) => Promise<Item>
-  /**
-   * Las listas no traen la sinopsis, las notas ni la reseña (ver `lib/itemDetail.ts`):
-   * el detalle las pide con esto al abrirse. Falla sin conexión.
-   */
-  loadDetail: (id: string) => Promise<void>
-  /**
-   * Registra actividad (película vista, episodios) en `activity_log` y aplica
-   * `changes` al ítem. El tiempo invertido lo suma el trigger de la DB; el
-   * update posterior devuelve la fila ya con ese tiempo.
-   */
-  logActivity: (id: string, activity: Activity, changes: ItemWrite) => Promise<Item>
-  /** Cambios hechos sin conexión que todavía no llegaron a la base. */
-  pendingCount: number
-  /** Un cambio pendiente que la base rechazó al reintentar. */
-  syncError: { message: string; at: number } | null
-  /** Intenta mandar ya lo pendiente; devuelve cuántos cambios quedan. */
-  flushPending: () => Promise<number>
-  /** Descarta lo pendiente (al cerrar sesión). */
-  discardPending: () => void
-}
-
-const MediaContext = createContext<MediaContextValue | null>(null)
+import { MediaActionsContext, MediaDataContext } from './mediaStore'
+import type { MediaActions, MediaContextValue, MediaData } from './mediaStore'
+import type { Item } from '../types/item'
 
 const CACHE_PREFIX = 'shelflife_media_v1:'
 
@@ -261,50 +212,29 @@ export function MediaProvider({ children }: { children: ReactNode }) {
   )
 
   const { pendingCount, syncError, flush, discard } = sync
-  const value = useMemo<MediaContextValue>(
+  const data = useMemo<MediaData>(
+    () => ({ items, loading, error, trashAvailable, pendingCount, syncError }),
+    [items, loading, error, trashAvailable, pendingCount, syncError]
+  )
+  const actions = useMemo<MediaActions>(
     () => ({
-      items,
-      loading,
-      error,
       addItem,
       addItems,
       updateItem,
       deleteItem,
-      trashAvailable,
       trashItem,
       restoreItem,
       loadDetail,
       logActivity,
-      pendingCount,
-      syncError,
       flushPending: flush,
       discardPending: discard,
     }),
-    [
-      items,
-      loading,
-      error,
-      addItem,
-      addItems,
-      updateItem,
-      deleteItem,
-      trashAvailable,
-      trashItem,
-      restoreItem,
-      loadDetail,
-      logActivity,
-      pendingCount,
-      syncError,
-      flush,
-      discard,
-    ]
+    [addItem, addItems, updateItem, deleteItem, trashItem, restoreItem, loadDetail, logActivity, flush, discard]
   )
 
-  return <MediaContext.Provider value={value}>{children}</MediaContext.Provider>
-}
-
-export function useMedia() {
-  const ctx = useContext(MediaContext)
-  if (!ctx) throw new Error('useMedia debe usarse dentro de <MediaProvider>')
-  return ctx
+  return (
+    <MediaActionsContext.Provider value={actions}>
+      <MediaDataContext.Provider value={data}>{children}</MediaDataContext.Provider>
+    </MediaActionsContext.Provider>
+  )
 }

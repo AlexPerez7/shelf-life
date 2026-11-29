@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
-import { useGames } from './useGames'
-import { useMedia } from '../contexts/MediaContext'
+import { useGameActions } from './useGames'
+import { useMediaActions } from '../contexts/mediaStore'
 import type { useSessionTimer } from '../contexts/SessionTimerContext'
 
 type Stopped = NonNullable<ReturnType<ReturnType<typeof useSessionTimer>['stop']>>
@@ -12,8 +12,8 @@ type Stopped = NonNullable<ReturnType<ReturnType<typeof useSessionTimer>['stop']
  * conexión: los dos pasan por la cola de cambios pendientes.
  */
 export function useSaveStoppedTimer() {
-  const { logSession } = useGames()
-  const { logActivity } = useMedia()
+  const { logSession } = useGameActions()
+  const { logActivity } = useMediaActions()
 
   return useCallback(
     async (stopped: Stopped) => {

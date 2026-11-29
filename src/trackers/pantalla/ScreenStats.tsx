@@ -13,7 +13,7 @@ import {
   Trophy,
   Tv,
 } from 'lucide-react'
-import { useMedia } from '../../contexts/MediaContext'
+import { useMedia } from '../../contexts/mediaStore'
 import { PageContainer } from '../../components/PageContainer'
 import { TrackerBar } from '../../components/TrackerBar'
 import { SectionCard } from '../../components/SectionCard'
