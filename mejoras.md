@@ -33,6 +33,7 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 ### UX
 - [x] "Mostrar más" automático al llegar al final de la cuadrícula.
 - [x] Cambiar de tracker sin pantalla en blanco.
+- [x] Revalidación en silencio al volver a la app tras más de 5 minutos (`useRevalidateOnReturn`). Queda pendiente el deslizar para refrescar (opcional).
 
 ### Extra (no estaba en la lista)
 - [x] Cartel "Hay una versión nueva de Shelf Life" tras un deploy, con revisión al volver a la app (`UpdatePrompt`).
@@ -92,19 +93,16 @@ Lo grande está hecho (hojas inferiores, etiquetas de formularios, tamaños, con
 
 ### Alta
 
-1. **Los datos no se actualizan al volver a la app.** Las bibliotecas se piden solo al iniciar sesión (`INITIAL_SESSION`/`SIGNED_IN`); al volver del segundo plano no se revalidan (a propósito, para que no parpadee). Si usas la app en dos dispositivos, lo hecho en el otro no aparece hasta cerrar y abrir la PWA.
-   - Propuesta: en `visibilitychange` (visible), revalidar en silencio si pasaron más de ~5 min desde la última carga (ya no muestra esqueletos porque `hasLoaded` está en `true`). Y, opcional, deslizar hacia abajo en las bibliotecas para refrescar.
+1. **Errores en crudo.** Si falla la carga, las bibliotecas muestran el mensaje de Supabase tal cual (ej. "NetworkError when attempting to fetch resource"), en inglés y sin nada que hacer. Traducir los errores comunes (sin conexión, sesión vencida, proyecto pausado) en un helper (`lib/errors.ts`) y mostrar un botón "Reintentar" que llame al fetch.
 
-2. **Errores en crudo.** Si falla la carga, las bibliotecas muestran el mensaje de Supabase tal cual (ej. "NetworkError when attempting to fetch resource"), en inglés y sin nada que hacer. Traducir los errores comunes (sin conexión, sesión vencida, proyecto pausado) en un helper (`lib/errors.ts`) y mostrar un botón "Reintentar" que llame al fetch.
-
-3. **Borrar es para siempre fuera de Libros.** Libros tiene papelera de 30 días; borrar un juego, una película o una serie elimina también su historial de sesiones o episodios, sin vuelta atrás. La columna `deleted_at` ya sirve para todos los tipos: extender la papelera a Juegos y Pantalla (o al menos un "Deshacer" en el toast, como en las sesiones).
+2. **Borrar es para siempre fuera de Libros.** Libros tiene papelera de 30 días; borrar un juego, una película o una serie elimina también su historial de sesiones o episodios, sin vuelta atrás. La columna `deleted_at` ya sirve para todos los tipos: extender la papelera a Juegos y Pantalla (o al menos un "Deshacer" en el toast, como en las sesiones).
 
 ### Media
 
-4. **Sin conexión, algunas acciones fallan con error** (borrar sesiones guardadas, listas): ya está en `plan.md`; mientras tanto, desactivar esos botones sin señal con una aclaración ("Necesita conexión") en vez de dejar que fallen.
-5. **Importaciones largas sin poder salir.** Durante una importación grande no queda claro qué pasa si se cierra la app. Avisar antes de empezar, o seguir mostrando el avance en la barra de sincronización si se sale de la pantalla.
+3. **Sin conexión, algunas acciones fallan con error** (borrar sesiones guardadas, listas): ya está en `plan.md`; mientras tanto, desactivar esos botones sin señal con una aclaración ("Necesita conexión") en vez de dejar que fallen.
+4. **Importaciones largas sin poder salir.** Durante una importación grande no queda claro qué pasa si se cierra la app. Avisar antes de empezar, o seguir mostrando el avance en la barra de sincronización si se sale de la pantalla.
 
 ### Baja
 
-6. **Búsqueda solo dentro de cada tracker.** No hay una búsqueda global desde el inicio (juegos, series y libros a la vez); con todo en `items` sería un filtro sobre los dos contextos.
-7. **Orden y vistas que se pierden entre dispositivos:** las preferencias de vista viven en `localStorage` (por diseño). Si se usa en varios dispositivos, podrían guardarse en `profiles`.
+5. **Búsqueda solo dentro de cada tracker.** No hay una búsqueda global desde el inicio (juegos, series y libros a la vez); con todo en `items` sería un filtro sobre los dos contextos.
+6. **Orden y vistas que se pierden entre dispositivos:** las preferencias de vista viven en `localStorage` (por diseño). Si se usa en varios dispositivos, podrían guardarse en `profiles`.

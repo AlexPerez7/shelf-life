@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { supabase, ensureSession } from '../lib/supabaseClient'
 import { readCache, removeCacheByPrefix, scheduleWriteCache } from '../lib/localCache'
 import { usePendingSync } from '../hooks/usePendingSync'
+import { useRevalidateOnReturn } from '../hooks/useRevalidateOnReturn'
 import { isMissingTrashColumn, shouldPurgeTrash, shouldSkipTrashProbe, dayKey, trashCutoff } from '../lib/trash'
 import { newItem } from '../lib/pendingChanges'
 import { DETAIL_SELECT, LIST_COLUMNS, keepDetail, withDetail } from '../lib/itemDetail'
@@ -128,6 +129,10 @@ export function MediaProvider({ children }: { children: ReactNode }) {
     })
     return () => subscription.unsubscribe()
   }, [fetchItems, setUser])
+
+  // Al volver a la app tras un rato, revalidar en silencio (ej. cambios hechos en otro dispositivo).
+  const isReady = useCallback(() => hasLoaded.current && !!userIdRef.current, [])
+  useRevalidateOnReturn(fetchItems, isReady)
 
   useEffect(() => {
     if (hasLoaded.current && userIdRef.current) {

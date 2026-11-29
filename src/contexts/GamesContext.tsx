@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { supabase, ensureSession } from '../lib/supabaseClient'
 import { readCache, removeCacheByPrefix, scheduleWriteCache } from '../lib/localCache'
 import { usePendingSync } from '../hooks/usePendingSync'
+import { useRevalidateOnReturn } from '../hooks/useRevalidateOnReturn'
 import { newItem } from '../lib/pendingChanges'
 import { DETAIL_SELECT, LIST_COLUMNS, keepDetail, withDetail } from '../lib/itemDetail'
 import { gameChangesToItem, itemToGame, newGameToItem } from '../lib/gameItem'
@@ -114,6 +115,10 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     })
     return () => subscription.unsubscribe()
   }, [fetchGames, setUser])
+
+  // Al volver a la app tras un rato, revalidar en silencio (ej. cambios hechos en otro dispositivo).
+  const isReady = useCallback(() => hasLoaded.current && !!userIdRef.current, [])
+  useRevalidateOnReturn(fetchGames, isReady)
 
   // Mantener la cache local al día con cada cambio (alta, edición, borrado).
   useEffect(() => {
