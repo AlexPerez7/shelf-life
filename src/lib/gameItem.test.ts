@@ -1,20 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { gameChangesToItem, gameStatusFromItem, itemToGame, newGameToItem } from './gameItem'
+import { gameChangesToItem, itemToGame, newGameToItem } from './gameItem'
 import { makeItem } from '../test/factories'
 import type { ItemStatus } from '../types/item'
 
 describe('estados', () => {
-  it('traduce cada estado de Item al de Juegos', () => {
-    const expected: Record<ItemStatus, string> = {
-      wishlist: 'deseado',
-      planned: 'pendiente',
-      in_progress: 'jugando',
-      paused: 'en_pausa',
-      completed: 'completado',
-      dropped: 'abandonado',
-    }
-    for (const [status, game] of Object.entries(expected)) {
-      expect(gameStatusFromItem(status as ItemStatus)).toBe(game)
+  it('el estado pasa tal cual en las dos direcciones (Juegos usa los de Item)', () => {
+    for (const status of ['wishlist', 'planned', 'in_progress', 'paused', 'completed', 'dropped'] as ItemStatus[]) {
+      expect(itemToGame(makeItem({ media_type: 'game', status })).status).toBe(status)
+      expect(gameChangesToItem({ status })).toEqual({ status })
     }
   })
 })
@@ -34,7 +27,7 @@ describe('itemToGame', () => {
     const game = itemToGame(item)
     expect(game).toMatchObject({
       id: item.id,
-      status: 'jugando',
+      status: 'in_progress',
       hours_played: 1.6,
       genre: 'RPG, Acción',
       platform: 'PC, PS5',
@@ -72,7 +65,7 @@ describe('gameChangesToItem', () => {
   })
 
   it('traduce el estado y las horas a minutos', () => {
-    expect(gameChangesToItem({ status: 'completado', hours_played: 2.5 })).toEqual({
+    expect(gameChangesToItem({ status: 'completed', hours_played: 2.5 })).toEqual({
       status: 'completed',
       time_spent_minutes: 150,
     })
@@ -130,7 +123,7 @@ describe('ida y vuelta Item → Game → Item', () => {
 
 describe('newGameToItem', () => {
   it('arma un ítem de tipo juego con su título', () => {
-    const out = newGameToItem({ title: 'Hades', status: 'jugando', platform: 'PC' })
+    const out = newGameToItem({ title: 'Hades', status: 'in_progress', platform: 'PC' })
     expect(out).toMatchObject({ media_type: 'game', title: 'Hades', status: 'in_progress' })
     expect(out.metadata).toEqual({ platforms: ['PC'] })
   })

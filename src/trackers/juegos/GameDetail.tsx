@@ -46,7 +46,7 @@ export function GameDetail() {
 
   const { draft, setField, flush, discard, saveState } = useGameDraft(id)
   const current = game ? { ...game, ...draft } : undefined
-  const status = current?.status ?? 'pendiente'
+  const status = current?.status ?? 'planned'
 
   const [coverOpen, setCoverOpen] = useState(false)
   const [statusOpen, setStatusOpen] = useState(false)
@@ -73,16 +73,16 @@ export function GameDetail() {
     haptic()
     const changes: Partial<Game> = { status: newStatus }
     // Completar las fechas automáticamente: el Diario se arma con ellas.
-    if (newStatus === 'jugando' && !current.date_started) {
+    if (newStatus === 'in_progress' && !current.date_started) {
       changes.date_started = todayISO()
     }
-    if (newStatus === 'completado' && !current.date_finished) {
+    if (newStatus === 'completed' && !current.date_finished) {
       changes.date_finished = todayISO()
     }
     setField(changes, { immediate: true })
   }
 
-  const sessions = useGameSessions(id, current, flush, () => handleStatusChange('jugando'))
+  const sessions = useGameSessions(id, current, flush, () => handleStatusChange('in_progress'))
 
   function goBack() {
     // Si se llegó navegando dentro de la app, volver atrás conserva los

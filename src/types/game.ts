@@ -1,10 +1,4 @@
-export type GameStatus =
-  | 'deseado'
-  | 'pendiente'
-  | 'jugando'
-  | 'completado'
-  | 'abandonado'
-  | 'en_pausa'
+import type { ItemStatus } from './item'
 
 export interface Game {
   id: string
@@ -12,7 +6,7 @@ export interface Game {
   igdb_id: number | null
   title: string
   platform: string | null
-  status: GameStatus
+  status: ItemStatus
   hours_played: number
   rating: number | null
   cover_url: string | null

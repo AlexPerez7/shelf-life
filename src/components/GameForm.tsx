@@ -5,7 +5,8 @@ import { PlatformPicker } from './PlatformPicker'
 import { StatusPicker } from './StatusPicker'
 import { TagList } from './TagList'
 import { unixToYear, yearToUnix } from '../lib/dates'
-import type { GameStatus, IgdbSearchResult, NewGame } from '../types/game'
+import type { IgdbSearchResult, NewGame } from '../types/game'
+import type { ItemStatus } from '../types/item'
 
 /** Espera tras la última tecla antes de consultar IGDB. */
 const SEARCH_DEBOUNCE_MS = 350
@@ -14,7 +15,7 @@ const MIN_QUERY_LENGTH = 2
 const emptyForm: NewGame = {
   title: '',
   platform: '',
-  status: 'pendiente',
+  status: 'planned',
   genre: '',
   cover_url: '',
   igdb_id: undefined,
@@ -278,8 +279,8 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
       <div role="group" aria-labelledby={ids.status}>
         <span id={ids.status} className="mb-1 block text-sm font-medium text-lavender">Estado</span>
         <StatusPicker
-          value={form.status ?? 'pendiente'}
-          onChange={(status: GameStatus) => setForm({ ...form, status })}
+          value={form.status ?? 'planned'}
+          onChange={(status: ItemStatus) => setForm({ ...form, status })}
         />
       </div>
 

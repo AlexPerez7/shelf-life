@@ -32,7 +32,7 @@ const inYear = (date: string | null, year: number) => date != null && parseDate(
 /** Cuánto lleva cumplido una meta: lo terminado con fecha de fin en ese año. */
 export function goalDone(tracker: TrackerId, year: number, games: Game[], items: Item[]) {
   if (tracker === 'juegos') {
-    return games.filter((g) => g.status === 'completado' && inYear(g.date_finished, year)).length
+    return games.filter((g) => g.status === 'completed' && inYear(g.date_finished, year)).length
   }
   // Un libro releído cuenta en cada año en que se terminó (lib/readings.ts).
   return items.filter(

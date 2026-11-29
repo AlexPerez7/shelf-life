@@ -1,10 +1,10 @@
 import { statuses, statusLabels, statusColors } from '../lib/status'
-import type { GameStatus } from '../types/game'
+import type { ItemStatus } from '../types/item'
 import { Chip } from './Chip'
 
 interface StatusPickerProps {
-  value: GameStatus
-  onChange: (value: GameStatus) => void
+  value: ItemStatus
+  onChange: (value: ItemStatus) => void
 }
 
 export function StatusPicker({ value, onChange }: StatusPickerProps) {

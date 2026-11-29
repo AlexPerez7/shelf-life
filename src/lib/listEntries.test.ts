@@ -4,7 +4,7 @@ import { makeGame, makeItem } from '../test/factories'
 
 describe('gameEntry / mediaEntry', () => {
   it('un juego se muestra como Juego, con su estado y detalle', () => {
-    const e = gameEntry(makeGame({ id: 'g1', title: 'Hades', status: 'jugando' }))
+    const e = gameEntry(makeGame({ id: 'g1', title: 'Hades', status: 'in_progress' }))
     expect(e).toMatchObject({ id: 'g1', type: 'game', title: 'Hades', typeLabel: 'Juego' })
     expect(e.statusLabel).toBeTruthy()
     expect(e.to).toContain('g1')

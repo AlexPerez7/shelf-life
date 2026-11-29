@@ -19,7 +19,6 @@ import {
 import { callFn } from './functions'
 import type { BookEdition } from './bookEditions'
 import { statusColors } from './status'
-import { gameStatusFromItem } from './gameItem'
 import type { Item, ItemStatus, ItemWrite, MediaSearchResult, NonGameType, ScreenType } from '../types/item'
 
 export const mediaTypeLabels: Record<NonGameType, string> = {
@@ -72,7 +71,7 @@ export const itemStatusIcons: Record<ItemStatus, LucideIcon> = {
 }
 
 export function itemStatusColor(status: ItemStatus, section?: MediaSection) {
-  return section?.statusColors?.[status] ?? statusColors[gameStatusFromItem(status)]
+  return section?.statusColors?.[status] ?? statusColors[status]
 }
 
 // ---------------------------------------------------------------------------

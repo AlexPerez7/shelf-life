@@ -6,30 +6,8 @@
 
 import { parseTags } from './tags'
 import { hasDetail } from './itemDetail'
-import type { Game, GameStatus, NewGame } from '../types/game'
-import type { Item, ItemMetadata, ItemStatus, ItemWrite } from '../types/item'
-
-const toGameStatus: Record<ItemStatus, GameStatus> = {
-  wishlist: 'deseado',
-  planned: 'pendiente',
-  in_progress: 'jugando',
-  paused: 'en_pausa',
-  completed: 'completado',
-  dropped: 'abandonado',
-}
-
-const toItemStatus: Record<GameStatus, ItemStatus> = {
-  deseado: 'wishlist',
-  pendiente: 'planned',
-  jugando: 'in_progress',
-  en_pausa: 'paused',
-  completado: 'completed',
-  abandonado: 'dropped',
-}
-
-export function gameStatusFromItem(status: ItemStatus): GameStatus {
-  return toGameStatus[status]
-}
+import type { Game, NewGame } from '../types/game'
+import type { Item, ItemMetadata, ItemWrite } from '../types/item'
 
 /** 'YYYY-MM-DD' -> segundos unix (UTC), como venía de IGDB. */
 function dateToUnix(date: string | null): number | null {
@@ -61,7 +39,7 @@ function buildGame(item: Item): Game {
     igdb_id: item.source === 'igdb' && item.external_id ? Number(item.external_id) : null,
     title: item.title,
     platform: (m.platforms ?? []).join(', ') || null,
-    status: toGameStatus[item.status],
+    status: item.status,
     hours_played: Math.round((item.time_spent_minutes / 60) * 10) / 10,
     rating: item.rating,
     cover_url: item.cover_url,
@@ -119,7 +97,7 @@ export function gameChangesToItem(
   for (const key of sameNameFields) {
     if (key in changes) (out as Record<string, unknown>)[key] = changes[key]
   }
-  if (changes.status !== undefined) out.status = toItemStatus[changes.status]
+  if (changes.status !== undefined) out.status = changes.status
   if (changes.hours_played !== undefined) {
     out.time_spent_minutes = Math.max(0, Math.round(Number(changes.hours_played) * 60))
   }

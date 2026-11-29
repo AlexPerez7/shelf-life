@@ -100,7 +100,7 @@ export function igdbResultToNewGame(result: IgdbSearchResult): NewGame {
     summary: result.summary ?? '',
     first_release_date: result.first_release_date ?? undefined,
     igdb_id: result.id,
-    status: 'pendiente',
+    status: 'planned',
   }
 }
 

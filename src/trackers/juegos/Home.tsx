@@ -7,7 +7,8 @@ import { PageContainer } from '../../components/PageContainer'
 import { TrackerBar } from '../../components/TrackerBar'
 import { TagList } from '../../components/TagList'
 import { PopularCardSkeleton, Loading } from '../../components/Skeleton'
-import type { GameStatus, IgdbSearchResult } from '../../types/game'
+import type { IgdbSearchResult } from '../../types/game'
+import type { ItemStatus } from '../../types/item'
 
 const PULL_THRESHOLD = 60
 
@@ -89,12 +90,12 @@ export function Home() {
     [games]
   )
 
-  async function handleQuickAdd(result: IgdbSearchResult, status: GameStatus) {
+  async function handleQuickAdd(result: IgdbSearchResult, status: ItemStatus) {
     setAddingId(result.id)
     try {
       await addGame({ ...igdbResultToNewGame(result), status })
       showToast(
-        status === 'deseado'
+        status === 'wishlist'
           ? `${result.name} guardado en deseados`
           : `${result.name} agregado a tu biblioteca`
       )
@@ -168,7 +169,7 @@ export function Home() {
                 ) : (
                   <div className="mt-auto flex gap-1.5">
                     <button
-                      onClick={() => handleQuickAdd(result, 'pendiente')}
+                      onClick={() => handleQuickAdd(result, 'planned')}
                       disabled={addingId === result.id}
                       className="flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg bg-primary text-xs font-semibold text-white disabled:opacity-40"
                     >
@@ -181,7 +182,7 @@ export function Home() {
                       )}
                     </button>
                     <button
-                      onClick={() => handleQuickAdd(result, 'deseado')}
+                      onClick={() => handleQuickAdd(result, 'wishlist')}
                       disabled={addingId === result.id}
                       aria-label={`Guardar ${result.name} en deseados`}
                       className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-warning/15 text-warning ring-1 ring-warning/40 disabled:opacity-40"

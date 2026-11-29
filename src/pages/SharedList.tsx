@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom'
 import { ClipboardList } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
 import { statusColors, statusLabels } from '../lib/status'
-import { gameStatusFromItem } from '../lib/gameItem'
 import { listSummary } from '../lib/listEntries'
 import { itemStatusColor, mediaTypeIcons, mediaTypeLabels, sectionForType } from '../lib/media'
 import { trackers } from '../trackers/trackers'
@@ -43,14 +42,13 @@ function toPublicList(data: { name: string; items: PublicItem[] }): PublicList {
     name: data.name,
     entries: data.items.map((i) => {
       if (i.media_type === 'game') {
-        const status = gameStatusFromItem(i.status)
         return {
           type: i.media_type,
           title: i.title,
           cover_url: i.cover_url,
           typeLabel: 'Juego',
-          statusLabel: statusLabels[status],
-          statusClass: statusColors[status],
+          statusLabel: statusLabels[i.status],
+          statusClass: statusColors[i.status],
         }
       }
       const section = sectionForType(i.media_type)

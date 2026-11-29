@@ -27,8 +27,8 @@ export function bookSummary(books: Item[]): StatPart[] {
 
 /** "40 juegos · 2 jugando · 15 completados · 320h jugadas": lo que está en cero no se muestra, salvo los juegos. */
 export function gameSummary(games: Game[]): StatPart[] {
-  const playing = games.filter((g) => g.status === 'jugando').length
-  const done = games.filter((g) => g.status === 'completado').length
+  const playing = games.filter((g) => g.status === 'in_progress').length
+  const done = games.filter((g) => g.status === 'completed').length
   const hours = Math.round(games.reduce((s, g) => s + g.hours_played, 0))
   return [
     num(games.length, 'juego', 'juegos'),

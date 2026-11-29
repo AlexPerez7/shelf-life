@@ -54,9 +54,9 @@ export function Dashboard() {
   )
 
   const stats = useMemo(() => {
-    const owned = games.filter((g) => g.status !== 'deseado')
+    const owned = games.filter((g) => g.status !== 'wishlist')
     const count = (s: Game['status']) => games.filter((g) => g.status === s).length
-    const completados = count('completado')
+    const completados = count('completed')
     // Redondeo a 1 decimal: la suma de numerics como float deja cosas como 12.300000000000001.
     const totalHoras = round1(games.reduce((sum, g) => sum + Number(g.hours_played ?? 0), 0))
 
@@ -82,8 +82,8 @@ export function Dashboard() {
     return {
       total: owned.length,
       completados,
-      jugando: count('jugando'),
-      deseados: count('deseado'),
+      jugando: count('in_progress'),
+      deseados: count('wishlist'),
       totalHoras,
       topGenre,
       topRated,
@@ -138,15 +138,15 @@ export function Dashboard() {
               label="Completados"
               value={stats.completados}
               icon={CheckCircle2}
-              to={`${gamesPaths.library}?estado=completado`}
+              to={`${gamesPaths.library}?estado=completed`}
             />
-            <StatsCard label="En curso" value={stats.jugando} icon={Joystick} to={`${gamesPaths.library}?estado=jugando`} />
+            <StatsCard label="En curso" value={stats.jugando} icon={Joystick} to={`${gamesPaths.library}?estado=in_progress`} />
             <StatsCard label="Horas totales" value={`${stats.totalHoras}h`} icon={Timer} />
           </div>
 
           {stats.deseados > 0 && (
             <Link
-              to={`${gamesPaths.library}?estado=deseado`}
+              to={`${gamesPaths.library}?estado=wishlist`}
               className="flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-background-surface px-3 ring-1 ring-primary-dark/30 active:bg-primary-dark/20"
             >
               <span className="flex items-center gap-1.5 text-sm text-lavender">
@@ -229,7 +229,7 @@ export function Dashboard() {
  */
 function BacklogCard({ games, sessions }: { games: Game[]; sessions: ActivityRow[] | null }) {
   const backlog = useMemo(
-    () => games.filter((g) => ['pendiente', 'en_pausa', 'jugando'].includes(g.status)),
+    () => games.filter((g) => ['planned', 'paused', 'in_progress'].includes(g.status)),
     [games]
   )
   const ids = useMemo(

@@ -12,11 +12,11 @@ describe('estados de juego', () => {
   })
 
   it('el orden es el de la vida de un juego', () => {
-    expect(statuses[0]).toBe('deseado')
-    expect(statuses.indexOf('jugando')).toBeLessThan(statuses.indexOf('completado'))
+    expect(statuses[0]).toBe('wishlist')
+    expect(statuses.indexOf('in_progress')).toBeLessThan(statuses.indexOf('completed'))
   })
 
   it('solo se muestran precios de lo que aún no se tiene o no se empezó', () => {
-    expect(statuses.filter(showsDeals)).toEqual(['deseado', 'pendiente'])
+    expect(statuses.filter(showsDeals)).toEqual(['wishlist', 'planned'])
   })
 })

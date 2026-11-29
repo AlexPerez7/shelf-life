@@ -23,10 +23,11 @@ import { gameSummary } from '../../lib/librarySummary'
 import { Chip } from '../../components/Chip'
 import { parseTags } from '../../lib/tags'
 import { statusLabels, statuses } from '../../lib/status'
-import type { Game, GameStatus } from '../../types/game'
+import type { Game } from '../../types/game'
+import type { ItemStatus } from '../../types/item'
 import { gamesPaths } from './paths'
 
-type StatusFilter = GameStatus | 'todos'
+type StatusFilter = ItemStatus | 'todos'
 type SortOption = 'recientes' | 'titulo' | 'horas' | 'puntaje'
 type ViewMode = 'lista' | 'portadas'
 
@@ -136,14 +137,14 @@ export function Library() {
   const [statusGame, setStatusGame] = useState<Game | null>(null)
   const closeStatusSheet = useCallback(() => setStatusGame(null), [])
   const openGame = useCallback((g: Game) => navigate(gamesPaths.game(g.id)), [navigate])
-  async function handleQuickStatus(newStatus: GameStatus) {
+  async function handleQuickStatus(newStatus: ItemStatus) {
     const game = statusGame
     setStatusGame(null)
     if (!game || game.status === newStatus) return
     haptic()
     const changes: Partial<Game> = { status: newStatus }
-    if (newStatus === 'jugando' && !game.date_started) changes.date_started = todayISO()
-    if (newStatus === 'completado' && !game.date_finished) changes.date_finished = todayISO()
+    if (newStatus === 'in_progress' && !game.date_started) changes.date_started = todayISO()
+    if (newStatus === 'completed' && !game.date_finished) changes.date_finished = todayISO()
     try {
       await updateGame(game.id, changes)
       showToast(`${game.title}: ${statusLabels[newStatus]}`)
@@ -157,7 +158,7 @@ export function Library() {
   const [params, setParams] = useSearchParams()
   const statusParam = params.get('estado')
   const statusFilter: StatusFilter =
-    statusParam && (statuses as string[]).includes(statusParam) ? (statusParam as GameStatus) : 'todos'
+    statusParam && (statuses as string[]).includes(statusParam) ? (statusParam as ItemStatus) : 'todos'
   const platformFilter = params.get('plataforma') ?? 'todas'
   const { text: searchText, query: search, change: changeSearch, clear: clearSearch } = useLibrarySearch(
     params.get('q') ?? '',
@@ -375,7 +376,7 @@ export function Library() {
               <StatusSheet
                 open={statusGame != null}
                 onClose={closeStatusSheet}
-                value={statusGame?.status ?? 'pendiente'}
+                value={statusGame?.status ?? 'planned'}
                 onChange={handleQuickStatus}
                 title={statusGame?.title ?? 'Cambiar estado'}
               />

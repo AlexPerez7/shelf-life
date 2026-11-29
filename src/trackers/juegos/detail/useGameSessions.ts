@@ -80,7 +80,7 @@ export function useGameSessions(
     sessionTimer.start(current.id, current.title)
     haptic()
     // Empezar a jugar un juego pendiente lo pasa a "Jugando".
-    if (current.status === 'pendiente' || current.status === 'en_pausa') onStartPlaying()
+    if (current.status === 'planned' || current.status === 'paused') onStartPlaying()
   }
 
   async function stopTimer() {

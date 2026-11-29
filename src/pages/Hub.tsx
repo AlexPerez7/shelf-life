@@ -97,7 +97,7 @@ export function Hub() {
   const nowEntries = useMemo(() => {
     const entries: NowEntry[] = [
       ...games
-        .filter((g) => g.status === 'jugando')
+        .filter((g) => g.status === 'in_progress')
         .map((g) => ({ kind: 'game' as const, tracker: 'juegos' as const, game: g, updated: g.updated_at })),
       ...items
         .filter((i) => i.status === 'in_progress')

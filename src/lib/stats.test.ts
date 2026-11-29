@@ -62,8 +62,8 @@ describe('helpers de ítems', () => {
 describe('metas', () => {
   it('goalDone cuenta lo terminado ese año en cada tracker', () => {
     const games = [
-      makeGame({ status: 'completado', date_finished: '2026-03-01' }),
-      makeGame({ status: 'jugando', date_finished: null }),
+      makeGame({ status: 'completed', date_finished: '2026-03-01' }),
+      makeGame({ status: 'in_progress', date_finished: null }),
     ]
     const items = [
       makeItem({ media_type: 'book', status: 'completed', date_finished: '2026-02-01' }),

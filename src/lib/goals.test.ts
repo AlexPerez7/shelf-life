@@ -6,11 +6,11 @@ import { makeGame, makeItem } from '../test/factories'
 describe('goalDone', () => {
   it('juegos: cuenta los completados con fecha de fin en el año', () => {
     const games = [
-      makeGame({ status: 'completado', date_finished: '2026-03-01' }),
-      makeGame({ status: 'completado', date_finished: '2026-12-31' }),
-      makeGame({ status: 'completado', date_finished: '2025-12-31' }),
-      makeGame({ status: 'completado', date_finished: null }),
-      makeGame({ status: 'jugando', date_finished: '2026-05-01' }),
+      makeGame({ status: 'completed', date_finished: '2026-03-01' }),
+      makeGame({ status: 'completed', date_finished: '2026-12-31' }),
+      makeGame({ status: 'completed', date_finished: '2025-12-31' }),
+      makeGame({ status: 'completed', date_finished: null }),
+      makeGame({ status: 'in_progress', date_finished: '2026-05-01' }),
     ]
     expect(goalDone('juegos', 2026, games, [])).toBe(2)
   })

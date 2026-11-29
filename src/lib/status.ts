@@ -1,44 +1,44 @@
 import { Ban, Bookmark, Gamepad2, Layers, Pause, Trophy, type LucideIcon } from 'lucide-react'
-import type { GameStatus } from '../types/game'
+import type { ItemStatus } from '../types/item'
 
 /** Orden "de vida" de un juego: se desea, se tiene, se juega, se termina. */
-export const statuses: GameStatus[] = [
-  'deseado',
-  'pendiente',
-  'jugando',
-  'en_pausa',
-  'completado',
-  'abandonado',
+export const statuses: ItemStatus[] = [
+  'wishlist',
+  'planned',
+  'in_progress',
+  'paused',
+  'completed',
+  'dropped',
 ]
 
-export const statusLabels: Record<GameStatus, string> = {
-  deseado: 'Deseado',
-  pendiente: 'Pendiente',
-  jugando: 'Jugando',
-  completado: 'Completado',
-  abandonado: 'Abandonado',
-  en_pausa: 'En pausa',
+export const statusLabels: Record<ItemStatus, string> = {
+  wishlist: 'Deseado',
+  planned: 'Pendiente',
+  in_progress: 'Jugando',
+  completed: 'Completado',
+  dropped: 'Abandonado',
+  paused: 'En pausa',
 }
 
-export const statusColors: Record<GameStatus, string> = {
-  deseado: 'bg-warning/15 text-warning ring-1 ring-warning/40',
-  pendiente: 'bg-primary-dark/40 text-lavender',
-  jugando: 'bg-accent text-primary-darker',
-  completado: 'bg-lavender text-primary-darker',
-  abandonado: 'bg-background-surface text-lavender ring-1 ring-primary-dark',
-  en_pausa: 'bg-primary text-white',
+export const statusColors: Record<ItemStatus, string> = {
+  wishlist: 'bg-warning/15 text-warning ring-1 ring-warning/40',
+  planned: 'bg-primary-dark/40 text-lavender',
+  in_progress: 'bg-accent text-primary-darker',
+  completed: 'bg-lavender text-primary-darker',
+  dropped: 'bg-background-surface text-lavender ring-1 ring-primary-dark',
+  paused: 'bg-primary text-white',
 }
 
-export const statusIcons: Record<GameStatus, LucideIcon> = {
-  deseado: Bookmark,
-  pendiente: Layers,
-  jugando: Gamepad2,
-  completado: Trophy,
-  abandonado: Ban,
-  en_pausa: Pause,
+export const statusIcons: Record<ItemStatus, LucideIcon> = {
+  wishlist: Bookmark,
+  planned: Layers,
+  in_progress: Gamepad2,
+  completed: Trophy,
+  dropped: Ban,
+  paused: Pause,
 }
 
 /** Estados en los que tiene sentido mostrar precios de tiendas. */
-export function showsDeals(status: GameStatus) {
-  return status === 'deseado' || status === 'pendiente'
+export function showsDeals(status: ItemStatus) {
+  return status === 'wishlist' || status === 'planned'
 }

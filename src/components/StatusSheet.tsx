@@ -1,13 +1,13 @@
 import { Check } from 'lucide-react'
 import { BottomSheet } from './BottomSheet'
 import { statusColors, statusIcons, statusLabels, statuses } from '../lib/status'
-import type { GameStatus } from '../types/game'
+import type { ItemStatus } from '../types/item'
 
 interface StatusSheetProps {
   open: boolean
   onClose: () => void
-  value: GameStatus
-  onChange: (status: GameStatus) => void
+  value: ItemStatus
+  onChange: (status: ItemStatus) => void
   /** Subtítulo opcional (ej. el nombre del juego en la biblioteca). */
   title?: string
 }

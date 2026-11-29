@@ -47,7 +47,7 @@ export function makeGame(overrides: Partial<Game> = {}): Game {
     igdb_id: null,
     title: `Juego ${seq}`,
     platform: null,
-    status: 'pendiente',
+    status: 'planned',
     hours_played: 0,
     rating: null,
     cover_url: null,

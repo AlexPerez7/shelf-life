@@ -88,7 +88,7 @@ export function steamGameToNewGame(game: SteamGame, igdb?: IgdbSearchResult): Ne
   return {
     title: game.name,
     platform: 'PC',
-    status: game.hours_played > 0 ? 'jugando' : 'pendiente',
+    status: game.hours_played > 0 ? 'in_progress' : 'planned',
     hours_played: game.hours_played,
     cover_url: igdb?.cover_url ?? game.cover_url,
     steam_appid: game.appid,

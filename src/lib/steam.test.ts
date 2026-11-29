@@ -6,15 +6,15 @@ const game: SteamGame = { appid: 620, name: 'Portal 2', hours_played: 12, cover_
 
 describe('steamGameToNewGame', () => {
   it('con horas, queda jugando; sin horas, pendiente', () => {
-    expect(steamGameToNewGame(game).status).toBe('jugando')
-    expect(steamGameToNewGame({ ...game, hours_played: 0 }).status).toBe('pendiente')
+    expect(steamGameToNewGame(game).status).toBe('in_progress')
+    expect(steamGameToNewGame({ ...game, hours_played: 0 }).status).toBe('planned')
   })
 
   it('sin IGDB usa los datos de Steam', () => {
     expect(steamGameToNewGame(game)).toEqual({
       title: 'Portal 2',
       platform: 'PC',
-      status: 'jugando',
+      status: 'in_progress',
       hours_played: 12,
       cover_url: 'https://steam/620.jpg',
       steam_appid: 620,
