@@ -8,7 +8,7 @@ import { listSummary } from '../lib/listEntries'
 import { itemStatusColor, mediaTypeIcons, mediaTypeLabels, sectionForType } from '../lib/media'
 import { trackers } from '../trackers/trackers'
 import { GameThumb } from '../components/GameThumb'
-import { Skeleton } from '../components/Skeleton'
+import { Skeleton, Loading } from '../components/Skeleton'
 import type { ItemStatus, MediaType } from '../types/item'
 import { asset } from '../lib/appUrl'
 
@@ -100,6 +100,7 @@ export function SharedList() {
         <>
           <Skeleton className="mb-4 h-7 w-2/3" />
           <div className="grid grid-cols-3 gap-3">
+            <Loading />
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="aspect-[3/4] w-full" />
             ))}

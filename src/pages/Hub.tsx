@@ -304,7 +304,7 @@ export function Hub() {
 
       <div className="flex flex-col gap-7 md:mx-auto md:max-w-xl">
         {loading ? (
-          <Skeleton className="h-80 w-full rounded-[1.75rem]" />
+          <Skeleton announce className="h-80 w-full rounded-[1.75rem]" />
         ) : hero ? (
           <HeroCard m={hero} />
         ) : (

@@ -34,7 +34,7 @@ export function MonthlyBars({
   if (months == null) {
     return (
       <SectionCard icon={icon} title={title}>
-        <Skeleton className="h-40 w-full" />
+        <Skeleton announce className="h-40 w-full" />
       </SectionCard>
     )
   }

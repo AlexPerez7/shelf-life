@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Camera, Check, ImageOff, Link2, Loader2 } from 'lucide-react'
 import { BottomSheet } from './BottomSheet'
 import { GameThumb } from './GameThumb'
-import { Skeleton } from './Skeleton'
+import { Skeleton, Loading } from './Skeleton'
 import type { CoverOption } from '../lib/media'
 import { uploadCover } from '../lib/coverUpload'
 
@@ -89,6 +89,7 @@ function CoverPickerBody({ itemId, currentUrl, load, onPick, icon }: Omit<CoverP
     <div>
       {options == null ? (
         <div className="grid grid-cols-3 gap-3">
+          <Loading />
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="aspect-[2/3] w-full" />
           ))}

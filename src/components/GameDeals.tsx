@@ -1,7 +1,7 @@
 import { useCachedQuery } from '../hooks/useCachedQuery'
 import { getGameDeals, type GameDeal } from '../lib/deals'
 import { ShoppingCart } from 'lucide-react'
-import { Skeleton } from './Skeleton'
+import { Skeleton, Loading } from './Skeleton'
 import { SectionCard } from './SectionCard'
 
 export function GameDeals({
@@ -22,6 +22,7 @@ export function GameDeals({
     return (
       <SectionCard icon={ShoppingCart} title="Dónde comprarlo">
         <div className="space-y-2">
+          <Loading />
           <Skeleton className="h-11 w-full" />
           <Skeleton className="h-11 w-full" />
         </div>

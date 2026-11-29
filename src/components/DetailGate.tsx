@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Skeleton } from './Skeleton'
+import { Loading, Skeleton } from './Skeleton'
 
 interface DetailGateProps {
   /** Ya está cargado el detalle (notas, reseña y sinopsis). */
@@ -23,7 +23,8 @@ export function DetailGate({ ready, failed, children }: DetailGateProps) {
     )
   }
   return (
-    <div className="flex flex-col gap-3" aria-busy="true" aria-label="Cargando">
+    <div className="flex flex-col gap-3" aria-busy="true">
+      <Loading />
       <Skeleton className="h-20 w-full rounded-xl" />
       <Skeleton className="h-24 w-full rounded-xl" />
     </div>

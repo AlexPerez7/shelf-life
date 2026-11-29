@@ -17,7 +17,7 @@ import {
 import { useGames } from '../../hooks/useGames'
 import { StatsCard } from '../../components/StatsCard'
 import { SectionCard } from '../../components/SectionCard'
-import { Skeleton, StatsCardSkeleton } from '../../components/Skeleton'
+import { Skeleton, StatsCardSkeleton, Loading } from '../../components/Skeleton'
 import { PageContainer } from '../../components/PageContainer'
 import { TrackerBar } from '../../components/TrackerBar'
 import { parseTags } from '../../lib/tags'
@@ -124,6 +124,7 @@ export function Dashboard() {
 
       {loading ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Loading />
           {Array.from({ length: 4 }).map((_, i) => (
             <StatsCardSkeleton key={i} />
           ))}
@@ -272,7 +273,7 @@ function BacklogCard({ games, sessions }: { games: Game[]; sessions: ActivityRow
   return (
     <SectionCard icon={Hourglass} title="Tu backlog">
       {!ttb && ids.length > 0 ? (
-        <Skeleton className="h-16 w-full" />
+        <Skeleton announce className="h-16 w-full" />
       ) : withData === 0 ? (
         <p className="text-sm text-lavender">
           {plural(backlog.length, 'juego')} por terminar. Sin duraciones estimadas todavía: los juegos

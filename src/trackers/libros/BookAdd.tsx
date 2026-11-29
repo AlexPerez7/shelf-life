@@ -18,7 +18,7 @@ import { useMedia } from '../../contexts/mediaStore'
 import { useToast } from '../../contexts/toastStore'
 import { PageContainer } from '../../components/PageContainer'
 import { GameThumb } from '../../components/GameThumb'
-import { Skeleton } from '../../components/Skeleton'
+import { Skeleton, Loading } from '../../components/Skeleton'
 import { BottomSheet } from '../../components/BottomSheet'
 import { MediaForm } from '../../components/MediaForm'
 import { useMediaSearch } from '../../hooks/useMediaSearch'
@@ -218,6 +218,7 @@ export function BookAdd() {
 
         {hasQuery && searching && results.length === 0 && (
           <div className="flex flex-col gap-2">
+            <Loading />
             {Array.from({ length: 4 }).map((_, i) => (
               <Skeleton key={i} className="h-24 w-full rounded-2xl" />
             ))}

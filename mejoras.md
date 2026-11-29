@@ -25,7 +25,7 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 - [x] Etiquetas de `GameForm` y del campo de URL de `CoverPicker`.
 - [x] Textos de 11 px como mínimo, áreas táctiles de 44 px y tokens `shelf-*` con contraste ≥ 4.5:1 (lomos revisados: ya cumplían).
 - [x] Avisos con acción de al menos 8 s y que se pausan al tocarlos.
-- [x] Esqueleto de la cuadrícula con "Cargando..." para el lector de pantalla.
+- [x] Todos los esqueletos avisan "Cargando..." al lector de pantalla: `<Loading />` dentro de cada grupo y `<Skeleton announce />` para uno suelto (`components/Skeleton.tsx`).
 
 ### Código
 - [x] Ningún warning de fast refresh: en cada contexto (Media, Games, Toast, Confirm, Listas, Cronómetro) el objeto del contexto y su hook viven en un `*Store.ts` y el `*Context.tsx` solo exporta el provider.
@@ -78,12 +78,11 @@ Estado: build y 247 tests en verde; oxlint da 6 warnings (4 `set-state-in-effect
 
 ## Accesibilidad
 
-Lo grande está hecho (hojas inferiores, etiquetas de formularios, tamaños, contraste, toasts). Queda un resto menor.
+Lo grande está hecho (hojas inferiores, etiquetas de formularios, tamaños, contraste, toasts, esqueletos). Queda verificar en un teléfono.
 
 ### Baja
 
-1. **Esqueletos sin anunciar en el resto de las pantallas.** La cuadrícula de tarjetas (`GameCardGridSkeleton`) ya avisa "Cargando..." con `role="status"` y `aria-busy`; los demás (`PopularCardSkeleton`, `StatsCardSkeleton` y los que se arman a mano en cada pantalla) todavía no.
-2. **Probar con un lector de pantalla real** (TalkBack / VoiceOver) las hojas inferiores y los formularios: el foco y el `inert` están hechos por criterio, no verificados en un teléfono.
+1. **Probar con un lector de pantalla real** (TalkBack / VoiceOver) las hojas inferiores y los formularios: el foco y el `inert` están hechos por criterio, no verificados en un teléfono.
 
 ## UX
 

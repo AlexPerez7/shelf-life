@@ -13,7 +13,7 @@ import { ShowMore } from '../../components/ShowMore'
 import { useBatch } from '../../hooks/useBatch'
 import { ItemStatusSheet } from '../../components/ItemStatusSheet'
 import { GameThumb } from '../../components/GameThumb'
-import { Skeleton } from '../../components/Skeleton'
+import { Skeleton, Loading } from '../../components/Skeleton'
 import { useQuickProgress } from '../../hooks/useQuickProgress'
 import { useUpcoming } from '../../hooks/useUpcoming'
 import { useTrending } from '../../hooks/useTrending'
@@ -208,6 +208,7 @@ function Discover({ type, owned }: { type: ScreenType; owned: Set<string> }) {
         </span>
       </Link>
       <div className="scrollbar-hide -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
+        {trending == null && <Loading />}
         {trending == null
           ? Array.from({ length: 4 }).map((_, i) => (
               <Skeleton key={i} className="aspect-[2/3] w-28 shrink-0 sm:w-32" />
@@ -414,6 +415,7 @@ export function ScreenLibrary() {
 
       {loading ? (
         <div className="flex flex-col gap-4">
+          <Loading />
           <Skeleton className="h-16 w-full rounded-2xl" />
           <Skeleton className="h-36 w-full rounded-2xl" />
           <div className="flex gap-3">

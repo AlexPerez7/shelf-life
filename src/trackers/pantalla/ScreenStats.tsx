@@ -17,7 +17,7 @@ import { useMedia } from '../../contexts/mediaStore'
 import { PageContainer } from '../../components/PageContainer'
 import { TrackerBar } from '../../components/TrackerBar'
 import { SectionCard } from '../../components/SectionCard'
-import { Skeleton } from '../../components/Skeleton'
+import { Skeleton, Loading } from '../../components/Skeleton'
 import { MonthlyBars } from '../../components/stats/MonthlyBars'
 import { RankBars } from '../../components/stats/RankBars'
 import { StatTile } from '../../components/stats/StatTile'
@@ -174,6 +174,7 @@ export function ScreenStats() {
 
       {loading ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Loading />
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-28 w-full rounded-2xl" />
           ))}

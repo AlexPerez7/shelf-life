@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BookOpen, Library } from 'lucide-react'
 import { BottomSheet } from '../../components/BottomSheet'
 import { GameThumb } from '../../components/GameThumb'
-import { Skeleton } from '../../components/Skeleton'
+import { Skeleton, Loading } from '../../components/Skeleton'
 import { bookEditions } from '../../lib/media'
 import { editionFormat, editionLabel, editionLanguages, type BookEdition } from '../../lib/bookEditions'
 import type { Item } from '../../types/item'
@@ -52,6 +52,7 @@ function EditionPickerBody({ item, onPick }: Pick<EditionPickerProps, 'item' | '
   if (editions == null) {
     return (
       <div className="flex flex-col gap-3">
+        <Loading />
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="h-20 w-full rounded-xl" />
         ))}

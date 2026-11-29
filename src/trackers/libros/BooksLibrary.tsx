@@ -10,7 +10,7 @@ import { normalizeSearch } from '../../lib/text'
 import { matchesIndex, useLibrarySearch, useSearchIndex } from '../../hooks/useLibrarySearch'
 import { SummaryLine } from '../../components/SummaryLine'
 import { bookSummary } from '../../lib/librarySummary'
-import { Skeleton } from '../../components/Skeleton'
+import { Skeleton, Loading } from '../../components/Skeleton'
 import { mediaSections } from '../../lib/media'
 import { allSelected, selectedBooks, toggleSelected } from '../../lib/bookBatch'
 import {
@@ -249,6 +249,7 @@ export function BooksLibrary() {
 
       {loading ? (
         <div className="flex flex-col gap-4">
+          <Loading />
           <Skeleton className="h-16 w-full rounded-2xl" />
           <Skeleton className="h-80 w-full rounded-3xl" />
         </div>

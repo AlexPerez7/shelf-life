@@ -18,7 +18,7 @@ import { useMedia } from '../../contexts/mediaStore'
 import { useToast } from '../../contexts/toastStore'
 import { PageContainer } from '../../components/PageContainer'
 import { GameThumb } from '../../components/GameThumb'
-import { Skeleton } from '../../components/Skeleton'
+import { Skeleton, Loading } from '../../components/Skeleton'
 import { BottomSheet } from '../../components/BottomSheet'
 import { MediaForm } from '../../components/MediaForm'
 import { FormatPicker } from '../../components/FormatPicker'
@@ -240,6 +240,7 @@ export function ScreenAdd() {
 
       {!hasQuery && trending == null && (
         <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-6">
+          <Loading />
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="aspect-[2/3] w-full" />
           ))}
@@ -271,6 +272,7 @@ export function ScreenAdd() {
 
       {hasQuery && searching && results.length === 0 && (
         <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-6">
+          <Loading />
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="aspect-[2/3] w-full" />
           ))}

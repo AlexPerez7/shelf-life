@@ -4,7 +4,7 @@ import { ArrowLeft, Flag, Play, Plus, Timer, type LucideIcon } from 'lucide-reac
 import { supabase, ensureSession } from '../../lib/supabaseClient'
 import { useGames } from '../../hooks/useGames'
 import { PageContainer } from '../../components/PageContainer'
-import { Skeleton } from '../../components/Skeleton'
+import { Skeleton, Loading } from '../../components/Skeleton'
 import { formatDate, parseDate } from '../../lib/dates'
 import { gamesPaths } from './paths'
 
@@ -123,6 +123,7 @@ export function Timeline() {
 
       {loading && (
         <div className="flex flex-col gap-2">
+          <Loading />
           {Array.from({ length: 5 }).map((_, i) => (
             <Skeleton key={i} className="h-16 w-full" />
           ))}

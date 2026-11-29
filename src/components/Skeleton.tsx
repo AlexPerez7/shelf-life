@@ -1,10 +1,24 @@
-export function Skeleton({ className = '' }: { className?: string }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded bg-primary-dark/20 ${className}`} />
+/**
+ * Los esqueletos son decorativos (`aria-hidden`): sin un aviso la página se lee
+ * vacía. Un grupo lleva un `<Loading />` adentro; uno suelto, `announce`.
+ */
+export function Skeleton({ className = '', announce = false }: { className?: string; announce?: boolean }) {
+  const style = `animate-pulse rounded bg-primary-dark/20 ${className}`
+  if (!announce) return <div aria-hidden="true" className={style} />
+  return (
+    <div role="status" aria-busy="true" className={style}>
+      <span className="sr-only">Cargando...</span>
+    </div>
+  )
 }
 
-/** Aviso de carga para el lector de pantalla: los esqueletos son decorativos y sin esto la página se lee vacía. */
-function Loading() {
-  return <span className="sr-only">Cargando...</span>
+/** Aviso de carga para el lector de pantalla (se anuncia al aparecer). */
+export function Loading() {
+  return (
+    <span role="status" className="sr-only">
+      Cargando...
+    </span>
+  )
 }
 
 export function GameCardSkeleton() {
@@ -22,7 +36,7 @@ export function GameCardSkeleton() {
 
 export function GameCardGridSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div role="status" aria-busy="true" className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+    <div aria-busy="true" className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-3">
       <Loading />
       {Array.from({ length: count }).map((_, i) => (
         <GameCardSkeleton key={i} />

@@ -28,7 +28,7 @@ export function TimeToBeat({
   if (data === undefined) {
     return (
       <SectionCard icon={Hourglass} title="Tiempo para terminar">
-        <Skeleton className="h-14 w-full" />
+        <Skeleton announce className="h-14 w-full" />
       </SectionCard>
     )
   }

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, ClipboardList, Globe, Plus, Trash2 } from 'lucide-react'
 import { useLists } from '../hooks/useLists'
 import { PageContainer } from '../components/PageContainer'
-import { Skeleton } from '../components/Skeleton'
+import { Skeleton, Loading } from '../components/Skeleton'
 import { useToast } from '../contexts/toastStore'
 import { useConfirm } from '../contexts/confirmStore'
 import { listPaths } from '../lib/listPaths'
@@ -85,6 +85,7 @@ export function Lists() {
 
       {loading && (
         <div className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+          <Loading />
           {Array.from({ length: 3 }).map((_, i) => (
             <Skeleton key={i} className="h-14 w-full" />
           ))}

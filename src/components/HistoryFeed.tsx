@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle2, Play, Plus, type LucideIcon } from 'lucide-react'
 import { GameThumb } from './GameThumb'
-import { Skeleton } from './Skeleton'
+import { Skeleton, Loading } from './Skeleton'
 import { buildHistory, type HistoryKind } from '../lib/history'
 import { formatMinutes, mediaTypeIcons, type MediaSection } from '../lib/media'
 import type { ActivityRow } from '../lib/stats'
@@ -40,6 +40,7 @@ export function HistoryFeed({ section, items, activity, loading, emptyText, titl
   if (loading || days == null) {
     return (
       <div className="flex flex-col gap-2">
+        <Loading />
         {Array.from({ length: 5 }).map((_, i) => (
           <Skeleton key={i} className="h-16 w-full rounded-2xl" />
         ))}

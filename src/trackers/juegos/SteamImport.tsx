@@ -20,7 +20,7 @@ import { Chip } from '../../components/Chip'
 import { plural } from '../../lib/text'
 import type { Game, IgdbSearchResult } from '../../types/game'
 import { PageContainer } from '../../components/PageContainer'
-import { PopularCardSkeleton } from '../../components/Skeleton'
+import { PopularCardSkeleton, Loading } from '../../components/Skeleton'
 import { GameThumb } from '../../components/GameThumb'
 import { gamesPaths } from './paths'
 
@@ -456,6 +456,7 @@ export function SteamImport() {
           )}
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {libraryLoading && <Loading />}
             {libraryLoading &&
               Array.from({ length: 6 }).map((_, i) => <PopularCardSkeleton key={i} />)}
 

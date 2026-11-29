@@ -141,7 +141,7 @@ export function GameDetail() {
   if (loading) {
     return (
       <PageContainer>
-        <Skeleton className="mb-4 h-4 w-16" />
+        <Skeleton announce className="mb-4 h-4 w-16" />
         <div className="mb-4 flex gap-3">
           <Skeleton className="h-32 w-24 flex-shrink-0" />
           <div className="min-w-0 flex-1 space-y-2 pt-1">

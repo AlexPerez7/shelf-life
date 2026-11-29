@@ -46,7 +46,7 @@ export function WeekPanel({ typeOf }: { typeOf: Map<string, MediaType> }) {
     return { totals, days, heights: barHeights(days) }
   }, [activity, typeOf, since])
 
-  if (week == null) return <Skeleton className="h-56 w-full rounded-3xl" />
+  if (week == null) return <Skeleton announce className="h-56 w-full rounded-3xl" />
   if (week.totals.length === 0) return null
 
   return (
