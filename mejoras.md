@@ -44,6 +44,8 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 
 - [x] `useCachedQuery` (`hooks/useCachedQuery.ts` sobre `lib/queryCache.ts`, con test): cache de módulo, pedidos en vuelo compartidos, revalidación al montar o por TTL y cambios optimistas con `setData`; se limpia al cerrar sesión. Con `persist` también guarda en `localStorage` (estrenos y tendencias). Lo usan `TimeToBeat`, `GameDeals`, `usePlaySessions`, `useItemListIds`, `useListItemIds`, `useActivity`, `useGoals`, `useUpcoming` y `useTrending`: al volver a una pantalla se ve lo cargado al instante.
 
+- [x] `media-search` partida por proveedor: `index.ts` (modos y validación, ~200 líneas), `tmdb.ts`, `anilist.ts`, `books.ts` (Open Library y Google Books), `covers.ts` (portadas alternativas) y `types.ts`. Sin cambios de comportamiento; se publica igual con `functions.yml`.
+
 ### Extra (no estaba en la lista)
 - [x] Cartel "Hay una versión nueva de Shelf Life" tras un deploy, con revisión al volver a la app (`UpdatePrompt`).
 
@@ -74,9 +76,8 @@ Estado: build y 231 tests en verde; oxlint da 6 warnings (4 `set-state-in-effect
 
 ### Baja
 
-4. **`media-search/index.ts` tiene 940 líneas** con TMDB, AniList, Open Library, Google Books y todos los modos juntos. Separar cada proveedor en `_shared/` o en archivos propios de la función.
-5. **`shelf-life-plan.md` en la raíz** es el plan original ya completo: moverlo a `docs/historia.md` o borrarlo (queda en git).
-6. **Redirecciones viejas** (`legacyRoutes` en `App.tsx`, de cuando la app era solo de juegos): revisar si siguen haciendo falta; si nadie tiene ya la PWA vieja, se pueden quitar.
+4. **`shelf-life-plan.md` en la raíz** es el plan original ya completo: moverlo a `docs/historia.md` o borrarlo (queda en git).
+5. **Redirecciones viejas** (`legacyRoutes` en `App.tsx`, de cuando la app era solo de juegos): revisar si siguen haciendo falta; si nadie tiene ya la PWA vieja, se pueden quitar.
 
 ## Accesibilidad
 

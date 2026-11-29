@@ -33,6 +33,8 @@ Vía Twitch OAuth (`TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`). Modos (campo `mo
 
 ## `media-search`: películas, series, anime y libros
 
+El código está en `supabase/functions/media-search/`: `index.ts` (validación y modos), `tmdb.ts`, `anilist.ts`, `books.ts`, `covers.ts` y `types.ts`. Un modo nuevo se agrega en `index.ts` y su lógica en el archivo del proveedor.
+
 - Películas y series en **TMDB** (`TMDB_API_KEY`: API Key o Read Access Token).
 - Anime en **AniList** y libros en **Open Library**, los dos sin key. Opcional: `GOOGLE_BOOKS_API_KEY` para buscar libros primero en Google Books.
 
