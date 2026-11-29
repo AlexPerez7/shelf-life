@@ -1,18 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { supabase, ensureSession } from '../lib/supabaseClient'
 import type { GameList } from '../types/game'
-
-interface ListsContextValue {
-  lists: GameList[]
-  loading: boolean
-  createList: (name: string) => Promise<GameList>
-  deleteList: (id: string) => Promise<void>
-  updateList: (id: string, changes: Partial<Pick<GameList, 'name' | 'is_public'>>) => Promise<GameList>
-  refetch: () => Promise<void>
-}
-
-const ListsContext = createContext<ListsContextValue | null>(null)
+import { ListsContext, type ListsContextValue } from './listsStore'
 
 export function ListsProvider({ children }: { children: ReactNode }) {
   const [lists, setLists] = useState<GameList[]>([])
@@ -98,10 +88,4 @@ export function ListsProvider({ children }: { children: ReactNode }) {
   )
 
   return <ListsContext.Provider value={value}>{children}</ListsContext.Provider>
-}
-
-export function useLists() {
-  const ctx = useContext(ListsContext)
-  if (!ctx) throw new Error('useLists debe usarse dentro de <ListsProvider>')
-  return ctx
 }

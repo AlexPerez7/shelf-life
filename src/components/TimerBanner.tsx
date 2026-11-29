@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { BookOpen, Timer } from 'lucide-react'
 import { mediaSections } from '../lib/media'
-import { formatElapsed, useNow, useSessionTimer } from '../contexts/SessionTimerContext'
+import { formatElapsed, useNow, useSessionTimer } from '../contexts/sessionTimerStore'
 import { gamesPaths } from '../trackers/juegos/paths'
 
 /**

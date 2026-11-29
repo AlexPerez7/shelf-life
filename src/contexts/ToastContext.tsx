@@ -1,31 +1,7 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { AlertCircle, CheckCircle2 } from 'lucide-react'
-
-type ToastKind = 'success' | 'error'
-
-interface ToastAction {
-  label: string
-  onClick: () => void
-}
-
-interface Toast {
-  id: number
-  kind: ToastKind
-  message: string
-  action?: ToastAction
-}
-
-interface ToastContextValue {
-  showToast: (
-    message: string,
-    options?: { kind?: ToastKind; action?: ToastAction; duration?: number }
-  ) => void
-  /** Atajo para mostrar el mensaje de un error capturado. */
-  showError: (err: unknown, fallback?: string) => void
-}
-
-const ToastContext = createContext<ToastContextValue | null>(null)
+import { ToastContext, type Toast, type ToastContextValue } from './toastStore'
 
 const DEFAULT_DURATION = 3500
 /** Un aviso con acción ("Deshacer") dura al menos esto: quien usa lector de pantalla o se mueve lento tiene que llegar. */
@@ -129,10 +105,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </div>
     </ToastContext.Provider>
   )
-}
-
-export function useToast() {
-  const ctx = useContext(ToastContext)
-  if (!ctx) throw new Error('useToast debe usarse dentro de <ToastProvider>')
-  return ctx
 }

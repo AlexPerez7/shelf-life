@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGameActions } from '../../../hooks/useGames'
-import { useToast } from '../../../contexts/ToastContext'
+import { useToast } from '../../../contexts/toastStore'
 import type { Game } from '../../../types/game'
 import type { SaveState } from './shared'
 

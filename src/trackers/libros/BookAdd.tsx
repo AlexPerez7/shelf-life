@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import { useMedia } from '../../contexts/mediaStore'
-import { useToast } from '../../contexts/ToastContext'
+import { useToast } from '../../contexts/toastStore'
 import { PageContainer } from '../../components/PageContainer'
 import { GameThumb } from '../../components/GameThumb'
 import { Skeleton } from '../../components/Skeleton'

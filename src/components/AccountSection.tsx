@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Download, Loader2, LogOut, Sheet, UserRound } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useSignOut } from '../hooks/useSignOut'
-import { useToast } from '../contexts/ToastContext'
+import { useToast } from '../contexts/toastStore'
 import { deliverFile, exportCsv, exportJson } from '../lib/exportData'
 
 /** Tu cuenta: el correo, cerrar sesión y exportar los datos (respaldo). Vive en Ajustes. */

@@ -36,7 +36,7 @@ const SPINE_COLORS = [
 /** Adornos para los huecos de las repisas. */
 const DECOR = ['🪴', '🕯️', '☕', '🌷', '🦉', '🌵', '🍂', '🧸']
 
-export function decorFor(seed: string) {
+function decorFor(seed: string) {
   return DECOR[hash(seed) % DECOR.length]
 }
 

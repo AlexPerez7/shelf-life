@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ImageOff, Loader2, Search } from 'lucide-react'
 import { useMediaActions } from '../../contexts/mediaStore'
-import { useToast } from '../../contexts/ToastContext'
+import { useToast } from '../../contexts/toastStore'
 import { haptic } from '../../lib/haptics'
 import { plural } from '../../lib/text'
 import {

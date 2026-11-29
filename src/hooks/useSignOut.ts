@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { supabase } from '../lib/supabaseClient'
-import { useConfirm } from '../contexts/ConfirmContext'
+import { useConfirm } from '../contexts/confirmStore'
 import { useGameActions } from '../contexts/gamesStore'
 import { useMediaActions } from '../contexts/mediaStore'
 import { plural } from '../lib/text'

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { PasswordInput } from '../components/PasswordInput'
-import { useToast } from '../contexts/ToastContext'
+import { useToast } from '../contexts/toastStore'
 
 const MIN_PASSWORD = 6
 

@@ -1,5 +1,5 @@
 import { Share2 } from 'lucide-react'
-import { useToast } from '../../contexts/ToastContext'
+import { useToast } from '../../contexts/toastStore'
 
 interface YearRecapProps {
   year: number

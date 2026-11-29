@@ -1,18 +1,7 @@
-import { createContext, useCallback, useContext, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { BottomSheet } from '../components/BottomSheet'
-
-interface ConfirmOptions {
-  title: string
-  message?: string
-  confirmLabel?: string
-  /** Acción destructiva: botón en rojo. */
-  danger?: boolean
-}
-
-type ConfirmFn = (options: ConfirmOptions) => Promise<boolean>
-
-const ConfirmContext = createContext<ConfirmFn | null>(null)
+import { ConfirmContext, type ConfirmFn, type ConfirmOptions } from './confirmStore'
 
 /**
  * Reemplazo de `window.confirm()` como hoja inferior: en mobile el diálogo
@@ -66,10 +55,4 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
       </BottomSheet>
     </ConfirmContext.Provider>
   )
-}
-
-export function useConfirm() {
-  const ctx = useContext(ConfirmContext)
-  if (!ctx) throw new Error('useConfirm debe usarse dentro de <ConfirmProvider>')
-  return ctx
 }

@@ -1,8 +1,8 @@
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMedia } from '../contexts/mediaStore'
-import { useToast } from '../contexts/ToastContext'
-import { useConfirm } from '../contexts/ConfirmContext'
+import { useToast } from '../contexts/toastStore'
+import { useConfirm } from '../contexts/confirmStore'
 import { TRASH_DAYS } from '../lib/trash'
 import type { Item } from '../types/item'
 

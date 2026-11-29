@@ -1,4 +1,4 @@
-import { formatElapsed, useNow } from '../../../contexts/SessionTimerContext'
+import { formatElapsed, useNow } from '../../../contexts/sessionTimerStore'
 
 /** Tiempo del cronómetro: cambia cada segundo, así que va solo (no redibuja el detalle entero). */
 export function ElapsedTime({ startedAt }: { startedAt: number }) {

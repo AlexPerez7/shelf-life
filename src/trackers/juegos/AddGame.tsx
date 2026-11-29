@@ -4,7 +4,7 @@ import { SiSteam } from 'react-icons/si'
 import { GameForm } from '../../components/GameForm'
 import { PageContainer } from '../../components/PageContainer'
 import { useGames } from '../../hooks/useGames'
-import { useToast } from '../../contexts/ToastContext'
+import { useToast } from '../../contexts/toastStore'
 import type { NewGame } from '../../types/game'
 import { gamesPaths } from './paths'
 

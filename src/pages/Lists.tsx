@@ -4,8 +4,8 @@ import { ChevronLeft, ChevronRight, ClipboardList, Globe, Plus, Trash2 } from 'l
 import { useLists } from '../hooks/useLists'
 import { PageContainer } from '../components/PageContainer'
 import { Skeleton } from '../components/Skeleton'
-import { useToast } from '../contexts/ToastContext'
-import { useConfirm } from '../contexts/ConfirmContext'
+import { useToast } from '../contexts/toastStore'
+import { useConfirm } from '../contexts/confirmStore'
 import { listPaths } from '../lib/listPaths'
 import { NEEDS_CONNECTION, useOnline } from '../hooks/useOnline'
 

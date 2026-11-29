@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, ClipboardList, Plus } from 'lucide-react'
 import { useLists, useItemListIds } from '../hooks/useLists'
-import { useToast } from '../contexts/ToastContext'
+import { useToast } from '../contexts/toastStore'
 import { haptic } from '../lib/haptics'
 import { SectionCard } from './SectionCard'
 import { Chip } from './Chip'

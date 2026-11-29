@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { CloudOff, Loader2 } from 'lucide-react'
 import { useGames } from '../contexts/gamesStore'
 import { useMedia } from '../contexts/mediaStore'
-import { useToast } from '../contexts/ToastContext'
+import { useToast } from '../contexts/toastStore'
 import { haptic } from '../lib/haptics'
 import { useOnline } from '../hooks/useOnline'
 

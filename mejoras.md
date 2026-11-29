@@ -28,7 +28,7 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 - [x] Esqueleto de la cuadrícula con "Cargando..." para el lector de pantalla.
 
 ### Código
-- [x] Los contextos de Media y Games ya no tienen warnings de fast refresh (hooks en `mediaStore.ts` y `gamesStore.ts`).
+- [x] Ningún warning de fast refresh: en cada contexto (Media, Games, Toast, Confirm, Listas, Cronómetro) el objeto del contexto y su hook viven en un `*Store.ts` y el `*Context.tsx` solo exporta el provider.
 
 ### UX
 - [x] "Mostrar más" automático al llegar al final de la cuadrícula.
@@ -56,7 +56,7 @@ El área está hecha en lo que importa. Quedan dos ideas que solo valen si el pr
 
 ## Código
 
-Estado: build y 219 tests en verde; oxlint da 18 warnings (12 `set-state-in-effect`, 5 `only-export-components`, 1 `purity`).
+Estado: build y 219 tests en verde; oxlint da 11 warnings (9 `set-state-in-effect`, 2 `purity`).
 
 ### Alta
 
@@ -76,9 +76,8 @@ Estado: build y 219 tests en verde; oxlint da 18 warnings (12 `set-state-in-effe
 ### Baja
 
 5. **`media-search/index.ts` tiene 940 líneas** con TMDB, AniList, Open Library, Google Books y todos los modos juntos. Separar cada proveedor en `_shared/` o en archivos propios de la función.
-6. **Warnings de fast refresh:** los contextos exportan el provider y el hook en el mismo archivo (ya resuelto en Media y Games, con `mediaStore.ts` y `gamesStore.ts`). Mover los hooks que quedan (`useToast`, `useConfirm`, listas, cronómetro) a `hooks/` o ignorar la regla para `contexts/` en `.oxlintrc.json`; hoy esos 7 warnings tapan los que sí importan.
-7. **`shelf-life-plan.md` en la raíz** es el plan original ya completo: moverlo a `docs/historia.md` o borrarlo (queda en git).
-8. **Redirecciones viejas** (`legacyRoutes` en `App.tsx`, de cuando la app era solo de juegos): revisar si siguen haciendo falta; si nadie tiene ya la PWA vieja, se pueden quitar.
+6. **`shelf-life-plan.md` en la raíz** es el plan original ya completo: moverlo a `docs/historia.md` o borrarlo (queda en git).
+7. **Redirecciones viejas** (`legacyRoutes` en `App.tsx`, de cuando la app era solo de juegos): revisar si siguen haciendo falta; si nadie tiene ya la PWA vieja, se pueden quitar.
 
 ## Accesibilidad
 

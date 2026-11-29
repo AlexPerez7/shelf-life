@@ -1,5 +1,5 @@
 import { Square, Timer, X } from 'lucide-react'
-import { formatElapsed, useNow } from '../../../contexts/SessionTimerContext'
+import { formatElapsed, useNow } from '../../../contexts/sessionTimerStore'
 
 /**
  * Cronómetro de lectura: "Leer" lo arranca (sigue contando aunque se cierre

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { RefreshCw, X } from 'lucide-react'
 import { createUpdateChecker, watchForUpdate } from '../lib/appUpdate'
 import { haptic } from '../lib/haptics'
-import { useSessionTimer } from '../contexts/SessionTimerContext'
+import { useSessionTimer } from '../contexts/sessionTimerStore'
 
 /**
  * Cartel "Hay una versión nueva" cuando se despliega un cambio mientras la app

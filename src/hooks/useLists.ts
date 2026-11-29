@@ -3,7 +3,7 @@ import { supabase, ensureSession } from '../lib/supabaseClient'
 
 // La lista de listas se comparte a nivel de app (ver ListsProvider). Las
 // listas son comunes a los tres trackers: `list_items` apunta a `items`.
-export { useLists } from '../contexts/ListsContext'
+export { useLists } from '../contexts/listsStore'
 
 export function useItemListIds(itemId: string | undefined) {
   const [listIds, setListIds] = useState<Set<string>>(new Set())

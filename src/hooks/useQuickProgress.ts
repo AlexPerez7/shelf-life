@@ -1,5 +1,5 @@
 import { useMediaActions } from '../contexts/mediaStore'
-import { useToast } from '../contexts/ToastContext'
+import { useToast } from '../contexts/toastStore'
 import { haptic } from '../lib/haptics'
 import { todayISO } from '../lib/dates'
 import { episodeLabel, itemSeasons, progressChanges, progressKind, statusChanges } from '../lib/media'

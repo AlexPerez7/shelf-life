@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { useGameActions } from './useGames'
 import { useMediaActions } from '../contexts/mediaStore'
-import type { useSessionTimer } from '../contexts/SessionTimerContext'
+import type { useSessionTimer } from '../contexts/sessionTimerStore'
 
 type Stopped = NonNullable<ReturnType<ReturnType<typeof useSessionTimer>['stop']>>
 
