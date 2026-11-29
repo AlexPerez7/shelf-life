@@ -1,16 +1,17 @@
 import { memo } from 'react'
+import { platformsOf } from '../lib/gameFields'
+import type { Item } from '../types/item'
 import { minutesToHours } from '../lib/media'
 import { Heart, Star } from 'lucide-react'
 import { TagList } from './TagList'
 import { GameThumb } from './GameThumb'
 import { statusLabels, statusColors } from '../lib/status'
-import type { Game } from '../types/game'
 
 interface GameCardProps {
-  game: Game
-  onClick?: (game: Game) => void
+  game: Item
+  onClick?: (game: Item) => void
   /** Tocar la etiqueta de estado (cambio rápido sin entrar al detalle). */
-  onStatusClick?: (game: Game) => void
+  onStatusClick?: (game: Item) => void
   className?: string
 }
 
@@ -46,9 +47,9 @@ export const GameCard = memo(function GameCard({ game, onClick, onStatusClick, c
             <Heart size={14} className="flex-shrink-0 text-accent" fill="currentColor" aria-label="Favorito" />
           )}
         </p>
-        {game.platform ? (
+        {platformsOf(game).length > 0 ? (
           <div className="mt-0.5">
-            <TagList value={game.platform} />
+            <TagList value={platformsOf(game)} />
           </div>
         ) : (
           <p className="text-sm text-lavender">Sin plataforma</p>

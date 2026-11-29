@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient'
+import { igdbWrite, unixToDate } from './gameFields'
 import { callFn } from './functions'
 import type { IgdbSearchResult, NewGame } from '../types/game'
 import { appUrl } from './appUrl'
@@ -87,16 +88,15 @@ export async function getSteamLibrary(): Promise<SteamGame[]> {
 export function steamGameToNewGame(game: SteamGame, igdb?: IgdbSearchResult): NewGame {
   return {
     title: game.name,
-    platform: 'PC',
     status: game.hours_played > 0 ? 'in_progress' : 'planned',
     time_spent_minutes: Math.round(game.hours_played * 60),
     cover_url: igdb?.cover_url ?? game.cover_url,
-    steam_appid: game.appid,
+    metadata: { platforms: ['PC'], steam_appid: game.appid },
     ...(igdb && {
-      igdb_id: igdb.id,
-      genre: igdb.genres.join(', '),
+      ...igdbWrite(igdb.id),
+      genres: igdb.genres,
       summary: igdb.summary ?? '',
-      first_release_date: igdb.first_release_date ?? undefined,
+      ...(igdb.first_release_date != null && { release_date: unixToDate(igdb.first_release_date) }),
     }),
   }
 }

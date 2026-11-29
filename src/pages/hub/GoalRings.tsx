@@ -3,11 +3,10 @@ import { Ring } from '../../components/Ring'
 import { useGoals } from '../../hooks/useGoals'
 import { goalDone, goalUnits } from '../../lib/goals'
 import { trackerIds, trackers } from '../../trackers/trackers'
-import type { Game } from '../../types/game'
 import type { Item } from '../../types/item'
 
 /** Metas del año que tengas puestas, como anillos; tocar una lleva a las estadísticas de su tracker. */
-export function GoalRings({ games, items }: { games: Game[]; items: Item[] }) {
+export function GoalRings({ games, items }: { games: Item[]; items: Item[] }) {
   const year = new Date().getFullYear()
   const { goals } = useGoals(year)
   const shown = trackerIds

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { igdbIdOf } from '../../lib/gameFields'
 import { useNavigate } from 'react-router-dom'
 import { SiSteam } from 'react-icons/si'
 import { GameForm } from '../../components/GameForm'
@@ -14,7 +15,7 @@ export function AddGame() {
   const { showToast } = useToast()
 
   const existingIgdbIds = useMemo(
-    () => new Set(games.map((g) => g.igdb_id).filter((id): id is number => id != null)),
+    () => new Set(games.map(igdbIdOf).filter((id): id is number => id != null)),
     [games]
   )
 

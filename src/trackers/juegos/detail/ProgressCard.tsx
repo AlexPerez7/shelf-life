@@ -1,16 +1,17 @@
 import { useState } from 'react'
+import { percentOf, metadataWrite } from '../../../lib/gameFields'
+import type { Item, ItemWrite } from '../../../types/item'
 import { minutesToHours } from '../../../lib/media'
 import { BookOpen, ListChecks, Pencil, Play, Square, Trophy, X } from 'lucide-react'
 import { SectionCard } from '../../../components/SectionCard'
 import { ProgressRing } from '../../../components/ProgressRing'
 import { StarRating } from '../../../components/StarRating'
-import type { Game } from '../../../types/game'
 import { ElapsedTime } from './ElapsedTime'
 import { inputClass } from './shared'
 
 interface ProgressCardProps {
-  game: Game
-  setField: (changes: Partial<Game>, options?: { immediate?: boolean }) => void
+  game: Item
+  setField: (changes: ItemWrite, options?: { immediate?: boolean }) => void
   /** Inicio del cronómetro de este juego, si está corriendo. */
   timerStartedAt: number | null
   onStartTimer: () => void
@@ -34,9 +35,9 @@ export function ProgressCard({
   // el 0 ni escribir "7." como paso intermedio hacia "7.5".
   const [hoursText, setHoursText] = useState<string | null>(null)
 
-  const storyPercent = game.story_percent ?? 0
-  const generalPercent = game.general_percent ?? 0
-  const completionistPercent = game.completionist_percent ?? 0
+  const storyPercent = percentOf(game, 'story_percent')
+  const generalPercent = percentOf(game, 'general_percent')
+  const completionistPercent = percentOf(game, 'completionist_percent')
 
   return (
     <SectionCard
@@ -79,7 +80,7 @@ export function ProgressCard({
                 max={100}
                 step={5}
                 value={value}
-                onChange={(e) => setField({ [key]: Number(e.target.value) })}
+                onChange={(e) => setField(metadataWrite(game, { [key]: Number(e.target.value) }))}
                 className="h-8 w-full accent-accent"
               />
             </label>

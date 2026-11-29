@@ -1,6 +1,6 @@
 // Modelo genérico de la biblioteca (tabla `items`, migración 0011): juegos,
-// películas, series, anime y libros. La sección de juegos lo ve a través del
-// tipo `Game` (ver lib/gameItem.ts).
+// películas, series, anime y libros. Los juegos también son `Item`: lo propio de
+// ellos (id de IGDB, plataformas, Steam, porcentajes) está en `lib/gameFields.ts`.
 
 export type MediaType = 'game' | 'movie' | 'series' | 'anime' | 'book'
 

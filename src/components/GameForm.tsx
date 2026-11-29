@@ -4,7 +4,8 @@ import { igdbResultToNewGame, searchGames } from '../lib/igdb'
 import { PlatformPicker } from './PlatformPicker'
 import { StatusPicker } from './StatusPicker'
 import { TagList } from './TagList'
-import { unixToYear, yearToUnix } from '../lib/dates'
+import { dateToYear, igdbIdOf, platformsOf, yearToDate } from '../lib/gameFields'
+import { parseTags } from '../lib/tags'
 import type { IgdbSearchResult, NewGame } from '../types/game'
 import type { ItemStatus } from '../types/item'
 
@@ -14,13 +15,12 @@ const MIN_QUERY_LENGTH = 2
 
 const emptyForm: NewGame = {
   title: '',
-  platform: '',
   status: 'planned',
-  genre: '',
+  genres: [],
   cover_url: '',
-  igdb_id: undefined,
   summary: '',
-  first_release_date: undefined,
+  release_date: null,
+  metadata: { platforms: [] },
 }
 
 interface GameFormProps {
@@ -38,8 +38,9 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
   const [error, setError] = useState<string | null>(null)
 
   const [form, setForm] = useState<NewGame>(emptyForm)
-  // El año se edita como texto; se traduce a first_release_date al escribir.
+  // El año y las etiquetas se editan como texto; se traducen al escribir.
   const [yearText, setYearText] = useState('')
+  const [genreText, setGenreText] = useState('')
   const [searched, setSearched] = useState(false)
   // Id de la última búsqueda lanzada: descarta respuestas que llegan tarde
   // (una búsqueda vieja no debe pisar los resultados de una más nueva).
@@ -79,7 +80,8 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
   function applyResult(result: IgdbSearchResult) {
     const next = igdbResultToNewGame(result)
     setForm((prev) => ({ ...prev, ...next }))
-    setYearText(unixToYear(next.first_release_date))
+    setYearText(dateToYear(next.release_date))
+    setGenreText((next.genres ?? []).join(', '))
     setQuery('')
     // Cerrar el teclado para que se vea la ficha elegida.
     ;(document.activeElement as HTMLElement | null)?.blur()
@@ -94,6 +96,7 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
       await onSubmit(form)
       setForm(emptyForm)
       setYearText('')
+      setGenreText('')
       setQuery('')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al guardar')
@@ -102,7 +105,8 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
     }
   }
 
-  const owned = form.igdb_id != null && existingIgdbIds?.has(form.igdb_id)
+  const formIgdbId = igdbIdOf({ source: form.source ?? null, external_id: form.external_id ?? null })
+  const owned = formIgdbId != null && existingIgdbIds?.has(formIgdbId)
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
@@ -208,13 +212,9 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium text-ink">{form.title}</p>
-            {form.first_release_date && (
-              <p className="text-sm text-lavender">
-                {new Date(form.first_release_date * 1000).getFullYear()}
-              </p>
-            )}
+            {form.release_date && <p className="text-sm text-lavender">{dateToYear(form.release_date)}</p>}
             <div className="mt-1.5">
-              <TagList value={form.genre} />
+              <TagList value={form.genres ?? []} />
             </div>
             {owned && (
               <p className="mt-1.5 text-xs text-warning">
@@ -258,7 +258,7 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
             value={yearText}
             onChange={(e) => {
               setYearText(e.target.value)
-              setForm({ ...form, first_release_date: yearToUnix(e.target.value) })
+              setForm({ ...form, release_date: yearToDate(e.target.value) ?? null })
             }}
             placeholder="2024"
             className="w-full rounded-xl bg-background-surface px-3 py-2.5 text-ink ring-1 ring-primary-dark/30 focus:outline-none focus:ring-2 focus:ring-primary"
@@ -271,8 +271,8 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
           Plataforma(s)
         </span>
         <PlatformPicker
-          value={form.platform}
-          onChange={(platform) => setForm({ ...form, platform })}
+          value={platformsOf({ metadata: form.metadata ?? {} })}
+          onChange={(platforms) => setForm({ ...form, metadata: { ...form.metadata, platforms } })}
         />
       </div>
 
@@ -288,8 +288,11 @@ export function GameForm({ onSubmit, existingIgdbIds }: GameFormProps) {
         <label htmlFor={ids.genre} className="mb-1 block text-sm font-medium text-lavender">Género</label>
         <input
           id={ids.genre}
-          value={form.genre ?? ''}
-          onChange={(e) => setForm({ ...form, genre: e.target.value })}
+          value={genreText}
+          onChange={(e) => {
+            setGenreText(e.target.value)
+            setForm({ ...form, genres: parseTags(e.target.value) })
+          }}
           placeholder="Separa varios con coma"
           className="w-full rounded-xl bg-background-surface px-3 py-2.5 text-ink ring-1 ring-primary-dark/30 focus:outline-none focus:ring-2 focus:ring-primary"
         />

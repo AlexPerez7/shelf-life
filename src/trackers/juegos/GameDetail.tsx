@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { hasDetail } from '../../lib/itemDetail'
+import { dateToYear, steamAppIdOf, igdbIdOf } from '../../lib/gameFields'
+import type { Item, ItemWrite } from '../../types/item'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ChevronDown, Gamepad2, Heart, StickyNote } from 'lucide-react'
 import { useGames } from '../../hooks/useGames'
@@ -15,7 +18,6 @@ import { haptic } from '../../lib/haptics'
 import { todayISO } from '../../lib/dates'
 import { useToast } from '../../contexts/toastStore'
 import { useConfirm } from '../../contexts/confirmStore'
-import type { Game } from '../../types/game'
 import { gamesPaths } from './paths'
 import { useGameDraft } from './detail/useGameDraft'
 import { useItemDetail } from '../../hooks/useItemDetail'
@@ -42,7 +44,7 @@ export function GameDetail() {
   const { showToast, showError } = useToast()
   const confirm = useConfirm()
   const game = games.find((g) => g.id === id)
-  const detail = useItemDetail(id, game?.detail_loaded ?? false, loadDetail)
+  const detail = useItemDetail(id, game ? hasDetail(game) : false, loadDetail)
 
   const { draft, setField, flush, discard, saveState } = useGameDraft(id)
   const current = game ? { ...game, ...draft } : undefined
@@ -67,11 +69,11 @@ export function GameDetail() {
     return () => observer.disconnect()
   }, [gameLoaded])
 
-  function handleStatusChange(newStatus: Game['status']) {
+  function handleStatusChange(newStatus: Item['status']) {
     if (!current) return
     setStatusOpen(false)
     haptic()
-    const changes: Partial<Game> = { status: newStatus }
+    const changes: ItemWrite = { status: newStatus }
     // Completar las fechas automáticamente: el Diario se arma con ellas.
     if (newStatus === 'in_progress' && !current.date_started) {
       changes.date_started = todayISO()
@@ -212,9 +214,9 @@ export function GameDetail() {
             </h1>
             <SaveIndicator state={saveState} onRetry={flush} />
           </div>
-          {game.first_release_date && (
+          {game.release_date && (
             <p className="mt-0.5 text-sm text-lavender">
-              {new Date(game.first_release_date * 1000).getFullYear()}
+              {dateToYear(game.release_date)}
             </p>
           )}
 
@@ -271,10 +273,10 @@ export function GameDetail() {
             {/* Estas dos secciones incluyen su propia tarjeta y no se muestran
                 si no hay datos (juego de consola sin precios, IGDB sin tiempos). */}
             {showsDeals(status) && (
-              <GameDeals title={game.title} steamAppId={game.steam_appid} />
+              <GameDeals title={game.title} steamAppId={steamAppIdOf(game)} />
             )}
 
-            <TimeToBeat igdbId={game.igdb_id} title={game.title} />
+            <TimeToBeat igdbId={igdbIdOf(game)} title={game.title} />
 
             <NotesCard
               notes={current.notes}

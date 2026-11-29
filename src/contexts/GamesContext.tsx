@@ -3,21 +3,20 @@ import type { ReactNode } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useItemsStore } from '../hooks/useItemsStore'
 import { newItem } from '../lib/pendingChanges'
-import { gameChangesToItem, itemToGame, newGameToItem } from '../lib/gameItem'
 import { GamesActionsContext, GamesDataContext } from './gamesStore'
 import type { GamesActions, GamesContextValue, GamesData } from './gamesStore'
-import type { Game, NewGame } from '../types/game'
-import type { Item } from '../types/item'
+import type { NewGame } from '../types/game'
+import type { Item, ItemWrite } from '../types/item'
 
-// La DB guarda `items` (multimedia); las pantallas de juegos ven `Game`.
-// El estado guarda los Item crudos (hacen falta para combinar `metadata`) y
-// expone los juegos ya traducidos. La carga, la cache, la cola sin conexión y
-// la papelera son las de `useItemsStore`, compartidas con MediaProvider.
+// Los juegos son `Item` con `media_type: 'game'`, igual que el resto. La
+// carga, la cache, la cola sin conexión y la papelera son las de
+// `useItemsStore`, compartidas con MediaProvider; acá solo está lo propio de
+// Juegos (las sesiones, con la forma `PlaySession` que usa la pantalla).
 export function GamesProvider({ children }: { children: ReactNode }) {
   const store = useItemsStore('games')
-  const { items, setItems, itemsRef, loading, error, trashAvailable, sync, refetch, addMany, restore, loadDetail } =
+  const { items, setItems, loading, error, trashAvailable, sync, refetch, addMany, restore, loadDetail } =
     store
-  const games = useMemo(() => items.map(itemToGame), [items])
+  const games = items
   const {
     applyPending,
     save,
@@ -37,26 +36,22 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     async (game: NewGame) => {
       const userId = getUserId()
       if (!userId) throw new Error('No hay sesión activa')
-      return itemToGame(await create(newItem(newGameToItem(game), userId)))
+      return create(newItem({ ...game, media_type: 'game' }, userId))
     },
     [create, getUserId]
   )
 
   const addGames = useCallback(
-    async (newGames: NewGame[], onProgress?: (done: number) => void) =>
-      (await addMany(newGames.map(newGameToItem), onProgress)).map(itemToGame),
+    (newGames: NewGame[], onProgress?: (done: number) => void) =>
+      addMany(newGames.map((g) => ({ ...g, media_type: 'game' as const })), onProgress),
     [addMany]
   )
 
   /** Optimista, como en MediaContext: se ve al instante; sin conexión queda en la cola. */
   const updateGame = useCallback(
-    async (id: string, changes: Partial<Game>) => {
-      const current = itemsRef.current.find((i) => i.id === id)
-      const write = gameChangesToItem(changes, current?.metadata)
-      const saved = await save({ type: 'update', itemId: id, changes: write }, (i) => ({ ...i, ...write }) as Item)
-      return itemToGame(saved)
-    },
-    [save, itemsRef]
+    (id: string, changes: ItemWrite) =>
+      save({ type: 'update', itemId: id, changes }, (i) => ({ ...i, ...changes }) as Item),
+    [save]
   )
 
   const logSession = useCallback<GamesContextValue['logSession']>(

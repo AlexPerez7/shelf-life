@@ -13,11 +13,10 @@ describe('steamGameToNewGame', () => {
   it('sin IGDB usa los datos de Steam', () => {
     expect(steamGameToNewGame(game)).toEqual({
       title: 'Portal 2',
-      platform: 'PC',
       status: 'in_progress',
       time_spent_minutes: 720,
       cover_url: 'https://steam/620.jpg',
-      steam_appid: 620,
+      metadata: { platforms: ['PC'], steam_appid: 620 },
     })
   })
 
@@ -34,11 +33,12 @@ describe('steamGameToNewGame', () => {
     expect(res).toMatchObject({
       title: 'Portal 2',
       cover_url: 'https://igdb/cover.jpg',
-      igdb_id: 72,
-      genre: 'Puzzle, Aventura',
+      source: 'igdb',
+      external_id: '72',
+      genres: ['Puzzle', 'Aventura'],
       summary: 'Sinopsis',
-      first_release_date: 1303171200,
-      steam_appid: 620,
+      release_date: '2011-04-19',
+      metadata: { platforms: ['PC'], steam_appid: 620 },
     })
   })
 
@@ -46,7 +46,7 @@ describe('steamGameToNewGame', () => {
     const igdb = { id: 1, name: 'x', cover_url: null, genres: [], summary: null, first_release_date: null } as unknown as IgdbSearchResult
     const res = steamGameToNewGame(game, igdb)
     expect(res.summary).toBe('')
-    expect(res.first_release_date).toBeUndefined()
+    expect(res.release_date).toBeUndefined()
     expect(res.cover_url).toBe('https://steam/620.jpg')
   })
 })

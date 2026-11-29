@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { platformsOf } from '../lib/gameFields'
 import { Link } from 'react-router-dom'
 import '@fontsource-variable/bricolage-grotesque'
 import { BookOpen, Check, Play, Plus, Search, Settings, Square } from 'lucide-react'
@@ -33,7 +34,6 @@ import { WeekPanel } from './hub/WeekPanel'
 import { GoalRings } from './hub/GoalRings'
 import { UpcomingRail } from './hub/UpcomingRail'
 import type { NowModel } from './hub/nowModel'
-import type { Game } from '../types/game'
 import type { Item, MediaType, NonGameType } from '../types/item'
 
 /** Cuántos en curso se muestran en el inicio (el primero es "Continuar"). */
@@ -49,7 +49,7 @@ function greeting() {
 
 /** Algo en curso, de cualquier tracker. */
 type NowEntry =
-  | { kind: 'game'; tracker: 'juegos'; game: Game; updated: string }
+  | { kind: 'game'; tracker: 'juegos'; game: Item; updated: string }
   | { kind: 'media'; tracker: 'pantalla' | 'libros'; item: Item; updated: string }
 
 /** Tiempo del cronómetro: lo único que se vuelve a dibujar cada segundo. */
@@ -166,7 +166,7 @@ export function Hub() {
         icon: trackers.juegos.Icon,
         kicker: 'Jugando · Juego',
         title: g.title,
-        byline: g.platform ?? 'Juego',
+        byline: platformsOf(g).join(', ') || 'Juego',
         progress: running ? (
           <>
             Jugando ahora · <Elapsed startedAt={timer.startedAt} />

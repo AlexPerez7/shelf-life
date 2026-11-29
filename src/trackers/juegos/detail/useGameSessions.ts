@@ -1,4 +1,5 @@
 import { useGameActions } from '../../../hooks/useGames'
+import type { Item } from '../../../types/item'
 import { usePlaySessions } from '../../../hooks/usePlaySessions'
 import { useSaveStoppedTimer } from '../../../hooks/useSaveStoppedTimer'
 import { useSessionTimer } from '../../../contexts/sessionTimerStore'
@@ -6,7 +7,7 @@ import { useToast } from '../../../contexts/toastStore'
 import { useConfirm } from '../../../contexts/confirmStore'
 import { haptic } from '../../../lib/haptics'
 import { sessionTimestamp } from '../../../lib/dates'
-import type { Game, PlaySession } from '../../../types/game'
+import type { PlaySession } from '../../../types/game'
 
 /**
  * Sesiones de juego y cronómetro del detalle. Las horas las suma un trigger
@@ -17,7 +18,7 @@ import type { Game, PlaySession } from '../../../types/game'
  */
 export function useGameSessions(
   id: string | undefined,
-  current: Game | undefined,
+  current: Item | undefined,
   flush: () => Promise<void>,
   onStartPlaying: () => void
 ) {

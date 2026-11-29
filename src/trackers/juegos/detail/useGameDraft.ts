@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { ItemWrite } from '../../../types/item'
 import { useGameActions } from '../../../hooks/useGames'
 import { useToast } from '../../../contexts/toastStore'
-import type { Game } from '../../../types/game'
 import type { SaveState } from './shared'
 
 /** Espera tras el último cambio antes de guardar (campos de texto, sliders). */
@@ -15,8 +15,8 @@ const AUTOSAVE_DELAY = 800
 export function useGameDraft(id: string | undefined) {
   const { updateGame } = useGameActions()
   const { showError } = useToast()
-  const [draft, setDraft] = useState<Partial<Game>>({})
-  const draftRef = useRef<Partial<Game>>({})
+  const [draft, setDraft] = useState<ItemWrite>({})
+  const draftRef = useRef<ItemWrite>({})
   const [saveState, setSaveState] = useState<SaveState>('idle')
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const inFlight = useRef<Promise<void> | null>(null)
@@ -35,7 +35,7 @@ export function useGameDraft(id: string | undefined) {
         await updateGame(id, pending)
         // Quitar del draft solo lo que no volvió a cambiar mientras se guardaba.
         const next = { ...draftRef.current }
-        for (const key of Object.keys(pending) as (keyof Game)[]) {
+        for (const key of Object.keys(pending) as (keyof ItemWrite)[]) {
           if (next[key] === pending[key]) delete next[key]
         }
         draftRef.current = next
@@ -52,7 +52,7 @@ export function useGameDraft(id: string | undefined) {
   }, [id, updateGame, showError])
 
   const setField = useCallback(
-    (changes: Partial<Game>, { immediate = false } = {}) => {
+    (changes: ItemWrite, { immediate = false } = {}) => {
       draftRef.current = { ...draftRef.current, ...changes }
       setDraft(draftRef.current)
       clearTimeout(saveTimer.current)

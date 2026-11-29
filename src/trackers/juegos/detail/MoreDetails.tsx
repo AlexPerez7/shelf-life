@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { parseTags } from '../../../lib/tags'
+import { dateToYear, yearToDate, platformsOf, metadataWrite } from '../../../lib/gameFields'
+import type { Item, ItemWrite } from '../../../types/item'
 import { Calendar, ChevronDown, Disc, Gamepad2, Layers, Minus, Pencil, Plus, Repeat, SlidersHorizontal, Tag } from 'lucide-react'
 import { SectionCard } from '../../../components/SectionCard'
 import { PlatformPicker } from '../../../components/PlatformPicker'
 import { FormatPicker } from '../../../components/FormatPicker'
 import { TagList } from '../../../components/TagList'
-import { unixToYear, yearToUnix } from '../../../lib/dates'
-import type { Game } from '../../../types/game'
 import { inputClass } from './shared'
 
 const MORE_DETAILS_KEY = 'shelflife_detail_more_open'
@@ -22,10 +23,10 @@ function readMoreDetailsPref() {
  * Título, portada y año: sobre todo para juegos cargados a mano. Se guardan al
  * salir de cada campo (un título vacío o un año inválido no se guardan).
  */
-function GameDataCard({ game, onSave }: { game: Game; onSave: (changes: Partial<Game>) => void }) {
+function GameDataCard({ game, onSave }: { game: Item; onSave: (changes: ItemWrite) => void }) {
   const [title, setTitle] = useState(game.title)
   const [cover, setCover] = useState(game.cover_url ?? '')
-  const [year, setYear] = useState(unixToYear(game.first_release_date))
+  const [year, setYear] = useState(dateToYear(game.release_date))
 
   return (
     <SectionCard icon={Pencil} title="Datos del juego">
@@ -68,10 +69,10 @@ function GameDataCard({ game, onSave }: { game: Game; onSave: (changes: Partial<
               onChange={(e) => setYear(e.target.value)}
               onBlur={() => {
                 const trimmed = year.trim()
-                if (trimmed === unixToYear(game.first_release_date)) return
-                if (!trimmed) onSave({ first_release_date: null })
-                else if (yearToUnix(trimmed) != null) onSave({ first_release_date: yearToUnix(trimmed) })
-                else setYear(unixToYear(game.first_release_date))
+                if (trimmed === dateToYear(game.release_date)) return
+                if (!trimmed) onSave({ release_date: null })
+                else if (yearToDate(trimmed) != null) onSave({ release_date: yearToDate(trimmed) })
+                else setYear(dateToYear(game.release_date))
               }}
               placeholder="2024"
               className={inputClass}
@@ -84,8 +85,8 @@ function GameDataCard({ game, onSave }: { game: Game; onSave: (changes: Partial<
 }
 
 interface MoreDetailsProps {
-  game: Game
-  setField: (changes: Partial<Game>, options?: { immediate?: boolean }) => void
+  game: Item
+  setField: (changes: ItemWrite, options?: { immediate?: boolean }) => void
 }
 
 /**
@@ -94,6 +95,8 @@ interface MoreDetailsProps {
  */
 export function MoreDetails({ game, setField }: MoreDetailsProps) {
   const [open, setOpen] = useState(readMoreDetailsPref)
+  // Texto de las etiquetas mientras se escribe: así no se pierde una coma recién puesta.
+  const [genreText, setGenreText] = useState(game.genres.join(', '))
 
   function toggle() {
     setOpen((open) => {
@@ -140,8 +143,8 @@ export function MoreDetails({ game, setField }: MoreDetailsProps) {
 
           <SectionCard icon={Gamepad2} title="Plataforma">
             <PlatformPicker
-              value={game.platform}
-              onChange={(platform) => setField({ platform })}
+              value={platformsOf(game)}
+              onChange={(platforms) => setField(metadataWrite(game, { platforms }))}
             />
           </SectionCard>
 
@@ -177,11 +180,14 @@ export function MoreDetails({ game, setField }: MoreDetailsProps) {
 
           <SectionCard icon={Tag} title="Etiquetas">
             <div className="mb-2">
-              <TagList value={game.genre} />
+              <TagList value={game.genres} />
             </div>
             <input
-              value={game.genre ?? ''}
-              onChange={(e) => setField({ genre: e.target.value })}
+              value={genreText}
+              onChange={(e) => {
+                setGenreText(e.target.value)
+                setField({ genres: parseTags(e.target.value) })
+              }}
               placeholder="Separa varios con coma"
               aria-label="Etiquetas"
               className={inputClass}

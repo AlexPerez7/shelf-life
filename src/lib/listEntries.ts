@@ -4,7 +4,6 @@
 import { statusColors, statusLabels } from './status'
 import { itemStatusColor, mediaTypeLabels, sectionForType } from './media'
 import { gamesPaths } from '../trackers/juegos/paths'
-import type { Game } from '../types/game'
 import type { Item, MediaType, NonGameType } from '../types/item'
 
 export interface ListEntry {
@@ -20,7 +19,7 @@ export interface ListEntry {
   to: string
 }
 
-export function gameEntry(g: Game): ListEntry {
+export function gameEntry(g: Item): ListEntry {
   return {
     id: g.id,
     type: 'game',
@@ -49,7 +48,7 @@ export function mediaEntry(i: Item): ListEntry {
 }
 
 /** Ítems de una lista en su orden, con los datos de memoria (siempre al día). */
-export function listEntries(ids: string[], games: Game[], items: Item[]): ListEntry[] {
+export function listEntries(ids: string[], games: Item[], items: Item[]): ListEntry[] {
   const byId = new Map<string, ListEntry>()
   for (const g of games) byId.set(g.id, gameEntry(g))
   for (const i of items) byId.set(i.id, mediaEntry(i))

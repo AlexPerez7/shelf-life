@@ -1,4 +1,5 @@
 import { TrashLink } from '../../components/TrashLink'
+import { platformsOf } from '../../lib/gameFields'
 import LoadError from '../../components/LoadError'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -21,10 +22,8 @@ import { TrackerBar } from '../../components/TrackerBar'
 import { SummaryLine } from '../../components/SummaryLine'
 import { gameSummary } from '../../lib/librarySummary'
 import { Chip } from '../../components/Chip'
-import { parseTags } from '../../lib/tags'
 import { statusLabels, statuses } from '../../lib/status'
-import type { Game } from '../../types/game'
-import type { ItemStatus } from '../../types/item'
+import type { Item, ItemStatus, ItemWrite } from '../../types/item'
 import { gamesPaths } from './paths'
 
 type StatusFilter = ItemStatus | 'todos'
@@ -134,15 +133,15 @@ export function Library() {
   }
 
   // Cambio rápido de estado desde la tarjeta.
-  const [statusGame, setStatusGame] = useState<Game | null>(null)
+  const [statusGame, setStatusGame] = useState<Item | null>(null)
   const closeStatusSheet = useCallback(() => setStatusGame(null), [])
-  const openGame = useCallback((g: Game) => navigate(gamesPaths.game(g.id)), [navigate])
+  const openGame = useCallback((g: Item) => navigate(gamesPaths.game(g.id)), [navigate])
   async function handleQuickStatus(newStatus: ItemStatus) {
     const game = statusGame
     setStatusGame(null)
     if (!game || game.status === newStatus) return
     haptic()
-    const changes: Partial<Game> = { status: newStatus }
+    const changes: ItemWrite = { status: newStatus }
     if (newStatus === 'in_progress' && !game.date_started) changes.date_started = todayISO()
     if (newStatus === 'completed' && !game.date_finished) changes.date_finished = todayISO()
     try {
@@ -185,7 +184,7 @@ export function Library() {
     statusFilter !== 'todos' || platformFilter !== 'todas' || search !== '' || onlyFavorites
 
   const platforms = useMemo(() => {
-    const set = new Set(games.flatMap((g) => parseTags(g.platform)))
+    const set = new Set(games.flatMap(platformsOf))
     return ['todas', ...Array.from(set)]
   }, [games])
 
@@ -197,7 +196,7 @@ export function Library() {
     const filtered = games.filter((g) => {
       const matchesStatus = statusFilter === 'todos' || g.status === statusFilter
       const matchesPlatform =
-        platformFilter === 'todas' || parseTags(g.platform).includes(platformFilter)
+        platformFilter === 'todas' || platformsOf(g).includes(platformFilter)
       const matchesSearch = matchesIndex(searchIndex, g.id, query)
       const matchesFavorite = !onlyFavorites || g.is_favorite
       return matchesStatus && matchesPlatform && matchesSearch && matchesFavorite

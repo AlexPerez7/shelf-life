@@ -1,9 +1,11 @@
 import { createContext, useContext, useMemo } from 'react'
-import type { Game, NewGame, PlaySession } from '../types/game'
+import type { NewGame, PlaySession } from '../types/game'
+import type { Item, ItemWrite } from '../types/item'
 
 /** Lo que cambia con los datos: quien lo lee se vuelve a dibujar cuando cambian. */
 export interface GamesData {
-  games: Game[]
+  /** Los juegos: `Item` con `media_type: 'game'`. */
+  games: Item[]
   loading: boolean
   error: string | null
   /** ¿La base tiene papelera (migración 0015)? Entonces borrar un juego lo manda a ella. */
@@ -16,10 +18,10 @@ export interface GamesData {
 
 /** Funciones estables: quien solo escribe (`useGameActions`) no se redibuja cuando cambian los datos. */
 export interface GamesActions {
-  addGame: (game: NewGame) => Promise<Game>
+  addGame: (game: NewGame) => Promise<Item>
   /** Alta en lote (importación masiva): un insert por cada 200 juegos. */
-  addGames: (games: NewGame[], onProgress?: (done: number) => void) => Promise<Game[]>
-  updateGame: (id: string, changes: Partial<Game>) => Promise<Game>
+  addGames: (games: NewGame[], onProgress?: (done: number) => void) => Promise<Item[]>
+  updateGame: (id: string, changes: ItemWrite) => Promise<Item>
   /** Borra para siempre (y sus sesiones). Antes se manda a la papelera: ver `trashGame`. */
   deleteGame: (id: string) => Promise<void>
   /** Manda un juego a la papelera: sale de la biblioteca, las listas y las estadísticas hasta restaurarlo. */

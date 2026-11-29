@@ -32,7 +32,7 @@ type NewRow = ItemWrite & Pick<Item, 'media_type' | 'title'> & { created_at?: st
  * alcance, con cache local para pintar al instante, revalidación contra la DB
  * al iniciar sesión y al volver a la app, cola de cambios sin conexión
  * (`usePendingSync`), papelera, detalle bajo demanda y alta en lote. Cada
- * provider pone encima lo suyo (la traducción a `Game`, las actividades...).
+ * provider pone encima lo suyo (las sesiones de Juegos, las actividades...).
  */
 export function useItemsStore(scope: ItemsScope) {
   const cachePrefix = CACHE_PREFIX[scope]

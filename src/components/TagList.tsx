@@ -1,7 +1,4 @@
-import { parseTags } from '../lib/tags'
-
-export function TagList({ value }: { value: string | null | undefined }) {
-  const tags = parseTags(value)
+export function TagList({ value: tags }: { value: string[] }) {
   if (tags.length === 0) return null
 
   return (

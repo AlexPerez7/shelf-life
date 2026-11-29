@@ -1,8 +1,8 @@
 import type { Ref } from 'react'
+import type { ItemWrite } from '../../../types/item'
 import { StickyNote } from 'lucide-react'
 import { SectionCard } from '../../../components/SectionCard'
 import { DetailGate } from '../../../components/DetailGate'
-import type { Game } from '../../../types/game'
 import { inputClass } from './shared'
 
 interface NotesCardProps {
@@ -11,7 +11,7 @@ interface NotesCardProps {
   /** Las notas y la reseña ya se cargaron (la lista no las trae). */
   ready: boolean
   failed: boolean
-  setField: (changes: Partial<Game>) => void
+  setField: (changes: ItemWrite) => void
   /** Para el botón de notas de arriba, que baja hasta acá. */
   sectionRef?: Ref<HTMLDivElement>
 }

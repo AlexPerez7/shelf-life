@@ -1,7 +1,6 @@
 // Resumen de una línea de Libros y Juegos (como `screenStats` en Pantalla).
 
 import type { StatPart } from './screenStats'
-import type { Game } from '../types/game'
 import type { Item } from '../types/item'
 
 const num = (n: number, one: string, many: string): StatPart => ({
@@ -26,7 +25,7 @@ export function bookSummary(books: Item[]): StatPart[] {
 }
 
 /** "40 juegos · 2 jugando · 15 completados · 320h jugadas": lo que está en cero no se muestra, salvo los juegos. */
-export function gameSummary(games: Game[]): StatPart[] {
+export function gameSummary(games: Item[]): StatPart[] {
   const playing = games.filter((g) => g.status === 'in_progress').length
   const done = games.filter((g) => g.status === 'completed').length
   const hours = Math.round(games.reduce((s, g) => s + g.time_spent_minutes, 0) / 60)

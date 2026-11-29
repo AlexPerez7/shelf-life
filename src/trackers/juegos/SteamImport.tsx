@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { steamAppIdOf, igdbIdOf, igdbWrite, unixToDate } from '../../lib/gameFields'
+import type { Item } from '../../types/item'
 import { useNavigate } from 'react-router-dom'
 import { SiSteam } from 'react-icons/si'
 import { ArrowLeft, Check, Download, Loader2, RefreshCw, Search, Sparkles, X } from 'lucide-react'
@@ -18,7 +20,7 @@ import { useConfirm } from '../../contexts/confirmStore'
 import { getIgdbBySteamAppIds } from '../../lib/igdb'
 import { Chip } from '../../components/Chip'
 import { plural } from '../../lib/text'
-import type { Game, IgdbSearchResult } from '../../types/game'
+import type { IgdbSearchResult } from '../../types/game'
 import { PageContainer } from '../../components/PageContainer'
 import { PopularCardSkeleton, Loading } from '../../components/Skeleton'
 import { GameThumb } from '../../components/GameThumb'
@@ -160,8 +162,11 @@ export function SteamImport() {
 
   /** Juegos de la biblioteca de Shelf Life que vinieron de Steam, por appid. */
   const importedByAppId = useMemo(() => {
-    const map = new Map<number, Game>()
-    for (const g of games) if (g.steam_appid != null) map.set(g.steam_appid, g)
+    const map = new Map<number, Item>()
+    for (const g of games) {
+      const appId = steamAppIdOf(g)
+      if (appId != null) map.set(appId, g)
+    }
     return map
   }, [games])
 
@@ -184,7 +189,7 @@ export function SteamImport() {
   const withoutMetadata = useMemo(
     () =>
       games.filter(
-        (g) => g.steam_appid != null && g.igdb_id == null && !igdbMisses.has(g.steam_appid)
+        (g) => steamAppIdOf(g) != null && igdbIdOf(g) == null && !igdbMisses.has(steamAppIdOf(g)!)
       ),
     [games, igdbMisses]
   )
@@ -261,21 +266,21 @@ export function SteamImport() {
     setBulk({ label: 'Buscando datos en IGDB', done: 0, total: targets.length })
     let found = 0
     try {
-      const meta = await getIgdbBySteamAppIds(targets.map((g) => g.steam_appid!))
-      const matches = targets.flatMap((g) => (meta[g.steam_appid!] ? [{ g, m: meta[g.steam_appid!] }] : []))
+      const meta = await getIgdbBySteamAppIds(targets.map((g) => steamAppIdOf(g)!))
+      const matches = targets.flatMap((g) => (meta[steamAppIdOf(g)!] ? [{ g, m: meta[steamAppIdOf(g)!] }] : []))
       const misses = new Set(igdbMisses)
-      for (const g of targets) if (!meta[g.steam_appid!]) misses.add(g.steam_appid!)
+      for (const g of targets) if (!meta[steamAppIdOf(g)!]) misses.add(steamAppIdOf(g)!)
       saveMisses(misses)
       setIgdbMisses(misses)
       setBulk({ label: 'Completando datos', done: 0, total: matches.length })
       let done = 0
       await runPool(matches, 4, async ({ g, m }) => {
         await updateGame(g.id, {
-          igdb_id: m.id,
+          ...igdbWrite(m.id),
           // Solo se completan campos vacíos: no pisar lo que editó el usuario.
-          genre: g.genre || m.genres.join(', '),
+          genres: g.genres.length > 0 ? g.genres : m.genres,
           summary: g.summary || m.summary,
-          first_release_date: g.first_release_date ?? m.first_release_date,
+          release_date: g.release_date ?? unixToDate(m.first_release_date),
           // La portada vertical de IGDB reemplaza al banner horizontal de Steam.
           cover_url: m.cover_url && g.cover_url?.includes('steamstatic') ? m.cover_url : g.cover_url,
         })

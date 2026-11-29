@@ -4,7 +4,6 @@
 import { finishedInYear } from './readings'
 import { parseDate } from './dates'
 import type { TrackerId } from '../trackers/trackers'
-import type { Game } from '../types/game'
 import type { Item } from '../types/item'
 
 /** 'items': juegos terminados, títulos vistos o libros leídos. 'pages': páginas leídas (solo Libros). */
@@ -30,7 +29,7 @@ export const pageGoalUnits: [string, string] = ['página leída', 'páginas leí
 const inYear = (date: string | null, year: number) => date != null && parseDate(date).getFullYear() === year
 
 /** Cuánto lleva cumplido una meta: lo terminado con fecha de fin en ese año. */
-export function goalDone(tracker: TrackerId, year: number, games: Game[], items: Item[]) {
+export function goalDone(tracker: TrackerId, year: number, games: Item[], items: Item[]) {
   if (tracker === 'juegos') {
     return games.filter((g) => g.status === 'completed' && inYear(g.date_finished, year)).length
   }

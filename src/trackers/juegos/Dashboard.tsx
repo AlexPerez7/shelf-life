@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { igdbIdOf } from '../../lib/gameFields'
+import type { Item } from '../../types/item'
 import { Link } from 'react-router-dom'
 import {
   Bookmark,
@@ -20,7 +22,6 @@ import { SectionCard } from '../../components/SectionCard'
 import { Skeleton, StatsCardSkeleton, Loading } from '../../components/Skeleton'
 import { PageContainer } from '../../components/PageContainer'
 import { TrackerBar } from '../../components/TrackerBar'
-import { parseTags } from '../../lib/tags'
 import { plural } from '../../lib/text'
 import { parseDate } from '../../lib/dates'
 import { statusLabels, statuses } from '../../lib/status'
@@ -34,7 +35,6 @@ import { RankBars } from '../../components/stats/RankBars'
 import { YearRecap } from '../../components/stats/YearRecap'
 import { GoalCard } from '../../components/stats/GoalCard'
 import { monthBuckets, type ActivityRow } from '../../lib/stats'
-import type { Game } from '../../types/game'
 import { gamesPaths } from './paths'
 
 const MONTHS_SHOWN = 6
@@ -55,14 +55,14 @@ export function Dashboard() {
 
   const stats = useMemo(() => {
     const owned = games.filter((g) => g.status !== 'wishlist')
-    const count = (s: Game['status']) => games.filter((g) => g.status === s).length
+    const count = (s: Item['status']) => games.filter((g) => g.status === s).length
     const completados = count('completed')
     // Redondeo a 1 decimal: la suma de numerics como float deja cosas como 12.300000000000001.
     const totalHoras = round1(games.reduce((sum, g) => sum + g.time_spent_minutes, 0) / 60)
 
     const genreCounts = new Map<string, number>()
     for (const g of owned) {
-      for (const genre of parseTags(g.genre)) {
+      for (const genre of g.genres) {
         genreCounts.set(genre, (genreCounts.get(genre) ?? 0) + 1)
       }
     }
@@ -227,13 +227,13 @@ export function Dashboard() {
  * usando la duración "normal" de IGDB menos lo ya jugado. Solo cuenta juegos
  * con igdb_id; los demás se informan aparte.
  */
-function BacklogCard({ games, sessions }: { games: Game[]; sessions: ActivityRow[] | null }) {
+function BacklogCard({ games, sessions }: { games: Item[]; sessions: ActivityRow[] | null }) {
   const backlog = useMemo(
     () => games.filter((g) => ['planned', 'paused', 'in_progress'].includes(g.status)),
     [games]
   )
   const ids = useMemo(
-    () => backlog.map((g) => g.igdb_id).filter((id): id is number => id != null),
+    () => backlog.map(igdbIdOf).filter((id): id is number => id != null),
     [backlog]
   )
   const idsKey = ids.join(',')
@@ -253,7 +253,7 @@ function BacklogCard({ games, sessions }: { games: Game[]; sessions: ActivityRow
   let withData = 0
   if (ttb) {
     for (const g of backlog) {
-      const normal = g.igdb_id != null ? ttb[g.igdb_id]?.normallyHours : null
+      const normal = igdbIdOf(g) != null ? ttb[igdbIdOf(g)!]?.normallyHours : null
       if (normal == null) continue
       withData++
       remaining += Math.max(0, normal - g.time_spent_minutes / 60)
@@ -312,7 +312,7 @@ function BacklogCard({ games, sessions }: { games: Game[]; sessions: ActivityRow
 }
 
 /** Resumen del año en curso, para compartir. */
-function GamesYearRecap({ games, sessions }: { games: Game[]; sessions: ActivityRow[] | null }) {
+function GamesYearRecap({ games, sessions }: { games: Item[]; sessions: ActivityRow[] | null }) {
   const year = new Date().getFullYear()
 
   const lines = useMemo(() => {

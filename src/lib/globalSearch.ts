@@ -1,9 +1,9 @@
 // Búsqueda global: un solo buscador sobre juegos, películas, series, anime y
 // libros (lo que ya está en la biblioteca, sin red).
 
+import { platformsOf } from './gameFields'
 import { gameEntry, mediaEntry, type ListEntry } from './listEntries'
 import { normalizeSearch } from './text'
-import type { Game } from '../types/game'
 import type { Item } from '../types/item'
 
 export interface SearchEntry extends ListEntry {
@@ -16,12 +16,12 @@ export interface SearchEntry extends ListEntry {
 const join = (parts: (string | null | undefined)[]) => normalizeSearch(parts.filter(Boolean).join('\n'))
 
 /** El índice se arma una vez por cambio de la biblioteca, no por tecla. */
-export function buildSearchIndex(games: Game[], items: Item[]): SearchEntry[] {
+export function buildSearchIndex(games: Item[], items: Item[]): SearchEntry[] {
   return [
     ...games.map((g) => ({
       ...gameEntry(g),
       titleText: normalizeSearch(g.title),
-      text: join([g.title, g.franchise, g.platform]),
+      text: join([g.title, g.franchise, ...platformsOf(g)]),
     })),
     ...items.map((i) => ({
       ...mediaEntry(i),

@@ -1,7 +1,9 @@
 import { supabase } from './supabaseClient'
+import { igdbIdOf, igdbWrite, steamAppIdOf, unixToDate } from './gameFields'
+import type { Item } from '../types/item'
 import { readCache, writeCache } from './localCache'
 import type { CoverOption } from './media'
-import type { Game, IgdbSearchResult, NewGame, TimeToBeat } from '../types/game'
+import type { IgdbSearchResult, NewGame, TimeToBeat } from '../types/game'
 
 const POPULAR_CACHE_KEY = 'shelflife_popular_v1'
 /** Los populares cambian poco: se reutilizan por 6 h sin volver a pedirlos. */
@@ -95,11 +97,11 @@ export function igdbResultToNewGame(result: IgdbSearchResult): NewGame {
   return {
     title: result.name,
     cover_url: result.cover_url,
-    genre: result.genres.join(', '),
-    platform: result.platforms.join(', '),
+    genres: result.genres,
+    metadata: { platforms: result.platforms },
     summary: result.summary ?? '',
-    first_release_date: result.first_release_date ?? undefined,
-    igdb_id: result.id,
+    release_date: unixToDate(result.first_release_date),
+    ...igdbWrite(result.id),
     status: 'planned',
   }
 }
@@ -109,13 +111,13 @@ export function igdbResultToNewGame(result: IgdbSearchResult): NewGame {
  * de cada región y edición, y la vertical de Steam si tiene `steam_appid`.
  * Sin `igdb_id`, la función busca el juego por título.
  */
-export async function gameCoverOptions(game: Pick<Game, 'igdb_id' | 'title' | 'steam_appid'>): Promise<CoverOption[]> {
+export async function gameCoverOptions(game: Pick<Item, 'title' | 'source' | 'external_id' | 'metadata'>): Promise<CoverOption[]> {
   const { data, error } = await supabase.functions.invoke<CoverOption[]>('igdb-search', {
     body: {
       mode: 'covers',
-      igdbId: game.igdb_id ?? undefined,
+      igdbId: igdbIdOf(game) ?? undefined,
       title: game.title,
-      steamAppId: game.steam_appid ?? undefined,
+      steamAppId: steamAppIdOf(game) ?? undefined,
     },
   })
   if (error) throw error

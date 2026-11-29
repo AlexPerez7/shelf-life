@@ -1,14 +1,14 @@
 import { memo } from 'react'
+import type { Item } from '../types/item'
 import { minutesToHours } from '../lib/media'
 import { Heart } from 'lucide-react'
 import { GameThumb } from './GameThumb'
 import { statusColors, statusIcons, statusLabels } from '../lib/status'
-import type { Game } from '../types/game'
 
 interface GameCoverCardProps {
-  game: Game
-  onClick: (game: Game) => void
-  onStatusClick?: (game: Game) => void
+  game: Item
+  onClick: (game: Item) => void
+  onStatusClick?: (game: Item) => void
 }
 
 /** Tarjeta de juego en modo cuadrícula: la portada manda. */

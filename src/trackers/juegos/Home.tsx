@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { igdbIdOf } from '../../lib/gameFields'
 import { Bookmark, Gamepad2, Plus } from 'lucide-react'
 import { getCachedPopularGames, getPopularGames, igdbResultToNewGame } from '../../lib/igdb'
 import { useGames } from '../../hooks/useGames'
@@ -86,7 +87,7 @@ export function Home() {
   }, [refreshing])
 
   const ownedIgdbIds = useMemo(
-    () => new Set(games.map((g) => g.igdb_id).filter((id): id is number => id != null)),
+    () => new Set(games.map(igdbIdOf).filter((id): id is number => id != null)),
     [games]
   )
 
@@ -161,7 +162,7 @@ export function Home() {
                 <p className="line-clamp-2 text-sm font-medium text-ink">
                   {result.name}
                 </p>
-                <TagList value={result.genres.slice(0, 2).join(', ')} />
+                <TagList value={result.genres.slice(0, 2)} />
                 {alreadyOwned ? (
                   <p className="mt-auto flex min-h-10 items-center justify-center rounded-lg bg-primary-dark/20 text-xs text-lavender">
                     En tu biblioteca
