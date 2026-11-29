@@ -6,8 +6,6 @@ Lo que salió de revisar el proyecto, por área y en orden de impacto. Al hacer 
 
 Punto de partida (build del 29/11/2026): el código ya está bien dividido (`lazy` por tracker, chunks propios de React y Supabase, portadas al tamaño justo, tandas y `cv-auto` en listas largas). Lo que sigue es lo que más se nota en un teléfono de gama media con bibliotecas grandes.
 
-### Alta
-
 ### Media
 
 1. **Los próximos episodios se piden en cada apertura.** `useUpcoming` guarda la respuesta solo en memoria, y el modo `upcoming` hace hasta 40 llamadas a TMDB/AniList: cada vez que se abre la PWA, el inicio espera esa ronda para mostrar "Estrenos". Lo mismo pasa con `useTrending` (cambia una vez por semana).
