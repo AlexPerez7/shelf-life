@@ -132,7 +132,6 @@ export function Library() {
 
   // Cambio rápido de estado desde la tarjeta.
   const [statusGame, setStatusGame] = useState<Game | null>(null)
-  const batch = useBatch()
   const closeStatusSheet = useCallback(() => setStatusGame(null), [])
   const openGame = useCallback((g: Game) => navigate(gamesPaths.game(g.id)), [navigate])
   async function handleQuickStatus(newStatus: GameStatus) {
@@ -165,6 +164,7 @@ export function Library() {
   const onlyFavorites = params.get('fav') === '1'
   const sortParam = params.get('orden') as SortOption | null
   const sortBy: SortOption = sortParam && sortParam in sortLabels ? sortParam : 'recientes'
+  const batch = useBatch(`${statusFilter}|${platformFilter}|${search}|${sortBy}|${onlyFavorites}`)
 
   function setParam(key: string, value: string, defaultValue: string) {
     setParams(

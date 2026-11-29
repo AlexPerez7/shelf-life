@@ -75,7 +75,10 @@ export default defineConfig({
         // De Lora solo se precargan latín y latín extendido: las demás (cirílico,
         // vietnamita, símbolos, matemática) son ~120 KB que casi nunca se usan;
         // si aparece uno de esos caracteres, el navegador baja la fuente en el momento.
-        globIgnores: ['**/lora-{cyrillic,cyrillic-ext,vietnamese,math,symbols}-*.woff2'],
+        globIgnores: [
+          '**/lora-{cyrillic,cyrillic-ext,vietnamese,math,symbols}-*.woff2',
+          '**/bricolage-grotesque-vietnamese-*.woff2',
+        ],
         runtimeCaching: [
           {
             // Portadas (IGDB, Steam, TMDB, AniList, Open Library, Google y

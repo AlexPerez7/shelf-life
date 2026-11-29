@@ -323,7 +323,7 @@ export function ScreenLibrary() {
 
   // Cambio rápido de estado desde el póster.
   const [statusItem, setStatusItem] = useState<Item | null>(null)
-  const batch = useBatch()
+  const batch = useBatch(`${statusFilter ?? ''}|${search}`)
   const closeStatusSheet = useCallback(() => setStatusItem(null), [])
   async function handleQuickStatus(status: ItemStatus) {
     const item = statusItem

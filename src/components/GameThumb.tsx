@@ -56,6 +56,7 @@ export function GameThumb({
       src={chain[index]}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : undefined}
       decoding="async"
       onError={() => setIndex((i) => i + 1)}
       className={className}

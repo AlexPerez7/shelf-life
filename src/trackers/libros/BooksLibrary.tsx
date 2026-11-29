@@ -304,9 +304,9 @@ export function BooksLibrary() {
           </div>
           {results.length > 0 &&
             (mode === 'lista' ? (
-              <BookList items={results} sort={view.sort} onOpenBook={openBook} selected={selection} />
+              <BookList key={params.toString()} items={results} sort={view.sort} onOpenBook={openBook} selected={selection} />
             ) : (
-              <Bookcase items={results} mode={shelfMode} onOpenBook={openBook} selected={selection} />
+              <Bookcase key={params.toString()} items={results} mode={shelfMode} onOpenBook={openBook} selected={selection} />
             ))}
         </>
       ) : openShelf ? (
@@ -333,9 +333,9 @@ export function BooksLibrary() {
             </div>
           ) : (
             mode === 'lista' ? (
-              <BookList items={openShelf.items} sort={null} onOpenBook={openBook} selected={selection} />
+              <BookList key={params.toString()} items={openShelf.items} sort={null} onOpenBook={openBook} selected={selection} />
             ) : (
-              <Bookcase items={openShelf.items} mode={shelfMode} onOpenBook={openBook} selected={selection} />
+              <Bookcase key={params.toString()} items={openShelf.items} mode={shelfMode} onOpenBook={openBook} selected={selection} />
             )
           )}
         </>
