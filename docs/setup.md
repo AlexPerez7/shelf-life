@@ -19,7 +19,7 @@ VITE_SUPABASE_ANON_KEY=
 
 ## 3. Migraciones
 
-Ejecutar las migraciones SQL en Supabase, en orden (carpeta `supabase/migrations/`, hoy de la `0001` a la `0016`), o `supabase db push`.
+Ejecutar las migraciones SQL en Supabase, en orden (carpeta `supabase/migrations/`, hoy de la `0001` a la `0017`), o `supabase db push`.
 
 - La `0008` crea un trigger que suma y resta las horas jugadas al registrar o borrar una sesión. El frontend ya no actualiza `hours_played` en ese caso, así que tiene que aplicarse **antes** de desplegar el frontend.
 - La `0011` crea la tabla `items` (todo lo que se registra, de los tres trackers), `activity_log` y `list_items`.
@@ -28,6 +28,7 @@ Ejecutar las migraciones SQL en Supabase, en orden (carpeta `supabase/migrations
 - La `0014` suma `kind` a `goals` para la meta de páginas de Libros (la clave pasa a incluirlo y el tope de la meta sube a 1.000.000). Las metas que ya existen quedan como de libros leídos. Sin ella la app funciona igual, solo que Libros no ofrece la meta de páginas.
 - La `0015` agrega `items.deleted_at` para la papelera de Juegos, Pantalla y Libros (lo borrado queda 30 días con "Restaurar"). Sin ella la app funciona igual, pero borrar elimina para siempre.
 - La `0016` recrea las políticas de `items`, `activity_log`, `list_items`, `goals` y `lists` con `(select auth.uid())` (se evalúa una vez por consulta y no por fila) y agrega un índice `items (user_id, media_type, created_at desc)` para la carga de la biblioteca. No cambia qué ve cada usuario; solo acelera las consultas con muchas filas. Es opcional.
+- La `0017` borra las tablas viejas `games`, `play_sessions` y `list_games` (la `0011` ya había copiado todo). **Irreversible**: exportar antes un respaldo JSON desde Ajustes.
 
 Una migración nueva va con el número siguiente y se anota acá.
 

@@ -67,15 +67,14 @@ El área está hecha en lo que importa. Quedan dos ideas que solo valen si el pr
 
 Estado: build y 247 tests en verde; oxlint da 6 warnings (4 `set-state-in-effect`, 2 `purity`).
 
+### Media
+
+1. **Aplicar la migración `0017`** (borra `games`, `play_sessions` y `list_games`; escrita, sin aplicar). Antes, exportar el respaldo JSON desde Ajustes; al aplicarla, sacar este punto.
+
 ### Alta
 
 1. **Juegos tiene su propio modelo encima de `items`.** `Game` (con estados en español: `jugando`, `completado`) se traduce desde y hacia `Item` en `lib/gameItem.ts`, y por eso hay piezas duplicadas: `GameCard`/`MediaCoverCard`, `StatusPicker`/`ItemStatusSheet`, `GameForm`/`MediaForm`, `logSession`/`logActivity`. Es la mayor fuente de doble trabajo del proyecto.
    - Propuesta (grande, por etapas): que Juegos use `Item` directo, con sus etiquetas en `mediaSections` como Pantalla y Libros. Los tests de `gameItem.ts` ya están; falta ir migrando pantalla por pantalla hasta poder borrar el adaptador.
-
-### Media
-
-2. **Tablas viejas en la base.** `games`, `play_sessions` y `list_games` siguen existiendo desde la migración 0011, que copió sus datos a `items`/`activity_log`/`list_items`; el código ya no las usa. Una migración que las borre (después de un export de respaldo) evita confusiones y espacio en el plan gratuito.
-
 
 ## Accesibilidad
 
