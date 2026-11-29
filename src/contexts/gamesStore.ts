@@ -18,7 +18,7 @@ export interface GamesData {
 export interface GamesActions {
   addGame: (game: NewGame) => Promise<Game>
   /** Alta en lote (importación masiva): un insert por cada 200 juegos. */
-  addGames: (games: NewGame[]) => Promise<Game[]>
+  addGames: (games: NewGame[], onProgress?: (done: number) => void) => Promise<Game[]>
   updateGame: (id: string, changes: Partial<Game>) => Promise<Game>
   /** Borra para siempre (y sus sesiones). Antes se manda a la papelera: ver `trashGame`. */
   deleteGame: (id: string) => Promise<void>

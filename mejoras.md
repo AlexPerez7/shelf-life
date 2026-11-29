@@ -35,6 +35,7 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 - [x] Cambiar de tracker sin pantalla en blanco.
 - [x] Papelera de 30 días también en Juegos y Pantalla (`TrashPage`, `lib/trashQuery.ts`), con "Deshacer" al borrar.
 - [x] Sin conexión, crear/borrar listas, agregar a una lista y borrar sesiones ya guardadas quedan desactivados con "Necesita conexión" (`useOnline`), en vez de fallar. Que funcionen sin señal sigue en `plan.md`.
+- [x] Importaciones largas: aviso "No cierres la app", confirmación del navegador al cerrar, avance también en Steam y, si se cortan, "se guardaron X de Y". El alta en lote usa `getUserId()` en vez de pedir el usuario al servidor.
 - [x] Errores de carga traducidos (`lib/errors.ts`) y con botón "Reintentar" (`LoadError`) en las tres bibliotecas.
 - [x] Revalidación en silencio al volver a la app tras más de 5 minutos (`useRevalidateOnReturn`). Queda pendiente el deslizar para refrescar (opcional).
 
@@ -74,14 +75,13 @@ Estado: build y 165 tests en verde; oxlint da 18 warnings (12 `set-state-in-effe
 
 6. **Tablas viejas en la base.** `games`, `play_sessions` y `list_games` siguen existiendo desde la migración 0011, que copió sus datos a `items`/`activity_log`/`list_items`; el código ya no las usa. Una migración que las borre (después de un export de respaldo) evita confusiones y espacio en el plan gratuito.
 
-7. **Alta en lote fuera de la cola.** `addItems`/`addGames` llaman a `supabase.auth.getUser()` (un request al servidor de auth) en vez de `getUserId()`, e insertan directo: si la señal se corta a mitad de una importación, queda a medias y sin aviso de qué entró. Al menos, informar cuántos se guardaron y permitir reintentar el resto (la importación ya sabe evitar duplicados por `external_id`).
 
 ### Baja
 
-8. **`media-search/index.ts` tiene 940 líneas** con TMDB, AniList, Open Library, Google Books y todos los modos juntos. Separar cada proveedor en `_shared/` o en archivos propios de la función.
-9. **Warnings de fast refresh:** los contextos exportan el provider y el hook en el mismo archivo (ya resuelto en Media y Games, con `mediaStore.ts` y `gamesStore.ts`). Mover los hooks que quedan (`useToast`, `useConfirm`, listas, cronómetro) a `hooks/` o ignorar la regla para `contexts/` en `.oxlintrc.json`; hoy esos 7 warnings tapan los que sí importan.
-10. **`shelf-life-plan.md` en la raíz** es el plan original ya completo: moverlo a `docs/historia.md` o borrarlo (queda en git).
-11. **Redirecciones viejas** (`legacyRoutes` en `App.tsx`, de cuando la app era solo de juegos): revisar si siguen haciendo falta; si nadie tiene ya la PWA vieja, se pueden quitar.
+7. **`media-search/index.ts` tiene 940 líneas** con TMDB, AniList, Open Library, Google Books y todos los modos juntos. Separar cada proveedor en `_shared/` o en archivos propios de la función.
+8. **Warnings de fast refresh:** los contextos exportan el provider y el hook en el mismo archivo (ya resuelto en Media y Games, con `mediaStore.ts` y `gamesStore.ts`). Mover los hooks que quedan (`useToast`, `useConfirm`, listas, cronómetro) a `hooks/` o ignorar la regla para `contexts/` en `.oxlintrc.json`; hoy esos 7 warnings tapan los que sí importan.
+9. **`shelf-life-plan.md` en la raíz** es el plan original ya completo: moverlo a `docs/historia.md` o borrarlo (queda en git).
+10. **Redirecciones viejas** (`legacyRoutes` en `App.tsx`, de cuando la app era solo de juegos): revisar si siguen haciendo falta; si nadie tiene ya la PWA vieja, se pueden quitar.
 
 ## Accesibilidad
 
@@ -94,13 +94,7 @@ Lo grande está hecho (hojas inferiores, etiquetas de formularios, tamaños, con
 
 ## UX
 
-### Alta
+Lo importante está hecho; quedan dos ideas menores.
 
-### Media
-
-1. **Importaciones largas sin poder salir.** Durante una importación grande no queda claro qué pasa si se cierra la app. Avisar antes de empezar, o seguir mostrando el avance en la barra de sincronización si se sale de la pantalla.
-
-### Baja
-
-2. **Búsqueda solo dentro de cada tracker.** No hay una búsqueda global desde el inicio (juegos, series y libros a la vez); con todo en `items` sería un filtro sobre los dos contextos.
-3. **Orden y vistas que se pierden entre dispositivos:** las preferencias de vista viven en `localStorage` (por diseño). Si se usa en varios dispositivos, podrían guardarse en `profiles`.
+1. **Búsqueda solo dentro de cada tracker.** No hay una búsqueda global desde el inicio (juegos, series y libros a la vez); con todo en `items` sería un filtro sobre los dos contextos.
+2. **Orden y vistas que se pierden entre dispositivos:** las preferencias de vista viven en `localStorage` (por diseño). Si se usa en varios dispositivos, podrían guardarse en `profiles`.

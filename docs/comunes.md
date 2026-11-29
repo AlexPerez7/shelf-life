@@ -58,6 +58,7 @@ El buscador de las bibliotecas de los tres trackers ignora tildes, mayúsculas y
 - **Borrar un título** (o mandarlo a la papelera) sale al instante y se guarda en segundo plano. "Deshacer" sobre una papelera que todavía no llegó a la base solo la cancela. Un título agregado sin conexión que se borra antes de salir se descarta sin tocar la base. Lo que todavía necesita red (crear o borrar listas, agregar a una lista, borrar sesiones ya guardadas) se desactiva sin señal, con "Necesita conexión" (`hooks/useOnline.ts`).
 - **Papelera** en Juegos, Pantalla y Libros: borrar desde la ficha manda el título a la papelera de su tracker (30 días, con "Deshacer" en el aviso); ahí se restaura, se elimina para siempre o se vacía. Detalle en `docs/libros.md#papelera`. Lo borrado desde una selección o la papelera misma elimina para siempre.
 - Todavía necesitan conexión: las importaciones (Steam, Goodreads...), agregar un título a una lista (si el título todavía no está en la base, falla), borrar una sesión ya guardada y las listas.
+- **Importaciones largas** (Steam, Goodreads, Letterboxd...): entran por tandas de 200 y muestran el avance. Mientras corren, la barra avisa "No cierres la app" y el navegador pregunta antes de cerrar o recargar (`hooks/useLeaveWarning.ts`); salir de la pantalla no las corta. Si se cortan, el aviso dice cuántos se guardaron (`lib/importErrors.ts`) y volver a importar es seguro: lo que ya está se salta.
 
 ## Fotos propias como portada
 

@@ -12,6 +12,7 @@ import {
   type SteamProfile,
 } from '../../lib/steam'
 import { useGames } from '../../hooks/useGames'
+import { useLeaveWarning } from '../../hooks/useLeaveWarning'
 import { useToast } from '../../contexts/ToastContext'
 import { useConfirm } from '../../contexts/ConfirmContext'
 import { getIgdbBySteamAppIds } from '../../lib/igdb'
@@ -107,6 +108,7 @@ export function SteamImport() {
   const [filter, setFilter] = useState<SteamFilter>('faltan')
   /** Tarea masiva en curso (importar / sincronizar / completar). */
   const [bulk, setBulk] = useState<{ label: string; done: number; total: number } | null>(null)
+  useLeaveWarning(bulk != null)
   const [igdbMisses, setIgdbMisses] = useState(readMisses)
 
   useEffect(() => {
@@ -224,7 +226,10 @@ export function SteamImport() {
     try {
       const meta = await safeIgdbLookup(toImport.map((g) => g.appid))
       setBulk({ label: 'Importando', done: 0, total: toImport.length })
-      const created = await addGames(toImport.map((g) => steamGameToNewGame(g, meta[g.appid])))
+      const created = await addGames(
+        toImport.map((g) => steamGameToNewGame(g, meta[g.appid])),
+        (done) => setBulk((b) => b && { ...b, done })
+      )
       showToast(`${plural(created.length, 'juego importado', 'juegos importados')}`)
     } catch (err) {
       showError(err, 'La importación se interrumpió')
@@ -365,6 +370,9 @@ export function SteamImport() {
                       style={{ width: `${bulk.total ? Math.max(5, (bulk.done / bulk.total) * 100) : 5}%` }}
                     />
                   </div>
+                  <p className="mt-2 text-[11px] text-lavender/80">
+                    No cierres la app hasta que termine. Si se corta, vuelve a importar: lo que ya entró se salta.
+                  </p>
                 </div>
               ) : (
                 <>

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { supabase, ensureSession } from '../lib/supabaseClient'
 import { readCache, removeCacheByPrefix, scheduleWriteCache } from '../lib/localCache'
 import { friendlyError } from '../lib/errors'
+import { ImportInterrupted } from '../lib/importErrors'
 import { usePendingSync } from '../hooks/usePendingSync'
 import { useRevalidateOnReturn } from '../hooks/useRevalidateOnReturn'
 import { shouldPurgeTrash, dayKey, trashCutoff } from '../lib/trash'
@@ -120,24 +121,26 @@ export function MediaProvider({ children }: { children: ReactNode }) {
     [create, getUserId]
   )
 
-  const addItems = useCallback<MediaContextValue['addItems']>(async (newItems, onProgress) => {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-    if (!user) throw new Error('No hay sesión activa')
+  const addItems = useCallback<MediaContextValue['addItems']>(
+    async (newItems, onProgress) => {
+      const userId = getUserId()
+      if (!userId) throw new Error('No hay sesión activa')
 
-    const created: Item[] = []
-    for (let i = 0; i < newItems.length; i += 200) {
-      const rows = newItems.slice(i, i + 200).map((item) => ({ ...item, user_id: user.id }))
-      const { data, error } = await supabase.from('items').insert(rows).select()
-      if (error) throw error
-      created.push(...(data as Item[]))
-      // Por tandas, para que se vea el avance.
-      setItems((prev) => [...(data as Item[]), ...prev])
-      onProgress?.(created.length)
-    }
-    return created
-  }, [])
+      const created: Item[] = []
+      for (let i = 0; i < newItems.length; i += 200) {
+        const rows = newItems.slice(i, i + 200).map((item) => ({ ...item, user_id: userId }))
+        const { data, error } = await supabase.from('items').insert(rows).select()
+        // Lo de las tandas anteriores ya quedó guardado: se avisa cuánto.
+        if (error) throw new ImportInterrupted(created.length, newItems.length, error)
+        created.push(...(data as Item[]))
+        // Por tandas, para que se vea el avance.
+        setItems((prev) => [...(data as Item[]), ...prev])
+        onProgress?.(created.length)
+      }
+      return created
+    },
+    [getUserId]
+  )
 
   /**
    * Optimista: el cambio se ve al instante y se guarda en segundo plano (la

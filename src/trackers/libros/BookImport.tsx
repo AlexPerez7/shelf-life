@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, BookOpen, Check, FileUp, Loader2 } from 'lucide-react'
 import { useMedia } from '../../contexts/mediaStore'
+import { useLeaveWarning } from '../../hooks/useLeaveWarning'
 import { useToast } from '../../contexts/ToastContext'
 import { PageContainer } from '../../components/PageContainer'
 import { GameThumb } from '../../components/GameThumb'
@@ -67,6 +68,7 @@ export function BookImport() {
   const [fileError, setFileError] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
   const [done, setDone] = useState(0)
+  useLeaveWarning(importing)
   const [finished, setFinished] = useState<number | null>(null)
 
   const books = useMemo(() => items.filter((i) => i.media_type === 'book'), [items])
@@ -111,7 +113,7 @@ export function BookImport() {
       setFinished(created.length)
       setParsed(null)
     } catch (err) {
-      showError(err, 'La importación se cortó; lo que alcanzó a entrar quedó en tu librero')
+      showError(err, 'La importación se cortó')
     } finally {
       setImporting(false)
     }
@@ -225,6 +227,7 @@ export function BookImport() {
                     <p className="mt-1.5 flex items-center gap-1.5 text-xs text-lavender">
                       <Loader2 size={12} className="animate-spin" /> Importando {done} de {plan.toImport.length}...
                     </p>
+                    <p className="mt-1 text-[11px] text-lavender/80">No cierres la app hasta que termine. Si se corta, vuelve a importar: lo que ya entró se salta.</p>
                   </div>
                 ) : (
                   plan.toImport.length > 0 && (

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Check, Clapperboard, FileUp, Loader2, Tv } from 'lucide-react'
 import { useMedia } from '../../contexts/mediaStore'
+import { useLeaveWarning } from '../../hooks/useLeaveWarning'
 import { useToast } from '../../contexts/ToastContext'
 import { PageContainer } from '../../components/PageContainer'
 import { GameThumb } from '../../components/GameThumb'
@@ -98,6 +99,7 @@ export function ScreenImport() {
   const [extra, setExtra] = useState<Set<string>>(new Set())
   const [importing, setImporting] = useState(false)
   const [done, setDone] = useState(0)
+  useLeaveWarning(importing)
   const [finished, setFinished] = useState<number | null>(null)
 
   const screenItems = useMemo(() => items.filter((i) => (section.types as string[]).includes(i.media_type)), [items])
@@ -202,7 +204,7 @@ export function ScreenImport() {
       setFinished(created.length)
       setRows(null)
     } catch (err) {
-      showError(err, 'La importación se cortó; lo que alcanzó a entrar quedó en Pantalla')
+      showError(err, 'La importación se cortó')
     } finally {
       setImporting(false)
     }
@@ -384,6 +386,7 @@ export function ScreenImport() {
                     <p className="mt-1.5 flex items-center gap-1.5 text-xs text-lavender">
                       <Loader2 size={12} className="animate-spin" /> Importando {done} de {plan.toImport.length}...
                     </p>
+                    <p className="mt-1 text-[11px] text-lavender/80">No cierres la app hasta que termine. Si se corta, vuelve a importar: lo que ya entró se salta.</p>
                   </div>
                 ) : (
                   plan.toImport.length > 0 && (

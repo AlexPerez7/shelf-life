@@ -7,6 +7,7 @@ import { usePendingSync } from '../hooks/usePendingSync'
 import { useRevalidateOnReturn } from '../hooks/useRevalidateOnReturn'
 import { queryWithoutTrash, readTrashAvailable } from '../lib/trashQuery'
 import type { TrashQuery } from '../lib/trashQuery'
+import { ImportInterrupted } from '../lib/importErrors'
 import { newItem } from '../lib/pendingChanges'
 import { DETAIL_SELECT, LIST_COLUMNS, keepDetail, withDetail } from '../lib/itemDetail'
 import { gameChangesToItem, itemToGame, newGameToItem } from '../lib/gameItem'
@@ -142,25 +143,26 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     [create, getUserId]
   )
 
-  const addGames = useCallback(async (newGames: NewGame[]) => {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-    if (!user) throw new Error('No hay sesión activa')
+  const addGames = useCallback(
+    async (newGames: NewGame[], onProgress?: (done: number) => void) => {
+      const userId = getUserId()
+      if (!userId) throw new Error('No hay sesión activa')
 
-    const created: Game[] = []
-    for (let i = 0; i < newGames.length; i += 200) {
-      const rows = newGames
-        .slice(i, i + 200)
-        .map((g) => ({ ...newGameToItem(g), user_id: user.id }))
-      const { data, error } = await supabase.from('items').insert(rows).select()
-      if (error) throw error
-      created.push(...(data as Item[]).map(itemToGame))
-      // Actualizar por tandas para que se vea el avance.
-      setItems((prev) => [...(data as Item[]), ...prev])
-    }
-    return created
-  }, [])
+      const created: Game[] = []
+      for (let i = 0; i < newGames.length; i += 200) {
+        const rows = newGames.slice(i, i + 200).map((g) => ({ ...newGameToItem(g), user_id: userId }))
+        const { data, error } = await supabase.from('items').insert(rows).select()
+        // Lo de las tandas anteriores ya quedó guardado: se avisa cuánto.
+        if (error) throw new ImportInterrupted(created.length, newGames.length, error)
+        created.push(...(data as Item[]).map(itemToGame))
+        // Actualizar por tandas para que se vea el avance.
+        setItems((prev) => [...(data as Item[]), ...prev])
+        onProgress?.(created.length)
+      }
+      return created
+    },
+    [getUserId]
+  )
 
   /** Optimista, como en MediaContext: se ve al instante; sin conexión queda en la cola. */
   const updateGame = useCallback(
