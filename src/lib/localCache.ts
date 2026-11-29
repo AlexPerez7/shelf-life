@@ -20,6 +20,13 @@ export function readCache<T>(key: string): Entry<T> | null {
   }
 }
 
+/** Lo guardado más si está vigente: `fresh` es falso pasado el TTL (sirve para pintar y revalidar). */
+export function readCacheWithTtl<T>(key: string, ttlMs: number): { data: T; fresh: boolean } | null {
+  const entry = readCache<T>(key)
+  if (!entry) return null
+  return { data: entry.data, fresh: Date.now() - entry.savedAt < ttlMs }
+}
+
 export function writeCache<T>(key: string, data: T) {
   try {
     localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data }))

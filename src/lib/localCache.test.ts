@@ -56,3 +56,30 @@ describe('scheduleWriteCache', () => {
     expect(store.has('pre:u1')).toBe(false)
   })
 })
+
+describe('readCacheWithTtl', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.resetModules()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('devuelve null si no hay nada guardado', async () => {
+    setup()
+    const { readCacheWithTtl } = await import('./localCache')
+    expect(readCacheWithTtl('x', 1000)).toBeNull()
+  })
+
+  it('marca como vigente o vencido según el TTL, sin perder el dato', async () => {
+    setup()
+    const { readCacheWithTtl, writeCache } = await import('./localCache')
+    writeCache('x', [1, 2])
+    vi.advanceTimersByTime(999)
+    expect(readCacheWithTtl('x', 1000)).toEqual({ data: [1, 2], fresh: true })
+    vi.advanceTimersByTime(2)
+    expect(readCacheWithTtl('x', 1000)).toEqual({ data: [1, 2], fresh: false })
+  })
+})

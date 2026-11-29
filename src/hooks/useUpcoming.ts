@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { parseDate } from '../lib/dates'
 import { upcomingEpisodes, type UpcomingEpisode } from '../lib/media'
+import { readCacheWithTtl, writeCache } from '../lib/localCache'
 import type { Item } from '../types/item'
 
 export interface UpcomingEntry {
@@ -13,9 +14,17 @@ export interface UpcomingEntry {
 /** Estados en los que interesa saber cuándo sale lo próximo. */
 const FOLLOWED = new Set(['in_progress', 'paused', 'planned', 'wishlist'])
 
-// Una vez por conjunto de ids y por sesión de la app: cambia poco en el día.
+// En memoria, una vez por conjunto de ids y por sesión de la app; en
+// `localStorage`, 6 h: el inicio pinta los estrenos al abrir sin esperar la
+// ronda de TMDB/AniList (hasta 40 llamadas). Se borra al cerrar sesión.
 type TypedEpisode = UpcomingEpisode & { type: 'series' | 'anime' }
 const cache = new Map<string, TypedEpisode[]>()
+const UPCOMING_STORAGE_KEY = 'shelflife_upcoming_v1'
+const TTL_MS = 6 * 60 * 60 * 1000
+interface Stored {
+  key: string
+  episodes: TypedEpisode[]
+}
 
 /**
  * Próximos episodios de las series (TMDB) y anime (AniList) que sigues,
@@ -38,28 +47,43 @@ export function useUpcoming(items: Item[]) {
   const key = `${seriesIds.join(',')}|${animeIds.join(',')}`
 
   const [state, setState] = useState<{ key: string; episodes: TypedEpisode[] } | null>(null)
+  // Lo guardado solo vale para el mismo conjunto de ids; vencido, se muestra igual y se revalida.
+  const stored = useMemo(() => {
+    const entry = readCacheWithTtl<Stored>(UPCOMING_STORAGE_KEY, TTL_MS)
+    return entry && entry.data.key === key ? { episodes: entry.data.episodes, fresh: entry.fresh } : null
+  }, [key])
 
   useEffect(() => {
     if (cache.has(key)) return
+    if (stored?.fresh) {
+      cache.set(key, stored.episodes)
+      return
+    }
     let cancelled = false
     const [series, anime] = key.split('|').map((part) => (part ? part.split(',') : []))
-    Promise.all([
-      upcomingEpisodes('series', series).catch(() => [] as UpcomingEpisode[]),
-      upcomingEpisodes('anime', anime).catch(() => [] as UpcomingEpisode[]),
-    ]).then(([s, a]) => {
+    let failed = false
+    const safe = (type: 'series' | 'anime', ids: string[]) =>
+      upcomingEpisodes(type, ids).catch(() => {
+        failed = true
+        return [] as UpcomingEpisode[]
+      })
+    Promise.all([safe('series', series), safe('anime', anime)]).then(([s, a]) => {
+      // Si algo falló no se pisa la copia guardada (ni se la deja como "fresca").
+      if (failed && stored) return
       const episodes: TypedEpisode[] = [
         ...s.map((ep) => ({ ...ep, type: 'series' as const })),
         ...a.map((ep) => ({ ...ep, type: 'anime' as const })),
       ]
       cache.set(key, episodes)
+      if (!failed) writeCache<Stored>(UPCOMING_STORAGE_KEY, { key, episodes })
       if (!cancelled) setState({ key, episodes })
     })
     return () => {
       cancelled = true
     }
-  }, [key])
+  }, [key, stored])
 
-  const episodes = cache.get(key) ?? (state?.key === key ? state.episodes : null)
+  const episodes = cache.get(key) ?? (state?.key === key ? state.episodes : (stored?.episodes ?? null))
 
   return useMemo(() => {
     if (episodes == null) return null

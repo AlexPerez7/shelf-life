@@ -86,6 +86,7 @@ export function MediaProvider({ children }: { children: ReactNode }) {
         userIdRef.current = null
         setUser(null)
         removeCacheByPrefix(CACHE_PREFIX)
+        removeCacheByPrefix('shelflife_upcoming')
         setItems([])
         setError(null)
         setLoading(false)

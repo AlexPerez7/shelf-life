@@ -8,31 +8,27 @@ Punto de partida (build del 29/11/2026): el código ya está bien dividido (`laz
 
 ### Media
 
-1. **Los próximos episodios se piden en cada apertura.** `useUpcoming` guarda la respuesta solo en memoria, y el modo `upcoming` hace hasta 40 llamadas a TMDB/AniList: cada vez que se abre la PWA, el inicio espera esa ronda para mostrar "Estrenos". Lo mismo pasa con `useTrending` (cambia una vez por semana).
-   - Propuesta: guardar el resultado en `localStorage` con fecha (TTL ~6 h para estrenos, ~24 h para tendencias), pintar desde ahí al instante y revalidar solo si venció.
-   - Archivos: `src/hooks/useUpcoming.ts`, `src/hooks/useTrending.ts` (usar `readCache`/`writeCache`, que ya guardan `savedAt`).
-
-2. **Pedidos de más al arrancar.**
+1. **Pedidos de más al arrancar.**
    - `MediaContext` borra la papelera vencida en cada carga: un request extra en cada apertura. Alcanza con una vez por día (marca con la fecha en `localStorage`).
    - Sin la migración 0015, cada carga prueba primero con `deleted_at` y falla: dos requests. Si `TRASH_KEY` ya dice `'0'`, ir directo a la consulta sin papelera (y volver a probar de vez en cuando, por si se aplicó la migración).
 
-3. **Las imágenes en cache no alcanzan para una biblioteca grande.** El cache de portadas del service worker tiene `maxEntries: 500`, y cada portada puede estar en dos tamaños (`thumb` y `poster`). Con más de ~250 títulos, recorrer el librero va expulsando portadas y bajándolas de nuevo (y sin conexión aparecen huecos).
+2. **Las imágenes en cache no alcanzan para una biblioteca grande.** El cache de portadas del service worker tiene `maxEntries: 500`, y cada portada puede estar en dos tamaños (`thumb` y `poster`). Con más de ~250 títulos, recorrer el librero va expulsando portadas y bajándolas de nuevo (y sin conexión aparecen huecos).
    - Propuesta: subir a ~2000; `purgeOnQuotaError` ya protege si el navegador se queda sin espacio. Archivo: `vite.config.ts`.
 
-4. **RLS evalúa `auth.uid()` por fila.** Las políticas de `items`, `activity_log`, `goals`, `lists` y `list_items` usan `auth.uid() = user_id`; Supabase recomienda `(select auth.uid()) = user_id`, que se evalúa una vez por consulta. Con miles de filas (la carga de la biblioteca, la actividad de "todo el tiempo") se nota en el tiempo de respuesta.
+3. **RLS evalúa `auth.uid()` por fila.** Las políticas de `items`, `activity_log`, `goals`, `lists` y `list_items` usan `auth.uid() = user_id`; Supabase recomienda `(select auth.uid()) = user_id`, que se evalúa una vez por consulta. Con miles de filas (la carga de la biblioteca, la actividad de "todo el tiempo") se nota en el tiempo de respuesta.
    - Propuesta: migración `0016` que recree esas políticas con el `select` (y documentarla en `docs/setup.md`). De paso, un índice `items (user_id, media_type, created_at desc)` para la consulta de la biblioteca, que ordena por `created_at`.
 
-5. **Cambiar de tracker muestra un instante en blanco.** Los trackers se cargan con `lazy` y el `Suspense` tiene `fallback={null}`: al tocar un tracker desde el inicio, el módulo (20-36 KB) se descarga si hace falta y se evalúa recién ahí.
+4. **Cambiar de tracker muestra un instante en blanco.** Los trackers se cargan con `lazy` y el `Suspense` tiene `fallback={null}`: al tocar un tracker desde el inicio, el módulo (20-36 KB) se descarga si hace falta y se evalúa recién ahí.
    - Propuesta: después de pintar el inicio, precargar los tres trackers en `requestIdleCallback` (`import('./trackers/...')`), y usar un fallback con el fondo del tema en vez de `null`.
    - Archivos: `src/App.tsx`, `src/pages/Hub.tsx`.
 
 ### Baja
 
-6. **Sincronización incremental.** Hoy cada apertura baja la biblioteca completa (sin los textos largos, ya es liviana). Se podría pedir solo lo que cambió (`updated_at > última carga`), pero los borrados no dejan rastro: hace falta una tabla de borrados o comparar ids. Vale la pena solo si las bibliotecas crecen a varios miles.
-7. **Las tandas no se reinician al filtrar.** `useBatch` conserva el límite al cambiar la búsqueda o el filtro: si se mostraron 300 y se filtra, se siguen dibujando hasta 300. Reiniciarlo cuando cambia la consulta, y de paso cargar la siguiente tanda sola al llegar al final (`IntersectionObserver` sobre `ShowMore`).
-8. **Fuentes precacheadas que casi no se usan.** Bricolage vietnamita (~9 KB) entra al precache; sumarla a `globIgnores` como las de Lora.
-9. **`supabase-js` pesa ~54 KB gzip** e incluye Realtime, que no se usa. Separarlo exigiría usar `auth-js`, `postgrest-js`, `functions-js` y `storage-js` por separado: mucho cambio para ~15-20 KB. Evaluar solo si el primer arranque se vuelve un problema.
-10. **Portada del detalle.** La imagen principal del detalle (`eager`) podría llevar `fetchpriority="high"` para que el navegador la pida antes que el resto.
+5. **Sincronización incremental.** Hoy cada apertura baja la biblioteca completa (sin los textos largos, ya es liviana). Se podría pedir solo lo que cambió (`updated_at > última carga`), pero los borrados no dejan rastro: hace falta una tabla de borrados o comparar ids. Vale la pena solo si las bibliotecas crecen a varios miles.
+6. **Las tandas no se reinician al filtrar.** `useBatch` conserva el límite al cambiar la búsqueda o el filtro: si se mostraron 300 y se filtra, se siguen dibujando hasta 300. Reiniciarlo cuando cambia la consulta, y de paso cargar la siguiente tanda sola al llegar al final (`IntersectionObserver` sobre `ShowMore`).
+7. **Fuentes precacheadas que casi no se usan.** Bricolage vietnamita (~9 KB) entra al precache; sumarla a `globIgnores` como las de Lora.
+8. **`supabase-js` pesa ~54 KB gzip** e incluye Realtime, que no se usa. Separarlo exigiría usar `auth-js`, `postgrest-js`, `functions-js` y `storage-js` por separado: mucho cambio para ~15-20 KB. Evaluar solo si el primer arranque se vuelve un problema.
+9. **Portada del detalle.** La imagen principal del detalle (`eager`) podría llevar `fetchpriority="high"` para que el navegador la pida antes que el resto.
 
 ## Código
 
@@ -52,7 +48,7 @@ Estado: build y 156 tests en verde; oxlint da 20 warnings (12 `set-state-in-effe
 ### Media
 
 4. **Muchos hooks de carga hechos a mano.** `useLists`, `useItemListIds`, `usePlaySessions`, `TimeToBeat`, `GameDeals`, `useActivity`, `useGoals`, `useUpcoming` y `useTrending` repiten "estado + `useEffect` + `setLoading` + cache de módulo + cancelación". De ahí sale la mayoría de los warnings `set-state-in-effect`, y cada uno cachea distinto.
-   - Propuesta: un hook chico propio (`useCachedQuery(key, fetcher, { ttl, persist })`) con cache de módulo, revalidación al montar y opción de guardar en `localStorage` (cubre también Rendimiento 1). Sin sumar una librería.
+   - Propuesta: un hook chico propio (`useCachedQuery(key, fetcher, { ttl, persist })`) con cache de módulo, revalidación al montar y opción de guardar en `localStorage` (cubre también lo ya hecho de estrenos y tendencias). Sin sumar una librería.
 
 5. **Lógica pura sin tests.** De `src/lib` no tienen test: `gameItem.ts` (137 líneas, traduce todo Juegos), `goals.ts`, `dates.ts`, `status.ts`, `listEntries.ts`, `csv.ts`, `exportData.ts`, `steam.ts` y `localCache.ts`. Los más riesgosos son `gameItem.ts` (ida y vuelta `Item` → `Game` → `Item` sin perder `metadata`), `goals.ts` (avance del año) y `csv.ts` (comillas, saltos de línea).
 
@@ -104,8 +100,8 @@ Estado: build y 156 tests en verde; oxlint da 20 warnings (12 `set-state-in-effe
 
 ### Media
 
-4. **"Mostrar más" a mano.** En las cuadrículas largas hay que tocar el botón cada 60 títulos. Cargar la siguiente tanda sola al acercarse al final (ver Rendimiento 7).
-5. **Cambiar de tracker con pantalla en blanco** (ver Rendimiento 5): además de precargar, un fallback con el fondo del tema hace que se sienta continuo.
+4. **"Mostrar más" a mano.** En las cuadrículas largas hay que tocar el botón cada 60 títulos. Cargar la siguiente tanda sola al acercarse al final (ver Rendimiento 6).
+5. **Cambiar de tracker con pantalla en blanco** (ver Rendimiento 4): además de precargar, un fallback con el fondo del tema hace que se sienta continuo.
 6. **Sin conexión, algunas acciones fallan con error** (borrar sesiones guardadas, listas): ya está en `plan.md`; mientras tanto, desactivar esos botones sin señal con una aclaración ("Necesita conexión") en vez de dejar que fallen.
 7. **Importaciones largas sin poder salir.** Durante una importación grande no queda claro qué pasa si se cierra la app. Avisar antes de empezar, o seguir mostrando el avance en la barra de sincronización si se sale de la pantalla.
 
