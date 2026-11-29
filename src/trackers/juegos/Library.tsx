@@ -1,4 +1,5 @@
 import { TrashLink } from '../../components/TrashLink'
+import { usePreference } from '../../hooks/usePreference'
 import { platformsOf } from '../../lib/gameFields'
 import LoadError from '../../components/LoadError'
 import { useCallback, useMemo, useState } from 'react'
@@ -31,14 +32,6 @@ type SortOption = 'recientes' | 'titulo' | 'horas' | 'puntaje'
 type ViewMode = 'lista' | 'portadas'
 
 const VIEW_KEY = 'shelflife_library_view'
-
-function readViewPref(): ViewMode {
-  try {
-    return localStorage.getItem(VIEW_KEY) === 'portadas' ? 'portadas' : 'lista'
-  } catch {
-    return 'lista'
-  }
-}
 
 const statusFilters: StatusFilter[] = ['todos', ...statuses]
 
@@ -122,15 +115,7 @@ export function Library() {
   const { games, loading, error, refetch, updateGame, trashAvailable } = useGames()
   const { showToast, showError } = useToast()
 
-  const [view, setView] = useState<ViewMode>(readViewPref)
-  function changeView(next: ViewMode) {
-    setView(next)
-    try {
-      localStorage.setItem(VIEW_KEY, next)
-    } catch {
-      /* preferencia no persistida */
-    }
-  }
+  const [view, changeView] = usePreference<ViewMode>(VIEW_KEY, 'lista', ['lista', 'portadas'])
 
   // Cambio rápido de estado desde la tarjeta.
   const [statusGame, setStatusGame] = useState<Item | null>(null)

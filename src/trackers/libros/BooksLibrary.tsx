@@ -1,4 +1,5 @@
 import LoadError from '../../components/LoadError'
+import { usePreference } from '../../hooks/usePreference'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, BookOpen, CheckSquare, FileUp, Library, List, Rows3, Search, SlidersHorizontal, Trash2, X } from 'lucide-react'
@@ -38,15 +39,6 @@ const MODE_KEY = 'shelflife_books_shelf_mode'
 /** Cómo se ven los libros: en portada, en lomo o en una lista compacta. */
 type ViewMode = ShelfMode | 'lista'
 
-function readMode(): ViewMode {
-  try {
-    const saved = localStorage.getItem(MODE_KEY)
-    return saved === 'lomos' || saved === 'lista' ? saved : 'portadas'
-  } catch {
-    return 'portadas'
-  }
-}
-
 /** El librero: la única vista de la biblioteca de libros. */
 export function BooksLibrary() {
   const navigate = useNavigate()
@@ -74,17 +66,9 @@ export function BooksLibrary() {
     )
   }
 
-  const [mode, setMode] = useState<ViewMode>(readMode)
+  const [mode, changeMode] = usePreference<ViewMode>(MODE_KEY, 'portadas', ['portadas', 'lomos', 'lista'])
   // Los estantes siempre muestran libros parados; la lista es una vista plana.
   const shelfMode: ShelfMode = mode === 'lista' ? 'portadas' : mode
-  function changeMode(next: ViewMode) {
-    setMode(next)
-    try {
-      localStorage.setItem(MODE_KEY, next)
-    } catch {
-      /* preferencia no persistida */
-    }
-  }
 
   const units = useMemo(() => buildShelves(books), [books])
   const openShelf = useMemo(

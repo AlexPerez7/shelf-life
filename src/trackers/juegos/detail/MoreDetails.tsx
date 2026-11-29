@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { usePreference } from '../../../hooks/usePreference'
 import { parseTags } from '../../../lib/tags'
 import { dateToYear, yearToDate, platformsOf, metadataWrite } from '../../../lib/gameFields'
 import type { Item, ItemWrite } from '../../../types/item'
@@ -10,14 +11,6 @@ import { TagList } from '../../../components/TagList'
 import { inputClass } from './shared'
 
 const MORE_DETAILS_KEY = 'shelflife_detail_more_open'
-
-function readMoreDetailsPref() {
-  try {
-    return localStorage.getItem(MORE_DETAILS_KEY) === 'true'
-  } catch {
-    return false
-  }
-}
 
 /**
  * Título, portada y año: sobre todo para juegos cargados a mano. Se guardan al
@@ -94,19 +87,13 @@ interface MoreDetailsProps {
  * franquicia y replays. Plegado (se recuerda abierto o cerrado).
  */
 export function MoreDetails({ game, setField }: MoreDetailsProps) {
-  const [open, setOpen] = useState(readMoreDetailsPref)
+  const [openPref, setOpenPref] = usePreference(MORE_DETAILS_KEY, 'false', ['true', 'false'])
+  const open = openPref === 'true'
   // Texto de las etiquetas mientras se escribe: así no se pierde una coma recién puesta.
   const [genreText, setGenreText] = useState(game.genres.join(', '))
 
   function toggle() {
-    setOpen((open) => {
-      try {
-        localStorage.setItem(MORE_DETAILS_KEY, String(!open))
-      } catch {
-        /* preferencia no persistida: no pasa nada */
-      }
-      return !open
-    })
+    setOpenPref(open ? 'false' : 'true')
   }
 
   return (

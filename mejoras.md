@@ -57,6 +57,8 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 
 - [x] Migración `0017` aplicada en Supabase (2026-11-29): se borraron las tablas viejas `games`, `play_sessions` y `list_games`.
 
+- [x] Preferencias de vista entre dispositivos (`usePreference`, `profiles.preferences`, migración `0018`): modo de la biblioteca de Juegos y de Libros y "Más detalles". Falta aplicar la `0018` en Supabase.
+
 ### Extra (no estaba en la lista)
 - [x] Cartel "Hay una versión nueva de Shelf Life" tras un deploy, con revisión al volver a la app (`UpdatePrompt`).
 
@@ -80,9 +82,3 @@ Lo grande está hecho (hojas inferiores, etiquetas de formularios, tamaños, con
 ### Baja
 
 1. **Probar con un lector de pantalla real** (TalkBack / VoiceOver) las hojas inferiores y los formularios: el foco y el `inert` están hechos por criterio, no verificados en un teléfono.
-
-## UX
-
-Lo importante está hecho; queda una idea menor.
-
-1. **Orden y vistas que se pierden entre dispositivos:** las preferencias de vista viven en `localStorage` (por diseño). Si se usa en varios dispositivos, podrían guardarse en `profiles`.

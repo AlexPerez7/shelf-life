@@ -46,7 +46,7 @@ React 19 + Vite + TypeScript + Tailwind CSS v4 (config en `src/index.css` con `@
 - Los esqueletos (`components/Skeleton.tsx`) son decorativos: cada grupo lleva un `<Loading />` adentro (o `<Skeleton announce />` si es uno suelto) para que el lector de pantalla diga "Cargando...".
 - Feedback con `useToast` (`showToast` / `showError`) y confirmaciones con `useConfirm`, nunca `alert`/`confirm`.
 - Las búsquedas de texto en las bibliotecas comparan con `normalizeSearch` (`lib/text.ts`): sin tildes, mayúsculas ni espacios repetidos. No usar `toLowerCase().includes` a mano.
-- Filtros y vistas en la URL (`useSearchParams`), así se conservan al volver de un detalle. `localStorage` solo para preferencias de vista (siempre en try/catch); los datos van a Supabase.
+- Filtros y vistas en la URL (`useSearchParams`), así se conservan al volver de un detalle. Las preferencias de vista usan `hooks/usePreference.ts` (`lib/preferences.ts`): se leen al instante de `localStorage` y se copian a `profiles.preferences` (migración `0018`) para seguir a la cuenta; sin la migración quedan en el dispositivo. Los datos van a Supabase.
 
 ## Supabase
 
