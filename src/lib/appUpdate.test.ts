@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { checkForUpdate, type SwContainer } from './appUpdate'
+import { checkForUpdate, createUpdateChecker, UPDATE_CHECK_MIN_MS, watchForUpdate, type SwContainer } from './appUpdate'
 
 /** Un service worker de mentira: `update()` decide qué pasa. */
 function fakeSw(onUpdate: (sw: EventTarget, reg: { installing: unknown; waiting: unknown }) => void | Promise<void>) {
@@ -66,5 +66,55 @@ describe('actualizar la app', () => {
       throw new Error('Failed to update a ServiceWorker')
     })
     await expect(checkForUpdate(sw, 50)).rejects.toThrow('Failed to update')
+  })
+})
+
+describe('aviso de versión nueva', () => {
+  it('avisa cuando una versión nueva toma el control de una pantalla que ya tenía una', () => {
+    const sw = Object.assign(new EventTarget(), { controller: {} }) as unknown as SwContainer
+    const onUpdate = vi.fn()
+    const stop = watchForUpdate(onUpdate, sw)
+    sw.dispatchEvent(new Event('controllerchange'))
+    expect(onUpdate).toHaveBeenCalledOnce()
+    stop()
+    sw.dispatchEvent(new Event('controllerchange'))
+    expect(onUpdate).toHaveBeenCalledOnce()
+  })
+
+  it('la primera instalación no cuenta como actualización', () => {
+    const sw = Object.assign(new EventTarget(), { controller: null }) as unknown as SwContainer
+    const onUpdate = vi.fn()
+    watchForUpdate(onUpdate, sw)
+    sw.dispatchEvent(new Event('controllerchange'))
+    expect(onUpdate).not.toHaveBeenCalled()
+  })
+
+  it('sin service worker no hace nada', () => {
+    expect(() => watchForUpdate(() => {}, undefined)()).not.toThrow()
+  })
+
+  it('revisa al volver a la app, pero no más seguido que el mínimo', async () => {
+    const { sw, registration } = fakeSw(() => {})
+    let time = 0
+    const check = createUpdateChecker(sw, () => time)
+    await check()
+    expect(registration.update).not.toHaveBeenCalled()
+    time = UPDATE_CHECK_MIN_MS
+    await check()
+    expect(registration.update).toHaveBeenCalledOnce()
+    time += 1000
+    await check()
+    expect(registration.update).toHaveBeenCalledOnce()
+  })
+
+  it('si falla la consulta (sin conexión), no lanza', async () => {
+    const { sw, registration } = fakeSw(() => {
+      throw new Error('offline')
+    })
+    let time = UPDATE_CHECK_MIN_MS
+    const check = createUpdateChecker(sw, () => time)
+    time += UPDATE_CHECK_MIN_MS
+    await expect(check()).resolves.toBeUndefined()
+    expect(registration.update).toHaveBeenCalled()
   })
 })

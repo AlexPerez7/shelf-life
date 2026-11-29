@@ -10,6 +10,7 @@ import { ScrollManager } from './components/ScrollManager'
 import { SessionTimerProvider } from './contexts/SessionTimerContext'
 import { TimerBanner } from './components/TimerBanner'
 import { PendingSyncIndicator } from './components/PendingSyncIndicator'
+import { UpdatePrompt } from './components/UpdatePrompt'
 import { Hub } from './pages/Hub'
 import { asset } from './lib/appUrl'
 import { gamesPaths } from './trackers/juegos/paths'
@@ -183,6 +184,7 @@ function App() {
         </Suspense>
         <TimerBanner />
         <PendingSyncIndicator />
+        <UpdatePrompt />
       </div>
     )
   }

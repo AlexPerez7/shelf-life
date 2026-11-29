@@ -15,6 +15,8 @@ export type UpdateCheck =
 
 /** Lo que se usa del service worker, para poder probarlo. */
 export interface SwContainer extends EventTarget {
+  /** El service worker que controla esta pantalla (null en la primera visita). */
+  readonly controller?: unknown
   getRegistration(): Promise<
     | {
         update(): Promise<unknown>
@@ -104,5 +106,49 @@ export function consumeUpdated(): boolean {
     return was
   } catch {
     return false
+  }
+}
+
+/** Cada cuánto, como máximo, se pregunta si hay una versión nueva al volver a la app. */
+export const UPDATE_CHECK_MIN_MS = 15 * 60_000
+
+/**
+ * Avisa cuando una versión nueva toma el control mientras la pantalla sigue
+ * abierta con el código viejo (el service worker se activa solo: `skipWaiting`
+ * + `clientsClaim`). La primera instalación no cuenta: ahí no había versión
+ * anterior. Devuelve cómo dejar de escuchar.
+ */
+export function watchForUpdate(
+  onUpdate: () => void,
+  sw: SwContainer | undefined = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined
+): () => void {
+  if (!sw) return () => {}
+  const hadController = Boolean(sw.controller)
+  const onChange = () => {
+    if (hadController) onUpdate()
+  }
+  sw.addEventListener('controllerchange', onChange)
+  return () => sw.removeEventListener('controllerchange', onChange)
+}
+
+/**
+ * El navegador revisa el service worker pocas veces (y una PWA instalada casi
+ * nunca se cierra): se le pide revisar al volver a la app, como mucho cada
+ * `UPDATE_CHECK_MIN_MS`. Sin conexión o sin service worker no hace nada.
+ */
+export function createUpdateChecker(
+  sw: SwContainer | undefined = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined,
+  now: () => number = Date.now
+) {
+  let last = now()
+  return async function check(): Promise<void> {
+    if (!sw || now() - last < UPDATE_CHECK_MIN_MS) return
+    last = now()
+    try {
+      const registration = await sw.getRegistration()
+      await registration?.update()
+    } catch {
+      /* sin conexión: se vuelve a intentar la próxima vez */
+    }
   }
 }
