@@ -5,6 +5,7 @@ import { useMedia } from '../../contexts/MediaContext'
 import { useTrash } from '../../hooks/useTrash'
 import { PageContainer } from '../../components/PageContainer'
 import { TrackerBar } from '../../components/TrackerBar'
+import { normalizeSearch } from '../../lib/text'
 import { SummaryLine } from '../../components/SummaryLine'
 import { bookSummary } from '../../lib/librarySummary'
 import { Skeleton } from '../../components/Skeleton'
@@ -94,14 +95,14 @@ export function BooksLibrary() {
   const years = useMemo(() => readYears(books), [books])
   const genres = useMemo(() => bookGenres(books), [books])
   const results = useMemo(() => {
-    const query = search.trim().toLowerCase()
+    const query = normalizeSearch(search)
     const flat = query !== '' || viewActive || (mode === 'lista' && !openShelfId)
     if (!flat) return null
     const found = filterBooks(books, view).filter(
       (b) =>
         !query ||
-        b.title.toLowerCase().includes(query) ||
-        (b.metadata.authors ?? []).some((a) => a.toLowerCase().includes(query))
+        normalizeSearch(b.title).includes(query) ||
+        (b.metadata.authors ?? []).some((a) => normalizeSearch(a).includes(query))
     )
     return view.sort ? sortBooks(found, view.sort, view.dir ?? undefined) : found
   }, [books, search, view, viewActive, mode, openShelfId])
@@ -167,7 +168,7 @@ export function BooksLibrary() {
           type="button"
           onClick={() => changeMode(m)}
           aria-pressed={mode === m}
-          className={`flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium ${
+          className={`flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium ${
             mode === m ? 'bg-accent text-white' : 'text-lavender'
           }`}
         >

@@ -2,3 +2,8 @@
 export function plural(n: number, singular: string, pluralForm = `${singular}s`) {
   return `${n.toLocaleString()} ${n === 1 ? singular : pluralForm}`
 }
+
+/** Búsqueda local sin distinguir mayúsculas, tildes ni espacios repetidos. */
+export function normalizeSearch(value: string) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ')
+}

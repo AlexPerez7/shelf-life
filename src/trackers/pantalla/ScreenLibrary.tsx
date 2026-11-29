@@ -16,6 +16,7 @@ import { useQuickProgress } from '../../hooks/useQuickProgress'
 import { useUpcoming } from '../../hooks/useUpcoming'
 import { useTrending } from '../../hooks/useTrending'
 import { UpcomingEpisodes } from './UpcomingEpisodes'
+import { normalizeSearch } from '../../lib/text'
 import { haptic } from '../../lib/haptics'
 import { sizedCover } from '../../lib/images'
 import { todayISO } from '../../lib/dates'
@@ -126,7 +127,7 @@ function ContinueCard({ item, onOpen, onAdvance }: ContinueCardProps) {
             <button
               type="button"
               onClick={onAdvance}
-              className="flex min-h-10 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-semibold text-primary-darker transition-transform active:scale-95 disabled:opacity-60"
+              className="flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-semibold text-primary-darker transition-transform active:scale-95 disabled:opacity-60"
             >
               {isMovie ? (
                 <>
@@ -265,6 +266,11 @@ export function ScreenLibrary() {
     )
   }
 
+  function clearFilters() {
+    setParams({}, { replace: true })
+    setSearchOpen(false)
+  }
+
   const typed = useMemo(
     () => (typeFilter === 'todos' ? screenItems : screenItems.filter((i) => i.media_type === typeFilter)),
     [screenItems, typeFilter]
@@ -294,15 +300,15 @@ export function ScreenLibrary() {
 
   /** Cuadrícula completa: un estado (atajo o "Ver todo") y/o una búsqueda. */
   const grid = useMemo(() => {
-    const query = search.trim().toLowerCase()
+    const query = normalizeSearch(search)
     if (!statusFilter && !query) return null
     return typed
       .filter(
         (i) =>
           (!statusFilter || i.status === statusFilter) &&
           (!query ||
-            i.title.toLowerCase().includes(query) ||
-            (i.metadata.original_title ?? '').toLowerCase().includes(query))
+            normalizeSearch(i.title).includes(query) ||
+            normalizeSearch(i.metadata.original_title ?? '').includes(query))
       )
       .sort(statusFilter === 'completed' ? byFinished : byRecent)
   }, [typed, statusFilter, search])
@@ -453,9 +459,24 @@ export function ScreenLibrary() {
             <span className="shrink-0 text-sm text-lavender">{grid.length}</span>
           </div>
           {grid.length === 0 ? (
-            <p className="mt-8 text-center text-sm text-lavender">
-              {search ? 'Nada coincide con la búsqueda.' : 'Nada por acá todavía.'}
-            </p>
+            <div className="my-6 rounded-2xl bg-background-surface px-5 py-8 text-center">
+              <Search size={28} aria-hidden="true" className="mx-auto mb-3 text-accent" />
+              <h3 className="text-lg font-semibold text-ink">
+                {search.trim() ? 'Sin coincidencias' : 'Todavía no hay títulos acá'}
+              </h3>
+              <p className="mx-auto mt-1 max-w-xs text-sm text-lavender">
+                {search.trim()
+                  ? 'Prueba con otro título o quita los filtros para buscar en toda tu biblioteca.'
+                  : 'Explora tu biblioteca o agrega algo para ver después.'}
+              </p>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="mt-4 min-h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-primary-darker"
+              >
+                Ver toda mi biblioteca
+              </button>
+            </div>
           ) : (
             <>
               <div className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-6">
@@ -510,10 +531,20 @@ export function ScreenLibrary() {
           )}
 
           {watching.length === 0 && rails.length === 0 && (
-            <p className="mt-8 text-center text-sm text-lavender">
-              No tienes {typeFilter === 'todos' ? 'nada' : mediaTypePlurals[typeFilter].toLowerCase()} por
-              acá todavía.
-            </p>
+            <div className="my-6 rounded-2xl bg-background-surface px-5 py-8 text-center">
+              <h2 className="text-lg font-semibold text-ink">
+                {typeFilter === 'todos'
+                  ? 'Tu próxima historia empieza acá'
+                  : `Todavía no tienes ${mediaTypePlurals[typeFilter].toLowerCase()}`}
+              </h2>
+              <p className="mt-1 text-sm text-lavender">Busca algo que quieras ver y guárdalo para después.</p>
+              <Link
+                to={section.addPath}
+                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-primary-darker"
+              >
+                <Plus size={18} /> Agregar a Pantalla
+              </Link>
+            </div>
           )}
         </>
       )}

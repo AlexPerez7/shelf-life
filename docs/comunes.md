@@ -16,6 +16,8 @@ El inicio (`/`, `src/pages/Hub.tsx` y sus piezas en `src/pages/hub/`) junta los 
 
 Cada tracker vive bajo su propia ruta, con su barra de navegación, su tema (`useTrackerTheme`, tokens en `src/index.css`) y su carpeta en `src/trackers/`. Comparten lógica (búsqueda en `hooks/useMediaSearch`, reglas de avance en `lib/media.ts`) y componentes chicos de `src/components/`, no pantallas. Los datos de los tres están en la misma tabla `items`.
 
+El buscador de las bibliotecas de los tres trackers ignora tildes, mayúsculas y espacios repetidos (`normalizeSearch` en `lib/text.ts`); Libros también busca por autor y Pantalla por título original.
+
 ## Listas
 
 - Comunes a los tres trackers (`/listas`): una lista puede mezclar juegos, películas, series, anime y libros.

@@ -11,6 +11,7 @@ import { StatusSheet } from '../../components/StatusSheet'
 import { useToast } from '../../contexts/ToastContext'
 import { haptic } from '../../lib/haptics'
 import { todayISO } from '../../lib/dates'
+import { normalizeSearch } from '../../lib/text'
 import { GameCardGridSkeleton } from '../../components/Skeleton'
 import { PageContainer } from '../../components/PageContainer'
 import { TrackerBar } from '../../components/TrackerBar'
@@ -183,12 +184,12 @@ export function Library() {
   // Con bibliotecas grandes (importadas de Steam) filtrar y ordenar en cada
   // render se nota al escribir en el buscador: se memoiza.
   const sorted = useMemo(() => {
-    const query = search.trim().toLowerCase()
+    const query = normalizeSearch(search)
     const filtered = games.filter((g) => {
       const matchesStatus = statusFilter === 'todos' || g.status === statusFilter
       const matchesPlatform =
         platformFilter === 'todas' || parseTags(g.platform).includes(platformFilter)
-      const matchesSearch = query === '' || g.title.toLowerCase().includes(query)
+      const matchesSearch = query === '' || normalizeSearch(g.title).includes(query)
       const matchesFavorite = !onlyFavorites || g.is_favorite
       return matchesStatus && matchesPlatform && matchesSearch && matchesFavorite
     })
