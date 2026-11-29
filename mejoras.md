@@ -57,7 +57,7 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 
 - [x] Migración `0017` aplicada en Supabase (2026-11-29): se borraron las tablas viejas `games`, `play_sessions` y `list_games`.
 
-- [x] Preferencias de vista entre dispositivos (`usePreference`, `profiles.preferences`, migración `0018`): modo de la biblioteca de Juegos y de Libros y "Más detalles". Falta aplicar la `0018` en Supabase.
+- [x] Preferencias de vista entre dispositivos (`usePreference`, `profiles.preferences`, migración `0018`): modo de la biblioteca de Juegos y de Libros y "Más detalles". Migración `0018` aplicada en Supabase (2026-11-29).
 
 ### Extra (no estaba en la lista)
 - [x] Cartel "Hay una versión nueva de Shelf Life" tras un deploy, con revisión al volver a la app (`UpdatePrompt`).
