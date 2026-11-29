@@ -36,7 +36,7 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 - [x] Papelera de 30 días también en Juegos y Pantalla (`TrashPage`, `lib/trashQuery.ts`), con "Deshacer" al borrar.
 - [x] Sin conexión, crear/borrar listas, agregar a una lista y borrar sesiones ya guardadas quedan desactivados con "Necesita conexión" (`useOnline`), en vez de fallar. Que funcionen sin señal sigue en `plan.md`.
 - [x] Importaciones largas: aviso "No cierres la app", confirmación del navegador al cerrar, avance también en Steam y, si se cortan, "se guardaron X de Y". El alta en lote usa `getUserId()` en vez de pedir el usuario al servidor.
-- [x] Tests de `gameItem.ts` (incluida la ida y vuelta sin perder `metadata`), `goals.ts` y `csv.ts`.
+- [x] Tests de `gameItem.ts` (incluida la ida y vuelta sin perder `metadata`), `goals.ts`, `csv.ts`, `listEntries.ts` (orden y ausentes de una lista) y `exportData.ts` (paginación de +1000 filas, metas opcionales, papelera fuera del CSV, escapes y BOM).
 - [x] `GamesContext` y `MediaContext` comparten `useItemsStore` (carga, cache, auth, revalidación, papelera, detalle y alta en lote): de ~520 líneas entre los dos a ~455, y un arreglo se hace una sola vez.
 - [x] Detalles de Pantalla y Libros partidos como el de Juegos: `ScreenDetail` 853 → 323 líneas y `BookDetail` 820 → 323, con sus piezas en `pantalla/detail/` y `libros/detail/`, y `useDeleteItem` común.
 - [x] Errores de carga traducidos (`lib/errors.ts`) y con botón "Reintentar" (`LoadError`) en las tres bibliotecas.
@@ -56,7 +56,7 @@ El área está hecha en lo que importa. Quedan dos ideas que solo valen si el pr
 
 ## Código
 
-Estado: build y 206 tests en verde; oxlint da 18 warnings (12 `set-state-in-effect`, 5 `only-export-components`, 1 `purity`).
+Estado: build y 219 tests en verde; oxlint da 18 warnings (12 `set-state-in-effect`, 5 `only-export-components`, 1 `purity`).
 
 ### Alta
 
@@ -68,7 +68,7 @@ Estado: build y 206 tests en verde; oxlint da 18 warnings (12 `set-state-in-effe
 2. **Muchos hooks de carga hechos a mano.** `useLists`, `useItemListIds`, `usePlaySessions`, `TimeToBeat`, `GameDeals`, `useActivity`, `useGoals`, `useUpcoming` y `useTrending` repiten "estado + `useEffect` + `setLoading` + cache de módulo + cancelación". De ahí sale la mayoría de los warnings `set-state-in-effect`, y cada uno cachea distinto.
    - Propuesta: un hook chico propio (`useCachedQuery(key, fetcher, { ttl, persist })`) con cache de módulo, revalidación al montar y opción de guardar en `localStorage` (cubre también lo ya hecho de estrenos y tendencias). Sin sumar una librería.
 
-3. **Lógica pura sin tests.** Quedan sin test `dates.ts`, `status.ts`, `listEntries.ts`, `exportData.ts` y `steam.ts`. Los más útiles de cubrir: `exportData.ts` (el respaldo no debe perder ni mezclar datos) y `listEntries.ts` (qué se ve en cada lista).
+3. **Lógica pura sin tests.** Quedan sin test `dates.ts`, `status.ts` y `steam.ts` (poco riesgo: fechas, etiquetas y parseo de Steam).
 
 4. **Tablas viejas en la base.** `games`, `play_sessions` y `list_games` siguen existiendo desde la migración 0011, que copió sus datos a `items`/`activity_log`/`list_items`; el código ya no las usa. Una migración que las borre (después de un export de respaldo) evita confusiones y espacio en el plan gratuito.
 
