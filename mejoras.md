@@ -1,6 +1,41 @@
 # Mejoras
 
-Lo que salió de revisar el proyecto, por área y en orden de impacto. Al hacer una, sacarla de acá (y, si cambia algo que se ve, documentarla en `docs/`).
+Lo que salió de revisar el proyecto, por área y en orden de impacto. Al hacer una, sacarla de las listas de abajo y anotarla en "Hecho" (y, si cambia algo que se ve, documentarla en `docs/`).
+
+## Hecho
+
+Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El detalle de cada cosa que se ve está en `docs/`.
+
+### Rendimiento
+- [x] Cache local con debounce (`scheduleWriteCache`), forzada al ocultar la app.
+- [x] `memo` en las tarjetas (`GameCard`, `GameCoverCard`, `MediaCoverCard`, `ShelfBook`, filas de `BookList`) y `itemToGame` memoizado.
+- [x] Búsqueda sin trabar: texto local con debounce a la URL, valor diferido e índice normalizado (`useLibrarySearch`).
+- [x] Contextos partidos en datos y acciones (`useMediaActions` / `useGameActions`).
+- [x] Estrenos y tendencias guardados en `localStorage` con TTL (6 h / 24 h).
+- [x] Menos pedidos al arrancar: papelera vencida una vez por día y sin probar `deleted_at` si la base no la tiene.
+- [x] Cache de portadas del service worker a 2000 entradas.
+- [x] Migración `0016` (RLS con `(select auth.uid())` + índice de la biblioteca), aplicada en Supabase.
+- [x] Precarga de los trackers y fondo del tema mientras cargan.
+- [x] Tandas que se reinician al filtrar y se cargan solas al llegar al final.
+- [x] Fuente vietnamita fuera del precache y `fetchpriority` en la portada del detalle.
+- Descartadas por ahora: sincronización incremental y separar `supabase-js` (solo si el proyecto crece).
+
+### Accesibilidad
+- [x] Hojas inferiores: portal, `inert`, foco que vuelve y botón Cerrar.
+- [x] Etiquetas de `GameForm` y del campo de URL de `CoverPicker`.
+- [x] Textos de 11 px como mínimo, áreas táctiles de 44 px y tokens `shelf-*` con contraste ≥ 4.5:1 (lomos revisados: ya cumplían).
+- [x] Avisos con acción de al menos 8 s y que se pausan al tocarlos.
+- [x] Esqueleto de la cuadrícula con "Cargando..." para el lector de pantalla.
+
+### Código
+- [x] Los contextos de Media y Games ya no tienen warnings de fast refresh (hooks en `mediaStore.ts` y `gamesStore.ts`).
+
+### UX
+- [x] "Mostrar más" automático al llegar al final de la cuadrícula.
+- [x] Cambiar de tracker sin pantalla en blanco.
+
+### Extra (no estaba en la lista)
+- [x] Cartel "Hay una versión nueva de Shelf Life" tras un deploy, con revisión al volver a la app (`UpdatePrompt`).
 
 ## Rendimiento
 
