@@ -32,7 +32,7 @@ Punto de partida (build del 29/11/2026): el código ya está bien dividido (`laz
 
 ## Código
 
-Estado: build y 156 tests en verde; oxlint da 20 warnings (12 `set-state-in-effect`, 7 `only-export-components`, 1 `purity`).
+Estado: build y 161 tests en verde; oxlint da 18 warnings (12 `set-state-in-effect`, 5 `only-export-components`, 1 `purity`).
 
 ### Alta
 
