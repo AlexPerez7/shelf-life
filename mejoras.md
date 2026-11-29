@@ -55,6 +55,8 @@ Registro de lo ya resuelto de esta lista (y lo que se sumó en el camino). El de
 
 - [x] Juegos usa `Item` directo y se borró el adaptador `gameItem.ts` y el tipo `Game`: estados de `Item`, minutos en vez de horas, género/plataforma como listas, fecha de estreno como `release_date`, id de IGDB en `source`/`external_id` y Steam y porcentajes en `metadata` (accesores y tests en `lib/gameFields.ts`). Queda `PlaySession` (la forma de las sesiones en pantalla) y las piezas visuales propias de Juegos (`GameCard`, `GameForm`, `StatusPicker`...), que ya reciben `Item`.
 
+- [x] Migración `0017` aplicada en Supabase (2026-11-29): se borraron las tablas viejas `games`, `play_sessions` y `list_games`.
+
 ### Extra (no estaba en la lista)
 - [x] Cartel "Hay una versión nueva de Shelf Life" tras un deploy, con revisión al volver a la app (`UpdatePrompt`).
 
@@ -70,10 +72,6 @@ El área está hecha en lo que importa. Quedan dos ideas que solo valen si el pr
 ## Código
 
 Estado: build y 248 tests en verde; oxlint da 6 warnings (4 `set-state-in-effect`, 2 `purity`).
-
-### Media
-
-1. **Aplicar la migración `0017`** (borra `games`, `play_sessions` y `list_games`; escrita, sin aplicar). Antes, exportar el respaldo JSON desde Ajustes; al aplicarla, sacar este punto.
 
 ## Accesibilidad
 
