@@ -18,3 +18,8 @@
 - Sin ellos, el job avisa y termina sin fallar.
 - Cuando el token vence, se genera uno nuevo con los mismos permisos y se reemplaza el secret.
 - Los secrets de las funciones (`TMDB_API_KEY`, etc.) siguen yendo con `supabase secrets set` (ver [setup](setup.md#4-edge-functions-y-sus-secrets)).
+
+## Mantener activo Supabase
+
+- El plan gratuito pausa el proyecto tras 7 días sin actividad. `.github/workflows/keep-alive.yml` hace una consulta mínima a la API (`items?select=id&limit=1`) cada 3 días con las mismas variables públicas del deploy; también se lanza a mano desde Actions.
+- GitHub desactiva los workflows programados si el repo pasa 60 días sin commits.
