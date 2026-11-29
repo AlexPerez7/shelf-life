@@ -7,7 +7,8 @@ export interface Game {
   title: string
   platform: string | null
   status: ItemStatus
-  hours_played: number
+  /** Minutos jugados (los suma el trigger de la DB al registrar sesiones). */
+  time_spent_minutes: number
   rating: number | null
   cover_url: string | null
   genre: string | null

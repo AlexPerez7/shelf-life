@@ -346,6 +346,11 @@ export function episodeLabel(n: number, seasons: number[] | undefined) {
   return se ? `T${se.season} · E${se.episode}` : `Ep. ${n}`
 }
 
+/** Minutos -> horas con un decimal (150 -> 2.5), para mostrar "12.5h". */
+export function minutesToHours(minutes: number) {
+  return Math.round((minutes / 60) * 10) / 10
+}
+
 /** "2h 15m" / "45m". */
 export function formatMinutes(minutes: number) {
   const h = Math.floor(minutes / 60)

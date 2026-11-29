@@ -29,7 +29,7 @@ export function bookSummary(books: Item[]): StatPart[] {
 export function gameSummary(games: Game[]): StatPart[] {
   const playing = games.filter((g) => g.status === 'in_progress').length
   const done = games.filter((g) => g.status === 'completed').length
-  const hours = Math.round(games.reduce((s, g) => s + g.hours_played, 0))
+  const hours = Math.round(games.reduce((s, g) => s + g.time_spent_minutes, 0) / 60)
   return [
     num(games.length, 'juego', 'juegos'),
     playing > 0 && num(playing, 'jugando', 'jugando'),

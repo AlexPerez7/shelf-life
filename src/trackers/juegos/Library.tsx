@@ -210,7 +210,7 @@ export function Library() {
         case 'titulo':
           return a.title.localeCompare(b.title)
         case 'horas':
-          return b.hours_played - a.hours_played
+          return b.time_spent_minutes - a.time_spent_minutes
         default:
           return (b.rating ?? 0) - (a.rating ?? 0)
       }

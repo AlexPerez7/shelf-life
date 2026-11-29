@@ -48,7 +48,7 @@ export function makeGame(overrides: Partial<Game> = {}): Game {
     title: `Juego ${seq}`,
     platform: null,
     status: 'planned',
-    hours_played: 0,
+    time_spent_minutes: 0,
     rating: null,
     cover_url: null,
     genre: null,

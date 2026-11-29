@@ -21,14 +21,14 @@ describe('bookSummary', () => {
 
 describe('gameSummary', () => {
   it('un juego sin nada más: solo el título', () => {
-    expect(labels(gameSummary([makeGame({ status: 'wishlist', hours_played: 0 })]))).toEqual(['1 juego'])
+    expect(labels(gameSummary([makeGame({ status: 'wishlist', time_spent_minutes: 0 })]))).toEqual(['1 juego'])
   })
 
   it('cuenta jugando, completados y horas redondeadas', () => {
     const games = [
-      makeGame({ status: 'in_progress', hours_played: 10.4 }),
-      makeGame({ status: 'completed', hours_played: 1200.2 }),
-      makeGame({ status: 'completed', hours_played: 0 }),
+      makeGame({ status: 'in_progress', time_spent_minutes: 624 }),
+      makeGame({ status: 'completed', time_spent_minutes: 72012 }),
+      makeGame({ status: 'completed', time_spent_minutes: 0 }),
     ]
     expect(labels(gameSummary(games))).toEqual(['3 juegos', '1 jugando', '2 completados', '1211h jugadas'])
   })

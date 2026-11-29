@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { minutesToHours } from '../lib/media'
 import { Heart, Star } from 'lucide-react'
 import { TagList } from './TagList'
 import { GameThumb } from './GameThumb'
@@ -67,7 +68,7 @@ export const GameCard = memo(function GameCard({ game, onClick, onStatusClick, c
               {statusLabels[game.status]}
             </span>
           )}
-          <span className="text-xs text-lavender">{game.hours_played}h</span>
+          <span className="text-xs text-lavender">{minutesToHours(game.time_spent_minutes)}h</span>
           {game.rating != null && (
             <span className="flex items-center gap-0.5 text-xs text-lavender">
               <Star size={12} className="text-accent" fill="currentColor" />

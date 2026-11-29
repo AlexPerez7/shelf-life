@@ -28,7 +28,7 @@ describe('itemToGame', () => {
     expect(game).toMatchObject({
       id: item.id,
       status: 'in_progress',
-      hours_played: 1.6,
+      time_spent_minutes: 95,
       genre: 'RPG, Acción',
       platform: 'PC, PS5',
       igdb_id: 1234,
@@ -64,15 +64,15 @@ describe('gameChangesToItem', () => {
     expect(gameChangesToItem({ notes: 'hola' })).toEqual({ notes: 'hola' })
   })
 
-  it('traduce el estado y las horas a minutos', () => {
-    expect(gameChangesToItem({ status: 'completed', hours_played: 2.5 })).toEqual({
+  it('los minutos pasan tal cual junto con el estado', () => {
+    expect(gameChangesToItem({ status: 'completed', time_spent_minutes: 150 })).toEqual({
       status: 'completed',
       time_spent_minutes: 150,
     })
   })
 
   it('no deja minutos negativos', () => {
-    expect(gameChangesToItem({ hours_played: -3 }).time_spent_minutes).toBe(0)
+    expect(gameChangesToItem({ time_spent_minutes: -3 }).time_spent_minutes).toBe(0)
   })
 
   it('traduce género y fecha de salida', () => {

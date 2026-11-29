@@ -77,7 +77,7 @@ Estado: build y 255 tests en verde; oxlint da 6 warnings (4 `set-state-in-effect
 
 1. **Juegos tiene su propio modelo encima de `items`.** `Game` se traduce desde y hacia `Item` en `lib/gameItem.ts`, y por eso hay piezas duplicadas: `GameCard`/`MediaCoverCard`, `StatusPicker`/`ItemStatusSheet`, `GameForm`/`MediaForm`, `logSession`/`logActivity`. Es la mayor fuente de doble trabajo del proyecto. Se hace por etapas, cada una con build y tests en verde:
    - [x] **1. Estados:** Juegos usa los de `Item` (`wishlist`, `planned`, `in_progress`, `paused`, `completed`, `dropped`); el filtro de la URL pasa a `?estado=in_progress`, como Pantalla y Libros. Etiquetas, colores e íconos siguen en `lib/status.ts`.
-   - [ ] **2. Horas → minutos:** `Game.hours_played` por `time_spent_minutes`, con `formatMinutes` como en Pantalla y Libros.
+   - [x] **2. Horas → minutos:** `Game.time_spent_minutes` en lugar de `hours_played`; las pantallas muestran horas con `minutesToHours` (`lib/media.ts`) y Steam se convierte al importar.
    - [ ] **3. Género y plataforma como listas** (`genres`, `metadata.platforms`) en vez de texto con comas (`parseTags` desaparece del adaptador).
    - [ ] **4. Fecha de estreno** como `release_date` ('YYYY-MM-DD') en vez de segundos unix, y `igdb_id`/`steam_appid` desde `source`/`external_id`/`metadata`.
    - [ ] **5. Porcentajes de avance** (`story/general/completionist_percent`) directo desde `metadata`.

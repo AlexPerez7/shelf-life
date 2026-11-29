@@ -58,7 +58,7 @@ export function Dashboard() {
     const count = (s: Game['status']) => games.filter((g) => g.status === s).length
     const completados = count('completed')
     // Redondeo a 1 decimal: la suma de numerics como float deja cosas como 12.300000000000001.
-    const totalHoras = round1(games.reduce((sum, g) => sum + Number(g.hours_played ?? 0), 0))
+    const totalHoras = round1(games.reduce((sum, g) => sum + g.time_spent_minutes, 0) / 60)
 
     const genreCounts = new Map<string, number>()
     for (const g of owned) {
@@ -73,8 +73,8 @@ export function Dashboard() {
       .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))[0]
 
     const mostPlayed = games
-      .filter((g) => g.hours_played > 0)
-      .sort((a, b) => b.hours_played - a.hours_played)[0]
+      .filter((g) => g.time_spent_minutes > 0)
+      .sort((a, b) => b.time_spent_minutes - a.time_spent_minutes)[0]
 
     // Tasa de finalización: sobre lo que se tiene (sin deseados).
     const completionRate = owned.length ? Math.round((completados / owned.length) * 100) : 0
@@ -256,7 +256,7 @@ function BacklogCard({ games, sessions }: { games: Game[]; sessions: ActivityRow
       const normal = g.igdb_id != null ? ttb[g.igdb_id]?.normallyHours : null
       if (normal == null) continue
       withData++
-      remaining += Math.max(0, normal - Number(g.hours_played ?? 0))
+      remaining += Math.max(0, normal - g.time_spent_minutes / 60)
     }
   }
   remaining = Math.round(remaining)

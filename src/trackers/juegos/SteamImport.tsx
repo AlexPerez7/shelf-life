@@ -175,7 +175,7 @@ export function SteamImport() {
     () =>
       library.flatMap((sg) => {
         const g = importedByAppId.get(sg.appid)
-        return g && sg.hours_played > Number(g.hours_played) ? [{ game: g, hours: sg.hours_played }] : []
+        return g && Math.round(sg.hours_played * 60) > g.time_spent_minutes ? [{ game: g, hours: sg.hours_played }] : []
       }),
     [library, importedByAppId]
   )
@@ -244,7 +244,7 @@ export function SteamImport() {
     let done = 0
     try {
       await runPool(outdated, 4, async ({ game, hours }) => {
-        await updateGame(game.id, { hours_played: hours })
+        await updateGame(game.id, { time_spent_minutes: Math.round(hours * 60) })
         setBulk((b) => b && { ...b, done: ++done })
       })
       showToast(`Horas actualizadas en ${plural(outdated.length, 'juego')}`)

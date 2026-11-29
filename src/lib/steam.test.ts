@@ -15,7 +15,7 @@ describe('steamGameToNewGame', () => {
       title: 'Portal 2',
       platform: 'PC',
       status: 'in_progress',
-      hours_played: 12,
+      time_spent_minutes: 720,
       cover_url: 'https://steam/620.jpg',
       steam_appid: 620,
     })

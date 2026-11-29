@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { minutesToHours } from '../../../lib/media'
 import { BookOpen, ListChecks, Pencil, Play, Square, Trophy, X } from 'lucide-react'
 import { SectionCard } from '../../../components/SectionCard'
 import { ProgressRing } from '../../../components/ProgressRing'
@@ -88,7 +89,7 @@ export function ProgressCard({
 
       <div className="mt-4 flex items-center justify-between rounded-2xl bg-background/40 p-3">
         <div>
-          <p className="text-2xl font-bold text-ink">{game.hours_played}</p>
+          <p className="text-2xl font-bold text-ink">{minutesToHours(game.time_spent_minutes)}</p>
           <p className="text-xs text-lavender">horas jugadas</p>
         </div>
         <div className="flex items-center gap-2">
@@ -139,13 +140,13 @@ export function ProgressCard({
           min={0}
           step="0.5"
           aria-label="Horas jugadas"
-          value={hoursText ?? String(game.hours_played ?? 0)}
+          value={hoursText ?? String(minutesToHours(game.time_spent_minutes))}
           onChange={(e) => {
             const raw = e.target.value
             setHoursText(raw)
             const parsed = raw === '' ? 0 : Number(raw)
             if (!Number.isNaN(parsed)) {
-              setField({ hours_played: parsed })
+              setField({ time_spent_minutes: Math.round(parsed * 60) })
             }
           }}
           onBlur={() => setHoursText(null)}

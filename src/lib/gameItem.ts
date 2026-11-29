@@ -40,7 +40,7 @@ function buildGame(item: Item): Game {
     title: item.title,
     platform: (m.platforms ?? []).join(', ') || null,
     status: item.status,
-    hours_played: Math.round((item.time_spent_minutes / 60) * 10) / 10,
+    time_spent_minutes: item.time_spent_minutes,
     rating: item.rating,
     cover_url: item.cover_url,
     genre: item.genres.join(', ') || null,
@@ -98,8 +98,8 @@ export function gameChangesToItem(
     if (key in changes) (out as Record<string, unknown>)[key] = changes[key]
   }
   if (changes.status !== undefined) out.status = changes.status
-  if (changes.hours_played !== undefined) {
-    out.time_spent_minutes = Math.max(0, Math.round(Number(changes.hours_played) * 60))
+  if (changes.time_spent_minutes !== undefined) {
+    out.time_spent_minutes = Math.max(0, Math.round(Number(changes.time_spent_minutes)))
   }
   if ('genre' in changes) out.genres = parseTags(changes.genre)
   if ('first_release_date' in changes) out.release_date = unixToDate(changes.first_release_date)

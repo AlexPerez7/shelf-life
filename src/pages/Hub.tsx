@@ -22,6 +22,7 @@ import {
   mediaSections,
   mediaTypeIcons,
   mediaTypeLabels,
+  minutesToHours,
   progressKind,
 } from '../lib/media'
 import { gamesPaths } from '../trackers/juegos/paths'
@@ -170,8 +171,8 @@ export function Hub() {
           <>
             Jugando ahora · <Elapsed startedAt={timer.startedAt} />
           </>
-        ) : g.hours_played > 0 ? (
-          `${g.hours_played.toLocaleString('es')} h jugadas`
+        ) : g.time_spent_minutes > 0 ? (
+          `${minutesToHours(g.time_spent_minutes).toLocaleString('es')} h jugadas`
         ) : (
           'Sin horas todavía'
         ),

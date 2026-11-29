@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { minutesToHours } from '../lib/media'
 import { Heart } from 'lucide-react'
 import { GameThumb } from './GameThumb'
 import { statusColors, statusIcons, statusLabels } from '../lib/status'
@@ -29,7 +30,7 @@ export const GameCoverCard = memo(function GameCoverCard({ game, onClick, onStat
           />
         </div>
         <p className="mt-1.5 line-clamp-2 text-xs font-medium leading-tight text-ink">{game.title}</p>
-        <p className="text-[11px] text-lavender">{game.hours_played}h</p>
+        <p className="text-[11px] text-lavender">{minutesToHours(game.time_spent_minutes)}h</p>
       </button>
 
       {game.is_favorite && (
