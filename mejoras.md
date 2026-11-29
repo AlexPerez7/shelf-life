@@ -11,17 +11,13 @@ Punto de partida (build del 29/11/2026): el código ya está bien dividido (`laz
 1. **RLS evalúa `auth.uid()` por fila.** Las políticas de `items`, `activity_log`, `goals`, `lists` y `list_items` usan `auth.uid() = user_id`; Supabase recomienda `(select auth.uid()) = user_id`, que se evalúa una vez por consulta. Con miles de filas (la carga de la biblioteca, la actividad de "todo el tiempo") se nota en el tiempo de respuesta.
    - Propuesta: migración `0016` que recree esas políticas con el `select` (y documentarla en `docs/setup.md`). De paso, un índice `items (user_id, media_type, created_at desc)` para la consulta de la biblioteca, que ordena por `created_at`.
 
-2. **Cambiar de tracker muestra un instante en blanco.** Los trackers se cargan con `lazy` y el `Suspense` tiene `fallback={null}`: al tocar un tracker desde el inicio, el módulo (20-36 KB) se descarga si hace falta y se evalúa recién ahí.
-   - Propuesta: después de pintar el inicio, precargar los tres trackers en `requestIdleCallback` (`import('./trackers/...')`), y usar un fallback con el fondo del tema en vez de `null`.
-   - Archivos: `src/App.tsx`, `src/pages/Hub.tsx`.
-
 ### Baja
 
-3. **Sincronización incremental.** Hoy cada apertura baja la biblioteca completa (sin los textos largos, ya es liviana). Se podría pedir solo lo que cambió (`updated_at > última carga`), pero los borrados no dejan rastro: hace falta una tabla de borrados o comparar ids. Vale la pena solo si las bibliotecas crecen a varios miles.
-4. **Las tandas no se reinician al filtrar.** `useBatch` conserva el límite al cambiar la búsqueda o el filtro: si se mostraron 300 y se filtra, se siguen dibujando hasta 300. Reiniciarlo cuando cambia la consulta, y de paso cargar la siguiente tanda sola al llegar al final (`IntersectionObserver` sobre `ShowMore`).
-5. **Fuentes precacheadas que casi no se usan.** Bricolage vietnamita (~9 KB) entra al precache; sumarla a `globIgnores` como las de Lora.
-6. **`supabase-js` pesa ~54 KB gzip** e incluye Realtime, que no se usa. Separarlo exigiría usar `auth-js`, `postgrest-js`, `functions-js` y `storage-js` por separado: mucho cambio para ~15-20 KB. Evaluar solo si el primer arranque se vuelve un problema.
-7. **Portada del detalle.** La imagen principal del detalle (`eager`) podría llevar `fetchpriority="high"` para que el navegador la pida antes que el resto.
+2. **Sincronización incremental.** Hoy cada apertura baja la biblioteca completa (sin los textos largos, ya es liviana). Se podría pedir solo lo que cambió (`updated_at > última carga`), pero los borrados no dejan rastro: hace falta una tabla de borrados o comparar ids. Vale la pena solo si las bibliotecas crecen a varios miles.
+3. **Las tandas no se reinician al filtrar.** `useBatch` conserva el límite al cambiar la búsqueda o el filtro: si se mostraron 300 y se filtra, se siguen dibujando hasta 300. Reiniciarlo cuando cambia la consulta, y de paso cargar la siguiente tanda sola al llegar al final (`IntersectionObserver` sobre `ShowMore`).
+4. **Fuentes precacheadas que casi no se usan.** Bricolage vietnamita (~9 KB) entra al precache; sumarla a `globIgnores` como las de Lora.
+5. **`supabase-js` pesa ~54 KB gzip** e incluye Realtime, que no se usa. Separarlo exigiría usar `auth-js`, `postgrest-js`, `functions-js` y `storage-js` por separado: mucho cambio para ~15-20 KB. Evaluar solo si el primer arranque se vuelve un problema.
+6. **Portada del detalle.** La imagen principal del detalle (`eager`) podría llevar `fetchpriority="high"` para que el navegador la pida antes que el resto.
 
 ## Código
 
@@ -93,12 +89,11 @@ Estado: build y 165 tests en verde; oxlint da 18 warnings (12 `set-state-in-effe
 
 ### Media
 
-4. **"Mostrar más" a mano.** En las cuadrículas largas hay que tocar el botón cada 60 títulos. Cargar la siguiente tanda sola al acercarse al final (ver Rendimiento 4).
-5. **Cambiar de tracker con pantalla en blanco** (ver Rendimiento 2): además de precargar, un fallback con el fondo del tema hace que se sienta continuo.
-6. **Sin conexión, algunas acciones fallan con error** (borrar sesiones guardadas, listas): ya está en `plan.md`; mientras tanto, desactivar esos botones sin señal con una aclaración ("Necesita conexión") en vez de dejar que fallen.
-7. **Importaciones largas sin poder salir.** Durante una importación grande no queda claro qué pasa si se cierra la app. Avisar antes de empezar, o seguir mostrando el avance en la barra de sincronización si se sale de la pantalla.
+4. **"Mostrar más" a mano.** En las cuadrículas largas hay que tocar el botón cada 60 títulos. Cargar la siguiente tanda sola al acercarse al final (ver Rendimiento 3).
+5. **Sin conexión, algunas acciones fallan con error** (borrar sesiones guardadas, listas): ya está en `plan.md`; mientras tanto, desactivar esos botones sin señal con una aclaración ("Necesita conexión") en vez de dejar que fallen.
+6. **Importaciones largas sin poder salir.** Durante una importación grande no queda claro qué pasa si se cierra la app. Avisar antes de empezar, o seguir mostrando el avance en la barra de sincronización si se sale de la pantalla.
 
 ### Baja
 
-8. **Búsqueda solo dentro de cada tracker.** No hay una búsqueda global desde el inicio (juegos, series y libros a la vez); con todo en `items` sería un filtro sobre los dos contextos.
-9. **Orden y vistas que se pierden entre dispositivos:** las preferencias de vista viven en `localStorage` (por diseño). Si se usa en varios dispositivos, podrían guardarse en `profiles`.
+7. **Búsqueda solo dentro de cada tracker.** No hay una búsqueda global desde el inicio (juegos, series y libros a la vez); con todo en `items` sería un filtro sobre los dos contextos.
+8. **Orden y vistas que se pierden entre dispositivos:** las preferencias de vista viven en `localStorage` (por diseño). Si se usa en varios dispositivos, podrían guardarse en `profiles`.

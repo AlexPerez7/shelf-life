@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
 import { GamesProvider } from './contexts/GamesContext'
@@ -13,20 +13,19 @@ import { PendingSyncIndicator } from './components/PendingSyncIndicator'
 import { Hub } from './pages/Hub'
 import { asset } from './lib/appUrl'
 import { gamesPaths } from './trackers/juegos/paths'
+import { trackerForPath } from './trackers/trackers'
 
 // El inicio (elegir tracker) va en el bundle principal; cada tracker y el
 // resto de las pantallas se cargan bajo demanda para que el primer arranque
-// en mobile (red lenta) descargue lo mínimo. El service worker las precachea
-// igual, así que después de la primera visita cargan al instante.
-const GamesTracker = lazy(() =>
-  import('./trackers/juegos/GamesTracker').then((m) => ({ default: m.GamesTracker }))
-)
-const ScreenTracker = lazy(() =>
-  import('./trackers/pantalla/ScreenTracker').then((m) => ({ default: m.ScreenTracker }))
-)
-const BooksTracker = lazy(() =>
-  import('./trackers/libros/BooksTracker').then((m) => ({ default: m.BooksTracker }))
-)
+// en mobile (red lenta) descargue lo mínimo. Con el inicio ya pintado, los
+// trackers se precargan en un momento libre (ver `PreloadTrackers`), así al
+// tocar uno no hay que esperar su módulo.
+const loadGames = () => import('./trackers/juegos/GamesTracker')
+const loadScreen = () => import('./trackers/pantalla/ScreenTracker')
+const loadBooks = () => import('./trackers/libros/BooksTracker')
+const GamesTracker = lazy(() => loadGames().then((m) => ({ default: m.GamesTracker })))
+const ScreenTracker = lazy(() => loadScreen().then((m) => ({ default: m.ScreenTracker })))
+const BooksTracker = lazy(() => loadBooks().then((m) => ({ default: m.BooksTracker })))
 const Login = lazy(() => import('./pages/Login').then((m) => ({ default: m.Login })))
 const UpdatePassword = lazy(() =>
   import('./pages/UpdatePassword').then((m) => ({ default: m.UpdatePassword }))
@@ -36,6 +35,45 @@ const Lists = lazy(() => import('./pages/Lists').then((m) => ({ default: m.Lists
 const ListDetail = lazy(() => import('./pages/ListDetail').then((m) => ({ default: m.ListDetail })))
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })))
 const Onboarding = lazy(() => import('./pages/Onboarding').then((m) => ({ default: m.Onboarding })))
+
+/**
+ * Descarga los tres trackers cuando el navegador está libre, salvo con el
+ * ahorro de datos activado. Ya están en el precache del service worker: esto
+ * solo evita evaluar el módulo recién al tocar.
+ */
+function PreloadTrackers() {
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (connection?.saveData) return
+    const run = () => {
+      for (const load of [loadGames, loadScreen, loadBooks]) load().catch(() => {})
+    }
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(run, { timeout: 4000 })
+      return () => cancelIdleCallback(id)
+    }
+    const id = setTimeout(run, 1500)
+    return () => clearTimeout(id)
+  }, [])
+  return null
+}
+
+/**
+ * Mientras se carga un tracker: el fondo de su tema (no el de la marca), para
+ * que el cambio se sienta continuo. El propio tracker toma el relevo al montar.
+ */
+function TrackerFallback() {
+  const { pathname } = useLocation()
+  const tracker = trackerForPath(pathname)
+  useEffect(() => {
+    if (!tracker) return
+    document.body.dataset.theme = tracker
+    return () => {
+      delete document.body.dataset.theme
+    }
+  }, [tracker])
+  return <div className="min-h-dvh" aria-hidden="true" />
+}
 
 function SplashScreen() {
   return (
@@ -125,9 +163,10 @@ function App() {
     content = (
       <div className="min-h-dvh">
         <ScrollManager />
+        <PreloadTrackers />
         {/* Cada tracker tiene sus propias rutas y su barra inferior; el
             inicio (/) es donde se elige a cuál entrar. */}
-        <Suspense fallback={null}>
+        <Suspense fallback={<TrackerFallback />}>
           <Routes>
             <Route path="/" element={<Hub />} />
             <Route path="/juegos/*" element={<GamesTracker />} />
